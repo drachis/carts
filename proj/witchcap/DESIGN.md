@@ -124,6 +124,12 @@ Yaga's hut lumbering along behind for company.
     foot lifts and clench in the air.
   - Its legs are drawn solid, as rows of circles: a thick brown thigh and
     a pink shank, meeting at a knee worked out from the hip and ankle.
+  - It carries a lantern as an angler fish carries its light: a stalk
+    rises from the roof over the front and reaches forward, and a green
+    lantern hangs from its tip on a chain. It trails behind by three
+    pixels for each pixel a frame the hut moves and swings past plumb
+    and back when the hut changes speed. The stalk comes round with the
+    front: out ahead at three quarters, over the door face on.
 - **The backdrop:** stars; mossy swamp trees, dead trees and toadstools
   the size of trees, sliding at half the camera's speed and repeating
   once a lap; small black bats flying through.
@@ -165,7 +171,7 @@ frames of the game for each frame PICO-8 shows.
 - `test_hut`: the hut on flat ground: keeping up with her at a run and
   on the broom, its feet coming down in turn at a walk and at a run,
   staying over its feet, turning, showing its front, catching up and
-  standing square, its walls meeting with no gap, and 60 frames a second
+  standing square, its lantern trailing and swinging to rest, its walls meeting with no gap, and 60 frames a second
   with it on the screen.
 - `pace.p8` is not a test. A bot that never picks wrongly plays every
   level, and the times it takes are printed. It takes over a minute, at

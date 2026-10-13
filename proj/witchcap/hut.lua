@@ -32,6 +32,9 @@
 function reset_hut()
  hut={x=cauldron_x-100,travel=0,facing=1,turn=1,feet={}}
  hut.body_x=hut.x
+ -- how far its lantern hangs off plumb, in pixels, and how fast that
+ -- is changing
+ hut.sway,hut.sway_speed=0,0
  -- it stands with one foot ahead of the other, and the two take their
  -- steps half a stride apart
  for number=1,2 do
@@ -54,6 +57,11 @@ function update_hut()
  hut.travel+=abs(walk)
  if abs(walk)>0.3 then hut.facing=sgn(walk) end
  hut.turn+=mid(-0.05,hut.facing-hut.turn,0.05)
+ -- the lantern is a weight on a chain: it trails behind by as much as
+ -- the hut is moving, and is pulled towards that place like a spring,
+ -- so that it swings past and back whenever the hut changes speed
+ hut.sway_speed=(hut.sway_speed+(-walk*lantern_trail-hut.sway)*0.04)*0.94
+ hut.sway+=hut.sway_speed
  -- how much of a run it is in, from 0 at a walk to 1 flat out. running,
  -- its strides are longer and its steps quicker.
  local running=mid(0,(abs(walk)-hut_speed)/(hut_run-hut_speed),1)
@@ -164,4 +172,23 @@ function draw_hut(camera_x)
  sspr(0,64,45,20,side_x,floor_y-40,side_width,40,flipped)
  sspr(51,64,29,3,front_x,floor_y-52,front_width,12,flipped)
  sspr(51,64,29,20,front_x,floor_y-40,front_width,40,flipped)
+ -- its lantern, as an angler fish carries its light: a stalk rises
+ -- from the roof over the front and reaches forward, and the lantern
+ -- hangs from its tip on a chain. forward is the way the front faces,
+ -- so at three quarters the stalk sticks out ahead of the hut, and as
+ -- the front comes round to the camera it draws in until the lantern
+ -- hangs over the door.
+ local root_x=front_x+front_width/2
+ local tip_x,tip_y=root_x+turn*lantern_reach,floor_y-36
+ line(root_x,floor_y-41,root_x+turn*lantern_reach/3,floor_y-47,4)
+ line(tip_x,tip_y,4)
+ local lamp_x,lamp_y=tip_x+hut.sway,tip_y+lantern_chain-abs(hut.sway)/3
+ for link=0.2,0.8,0.2 do
+  pset(tip_x+(lamp_x-tip_x)*link,tip_y+(lamp_y-tip_y)*link,6)
+ end
+ -- a green light, like the brew's, in a halo that flickers
+ circfill(lamp_x,lamp_y+2,4.5+sin(t()*3)/2,3)
+ circfill(lamp_x,lamp_y+2,2,11)
+ pset(lamp_x,lamp_y+1,7)
+ line(lamp_x-2,lamp_y-1,lamp_x+2,lamp_y-1,5)
 end

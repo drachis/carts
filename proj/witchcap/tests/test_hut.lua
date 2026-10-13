@@ -82,6 +82,29 @@ cases={
   end,
  },
  {
+  name="the hut's lantern trails behind it at a run",
+  buttons={1,2},frames=60,
+  setup=hut_beside_her,
+  check=function()
+   return hut.sway<-3 and hut.sway>-14,"hanging "..hut.sway.." pixels off plumb"
+  end,
+ },
+ {
+  name="the lantern swings past plumb and settles when the hut stands",
+  buttons={},frames=240,
+  setup=function()
+   hut_beside_her()
+   hut.sway,furthest=-8,-8
+  end,
+  each=function()
+   furthest=max(furthest,hut.sway)
+  end,
+  check=function()
+   return furthest>1 and abs(hut.sway)<0.5,
+    "swung to "..furthest.." the other side, and came to rest at "..hut.sway
+  end,
+ },
+ {
   name="walking beside her, the hut's feet come down in turn, each well beyond the other",
   buttons={1},frames=400,
   setup=function()
