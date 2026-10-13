@@ -140,8 +140,10 @@ end
 -- moon and 0 a new one. the whole disc is always there in shadow, and the
 -- lit part wanes across it the way the moon's does: always lit from the
 -- left limb, as far as an edge that goes from the right limb through a
--- half moon to a crescent. it is always in the top right corner, and is
--- drawn over the hut so that nothing ever hides the clock.
+-- half moon to a crescent. it is always in the top right corner, and as
+-- far away as a moon is: in front of the stars and behind everything
+-- else. the trees, the hut and the leaves overhead all pass across it;
+-- the seconds in the status bar are the clock that is never hidden.
 function draw_moon(moon)
  circfill(116,12,9,5)
  for row=-9,9 do
@@ -154,13 +156,14 @@ function draw_moon(moon)
  end
 end
 
-function draw_backdrop(camera_x)
+function draw_backdrop(camera_x,moon)
  -- stars that stay put, each winking out now and then
  for star=1,24 do
   if (t()/3+star/7)%1<0.85 then
    pset(star*37%128,star*23%70,star%3==0 and 7 or 13)
   end
  end
+ draw_moon(moon)
  -- trees at half the camera's speed, twelve of them to a lap of the
  -- forest, so that going right round brings the same ones back
  local scroll=camera_x/2

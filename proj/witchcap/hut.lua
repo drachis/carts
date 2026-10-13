@@ -47,7 +47,9 @@ function update_hut()
  -- it keeps the witch in the middle of itself: the further she gets
  -- ahead the faster it goes, from a walk up to a run that outpaces her
  -- broom, so it is never off the screen for long
- local walk=mid(-hut_run,(witch.x-hut.x)/hut_keenness,hut_run)
+ -- (a little to her left of the middle, which leaves the moon clear of
+ -- its wall when it stands)
+ local walk=mid(-hut_run,(witch.x-hut_offset-hut.x)/hut_keenness,hut_run)
  hut.x+=walk
  hut.travel+=abs(walk)
  if abs(walk)>0.3 then hut.facing=sgn(walk) end

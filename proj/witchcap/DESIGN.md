@@ -100,17 +100,20 @@ Yaga's hut lumbering along behind for company.
   and coloured by what went in, with the time taken and the level's best.
 - **Failure:** "the pot went cold", how many were in the pot, the level
   picker, and X to try.
-- **The clock** is the moon, top right and in front of everything, waning
-  like the moon with the rest of its disc in shadow. The seconds are
-  also a number, bottom right.
+- **The clock** is the moon, top right, waning like the moon with the
+  rest of its disc in shadow. It is as far away as a moon is: in front
+  of the stars and behind the trees, the hut and the leaves overhead,
+  all of which pass across it. The seconds, bottom right, are the clock
+  that is never hidden.
 - **The way to the pot**, when it is off the screen, is a small cauldron
   in a green glow with an arrow.
 - **Baba Yaga's hut** is the big picture of the game: a giant in the
   backdrop, taller than the screen, that keeps up with the witch on
   chicken legs. The further ahead she gets the faster it goes, from a
   walk to a run that outpaces her broom, with longer strides and quicker
-  steps: she is about 30 pixels ahead of its middle when she runs and 62
-  at the most when she flies. It touches nothing.
+  steps: she is about 42 pixels ahead of its middle when she runs and 74
+  at the most when she flies. Standing, it is 12 pixels to her left,
+  which leaves the moon clear of its wall. It touches nothing.
   - It is a box at three quarters: its long side, and at the end it walks
     towards, its front with the door and skull, narrowed by the angle. As
     it turns the front widens to face the camera and the other side

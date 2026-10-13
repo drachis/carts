@@ -36,6 +36,7 @@ lowest_row=13
 hut_speed=0.9
 hut_run=3.6
 hut_keenness=25
+hut_offset=12
 hut_hips=6
 hut_stride=64
 hut_step_frames=16

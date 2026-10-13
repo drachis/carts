@@ -120,8 +120,7 @@ end
 
 function draw_title()
  cls(1)
- draw_backdrop(0)
- draw_moon(1)
+ draw_backdrop(0,1)
  print_centred("witchcap",30,10)
  print_centred("fill the recipe from the forest",46,7)
  print_centred("and bring it to the pot",53,7)
@@ -240,7 +239,9 @@ function _draw()
   camera_x+=sin(t()*2)*3
  end
  cls(1)
- draw_backdrop(camera_x)
+ -- from the back: stars, the moon, the trees and far bats; then the hut;
+ -- then the world; then the leaves and bats nearest the eye
+ draw_backdrop(camera_x,frames_left/60/level_seconds)
  draw_hut(camera_x)
  -- the world is drawn `view_drop` pixels down the screen, which also
  -- leaves room below it for the view to be shaken
@@ -248,14 +249,12 @@ function _draw()
  draw_forest(camera_x)
  draw_witch()
  draw_effects()
- camera()
- draw_foreground(camera_x)
- -- the moon last of all the scene: it is the clock
- draw_moon(frames_left/60/level_seconds)
+ -- what she says, over her head, in the world with her
  if message_frames>0 then
   print(message,witch.x-#message*2,witch.y-24,message_colour)
  end
  camera()
+ draw_foreground(camera_x)
  draw_hud()
  if mode=="brewed" then
   draw_victory(near(cauldron_x)-camera_x)

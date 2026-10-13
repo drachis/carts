@@ -59,6 +59,22 @@ cases={
   end,
  },
  {
+  name="what she says is written over her head",
+  buttons={3},frames=5,every_frame=true,
+  setup=arena,
+  check=function()
+   -- she cackles in pink, which nothing else near her is. she is in
+   -- the middle of the screen, her feet at 96 and the view 8 lower.
+   local written=0
+   for x=30,98 do
+    for y=74,88 do
+     if pget(x,y)==14 then written+=1 end
+    end
+   end
+   return written>20,written.." pink pixels over her head"
+  end,
+ },
+ {
   name="comes to a dead stop after running left",
   buttons={},frames=120,
   setup=function()

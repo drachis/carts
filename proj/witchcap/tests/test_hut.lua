@@ -5,7 +5,7 @@
 -- stands the hut beside the witch, as it is when it has caught her up
 local function hut_beside_her()
  arena()
- hut.x=witch.x
+ hut.x=witch.x-hut_offset
  hut.body_x=hut.x
  for foot in all(hut.feet) do foot.x=hut.x+foot.hip*2 end
 end
@@ -25,7 +25,7 @@ cases={
    local gap=witch.x-hut.x
    local spread=max(abs(hut.feet[1].x-hut.x),abs(hut.feet[2].x-hut.x))
    -- it starts 100 pixels behind her; half a screen is 64
-   return gap<40 and furthest<=101 and spread<60,
+   return gap<50 and furthest<=101 and spread<60,
     "hut "..gap.." pixels behind after five seconds, "..furthest
     .." at the most, a foot "..spread.." from its middle"
   end,
@@ -47,8 +47,8 @@ cases={
    hut_was=nil
    local gap=witch.x-hut.x
    -- she runs at 1.25 pixels a frame and flies at 3.2: it has to go
-   -- faster than her run, and keep her within half a screen
-   return gap<45 and furthest<64 and fastest>2,
+   -- faster than her run, and keep its middle on the screen with her
+   return gap<55 and furthest<80 and fastest>2,
     "hut "..gap.." pixels behind at the end, "..furthest
     .." at the most, its top speed "..fastest.." pixels a frame"
   end,
@@ -142,7 +142,7 @@ cases={
   end,
   check=function()
    local feet=hut.feet
-   return abs(witch.x-hut.x)<8
+   return abs(witch.x-hut_offset-hut.x)<8
     and feet[1].x<hut.body_x and feet[2].x>hut.body_x and feet[2].x-feet[1].x<50,
     "hut "..witch.x-hut.x.." pixels from her, feet at "..feet[1].x-hut.body_x
     .." and "..feet[2].x-hut.body_x.." from its body"
