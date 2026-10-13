@@ -111,8 +111,8 @@ Yaga's hut lumbering along behind for company.
   backdrop, taller than the screen, that keeps up with the witch on
   chicken legs. The further ahead she gets the faster it goes, from a
   walk to a run that outpaces her broom, with longer strides and quicker
-  steps: she is about 42 pixels ahead of its middle when she runs and 74
-  at the most when she flies. Standing, it is 12 pixels to her left,
+  steps: she is about 44 pixels ahead of its middle when she runs and 73
+  at the most when she flies. Standing, it is 20 pixels to her left,
   which leaves the moon clear of its wall. It touches nothing.
   - It is a box at three quarters: its long side, and at the end it walks
     towards, its front with the door and skull, narrowed by the angle. As
@@ -124,12 +124,17 @@ Yaga's hut lumbering along behind for company.
     foot lifts and clench in the air.
   - Its legs are drawn solid, as rows of circles: a thick brown thigh and
     a pink shank, meeting at a knee worked out from the hip and ankle.
-  - It carries a lantern as an angler fish carries its light: a stalk
-    rises from the roof over the front and reaches forward, and a green
-    lantern hangs from its tip on a chain. It trails behind by three
-    pixels for each pixel a frame the hut moves and swings past plumb
-    and back when the hut changes speed. The stalk comes round with the
-    front: out ahead at three quarters, over the door face on.
+  - It carries a lantern out in front, as an angler fish carries its
+    light: a wooden prow juts from its front wall with a brace under it,
+    like the bracket of a tavern sign, and a wrought iron lantern hangs
+    from the tip on a chain. The lantern is a sprite at the hut's scale:
+    spikes at the corners of its crown, a domed cap, a ring finial, and
+    a face of two arched panes over a grille of teeth. Its light is the
+    amber of the hut's windows, in a halo that breathes, with a flame
+    that flickers. It trails behind by three pixels for each pixel a
+    frame the hut moves and swings past plumb and back when the hut
+    changes speed. The prow comes round with the front: out ahead at
+    three quarters, over the door face on.
 - **The backdrop:** stars; mossy swamp trees, dead trees and toadstools
   the size of trees, sliding at half the camera's speed and repeating
   once a lap; small black bats flying through.

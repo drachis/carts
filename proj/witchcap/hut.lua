@@ -172,23 +172,27 @@ function draw_hut(camera_x)
  sspr(0,64,45,20,side_x,floor_y-40,side_width,40,flipped)
  sspr(51,64,29,3,front_x,floor_y-52,front_width,12,flipped)
  sspr(51,64,29,20,front_x,floor_y-40,front_width,40,flipped)
- -- its lantern, as an angler fish carries its light: a stalk rises
- -- from the roof over the front and reaches forward, and the lantern
- -- hangs from its tip on a chain. forward is the way the front faces,
- -- so at three quarters the stalk sticks out ahead of the hut, and as
- -- the front comes round to the camera it draws in until the lantern
- -- hangs over the door.
+ -- its lantern, carried out in front as an angler fish carries its
+ -- light: a wooden prow juts from the front wall, with a brace under it
+ -- like the bracket of a tavern sign, and an iron lantern hangs from its
+ -- tip on a chain. forward is the way the front faces, so at three
+ -- quarters the prow sticks out ahead of the hut, and as the front comes
+ -- round to the camera it draws in until the lantern hangs over the door.
  local root_x=front_x+front_width/2
- local tip_x,tip_y=root_x+turn*lantern_reach,floor_y-36
- line(root_x,floor_y-41,root_x+turn*lantern_reach/3,floor_y-47,4)
- line(tip_x,tip_y,4)
+ local tip_x,tip_y=root_x+turn*lantern_reach,floor_y-43
+ draw_limb(root_x,floor_y-22,root_x+turn*lantern_reach*0.6,floor_y-38,1.5,1.5,4,2)
+ draw_limb(root_x,floor_y-31,tip_x,tip_y,3,2,4,2)
  local lamp_x,lamp_y=tip_x+hut.sway,tip_y+lantern_chain-abs(hut.sway)/3
- for link=0.2,0.8,0.2 do
+ for link=0,1,0.25 do
   pset(tip_x+(lamp_x-tip_x)*link,tip_y+(lamp_y-tip_y)*link,6)
  end
- -- a green light, like the brew's, in a halo that flickers
- circfill(lamp_x,lamp_y+2,4.5+sin(t()*3)/2,3)
- circfill(lamp_x,lamp_y+2,2,11)
- pset(lamp_x,lamp_y+1,7)
- line(lamp_x-2,lamp_y-1,lamp_x+2,lamp_y-1,5)
+ -- its light is the amber of the hut's windows: a halo of every other
+ -- pixel that breathes, and behind the panes a flame that flickers
+ -- between white and yellow
+ fillp(0x5a5a.8)
+ circfill(lamp_x,lamp_y+11,11+sin(t()*2),9)
+ fillp()
+ if t()*10%4<1 then pal(7,10) end
+ sspr(112,64,8,15,lamp_x-8,lamp_y,16,30)
+ pal(7,7)
 end
