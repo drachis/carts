@@ -5,28 +5,88 @@
 -- stands the hut beside the witch, as it is when it has caught her up
 local function hut_beside_her()
  arena()
- hut.x=witch.x-24
+ hut.x=witch.x
  hut.body_x=hut.x
  for foot in all(hut.feet) do foot.x=hut.x+foot.hip*2 end
 end
 
 cases={
  {
-  name="the hut falls behind her at a run, with its feet under it",
+  name="the hut keeps her on the screen with it when she runs",
   buttons={1},frames=300,
-  setup=arena,
+  setup=function()
+   arena()
+   furthest=0
+  end,
+  each=function()
+   furthest=max(furthest,witch.x-hut.x)
+  end,
   check=function()
    local gap=witch.x-hut.x
    local spread=max(abs(hut.feet[1].x-hut.x),abs(hut.feet[2].x-hut.x))
-   return gap>150 and hut.x>cauldron_x+100 and spread<50,
-    "hut "..gap.." pixels behind, a foot "..spread.." from its middle"
+   -- it starts 100 pixels behind her; half a screen is 64
+   return gap<40 and furthest<=101 and spread<60,
+    "hut "..gap.." pixels behind after five seconds, "..furthest
+    .." at the most, a foot "..spread.." from its middle"
   end,
  },
  {
-  name="the hut's feet come down in turn, each well beyond the other",
+  name="the hut runs her down when she flies on the broom",
+  buttons={1,2},frames=160,
+  setup=function()
+   hut_beside_her()
+   furthest,fastest=0,0
+  end,
+  each=function()
+   furthest=max(furthest,witch.x-hut.x)
+   local now=hut.x
+   fastest=max(fastest,now-(hut_was or now))
+   hut_was=now
+  end,
+  check=function()
+   hut_was=nil
+   local gap=witch.x-hut.x
+   -- she runs at 1.25 pixels a frame and flies at 3.2: it has to go
+   -- faster than her run, and keep her within half a screen
+   return gap<45 and furthest<64 and fastest>2,
+    "hut "..gap.." pixels behind at the end, "..furthest
+    .." at the most, its top speed "..fastest.." pixels a frame"
+  end,
+ },
+ {
+  name="at a run the hut's feet come down in turn and are never left behind",
+  buttons={1,2},frames=60,
+  setup=function()
+   hut_beside_her()
+   landings,was_stepping,spread={},{},0
+  end,
+  each=function()
+   for number,foot in ipairs(hut.feet) do
+    if was_stepping[number] and foot.step==0 then
+     add(landings,number)
+    end
+    was_stepping[number]=foot.step>0
+    spread=max(spread,abs(foot.x-hut.x))
+   end
+  end,
+  check=function()
+   dump_screen("hut_running")
+   local in_turn=true
+   for i=2,#landings do
+    if landings[i]==landings[i-1] then in_turn=false end
+   end
+   -- its legs reach 64 pixels; a foot further off than that is drawn
+   -- stretched
+   return #landings>=2 and in_turn and spread<80,
+    #landings.." landings in a second, a foot "..spread.." from its middle at the most"
+  end,
+ },
+ {
+  name="walking beside her, the hut's feet come down in turn, each well beyond the other",
   buttons={1},frames=400,
   setup=function()
-   arena()
+   -- from beside her, so that it only ever has to walk
+   hut_beside_her()
    landings,was_stepping,overhang={},{},0
   end,
   each=function()
@@ -82,9 +142,9 @@ cases={
   end,
   check=function()
    local feet=hut.feet
-   return abs(witch.x-24-hut.x)<8
+   return abs(witch.x-hut.x)<8
     and feet[1].x<hut.body_x and feet[2].x>hut.body_x and feet[2].x-feet[1].x<50,
-    "hut "..witch.x-hut.x.." pixels to her left, feet at "..feet[1].x-hut.body_x
+    "hut "..witch.x-hut.x.." pixels from her, feet at "..feet[1].x-hut.body_x
     .." and "..feet[2].x-hut.body_x.." from its body"
   end,
  },

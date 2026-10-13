@@ -106,9 +106,11 @@ Yaga's hut lumbering along behind for company.
 - **The way to the pot**, when it is off the screen, is a small cauldron
   in a green glow with an arrow.
 - **Baba Yaga's hut** is the big picture of the game: a giant in the
-  backdrop, taller than the screen, that walks after the witch on chicken
-  legs. It is slower than she is, so she leaves it behind and it catches
-  up while she picks. It touches nothing.
+  backdrop, taller than the screen, that keeps up with the witch on
+  chicken legs. The further ahead she gets the faster it goes, from a
+  walk to a run that outpaces her broom, with longer strides and quicker
+  steps: she is about 30 pixels ahead of its middle when she runs and 62
+  at the most when she flies. It touches nothing.
   - It is a box at three quarters: its long side, and at the end it walks
     towards, its front with the door and skull, narrowed by the angle. As
     it turns the front widens to face the camera and the other side
@@ -157,7 +159,8 @@ frames of the game for each frame PICO-8 shows.
   the world going round, and the recipe's rules for picking, poison and
   the faster dance, the flight to the pot, brewing, unlocking, the level
   picker and running out of time.
-- `test_hut`: the hut on flat ground: falling behind, stepping in turn,
+- `test_hut`: the hut on flat ground: keeping up with her at a run and
+  on the broom, its feet coming down in turn at a walk and at a run,
   staying over its feet, turning, showing its front, catching up and
   standing square, its walls meeting with no gap, and 60 frames a second
   with it on the screen.

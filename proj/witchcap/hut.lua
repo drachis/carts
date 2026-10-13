@@ -1,13 +1,18 @@
--- hut.lua : baba yaga's hut, a giant in the backdrop that walks after the
--- witch on chicken legs. it is taller than the screen: its roof is off
--- the top, and what shows is its eave, its walls, its door and its legs.
--- it touches nothing; it is only company.
+-- hut.lua : baba yaga's hut, a giant in the backdrop that keeps up with
+-- the witch on chicken legs. it is taller than the screen: its roof is
+-- off the top, and what shows is its eave, its walls, its door and its
+-- legs. it touches nothing; it is only company.
 --
 -- hut.x is its middle, in world pixels, and hut.travel how far it has
--- walked. a foot stays planted while the hut walks over it, and lifts
--- once in every `hut_stride` pixels of travel, the two feet half a stride
--- apart, so they come down in turn and never in the same place.
--- foot.step counts a step's frames down.
+-- gone. it heads for the witch at a speed that grows with how far ahead
+-- she is: a walk of hut_speed when she is near, up to a run of hut_run,
+-- which is faster than her broom.
+--
+-- a foot stays planted while the hut goes over it, and lifts once in
+-- every stride of travel, the two feet half a stride apart, so they come
+-- down in turn and never in the same place. a stride is `hut_stride`
+-- pixels at a walk and twice that flat out, and a step takes fewer
+-- frames. foot.step counts a step's frames down from foot.frames.
 --
 -- hut.facing is 1 or -1, the way it last walked. hut.turn follows it from
 -- one to the other in two thirds of a second.
@@ -33,45 +38,58 @@ function reset_hut()
   local side=number*2-3
   add(hut.feet,{
    x=hut.x+side*hut_stride/4,hip=side*hut_hips,
-   lift_at=number*hut_stride/2,step=0,
+   lift_at=number*hut_stride/2,step=0,frames=hut_step_frames,
   })
  end
 end
 
 function update_hut()
- -- slower than the witch: she leaves it behind and it catches her up
- -- while she picks. it settles a little to her left, clear of the moon
- local walk=mid(-hut_speed,(witch.x-24-hut.x)/60,hut_speed)
+ -- it keeps the witch in the middle of itself: the further she gets
+ -- ahead the faster it goes, from a walk up to a run that outpaces her
+ -- broom, so it is never off the screen for long
+ local walk=mid(-hut_run,(witch.x-hut.x)/hut_keenness,hut_run)
  hut.x+=walk
  hut.travel+=abs(walk)
  if abs(walk)>0.3 then hut.facing=sgn(walk) end
  hut.turn+=mid(-0.05,hut.facing-hut.turn,0.05)
+ -- how much of a run it is in, from 0 at a walk to 1 flat out. running,
+ -- its strides are longer and its steps quicker.
+ local running=mid(0,(abs(walk)-hut_speed)/(hut_run-hut_speed),1)
+ local stride=hut_stride*(1+running)
+ local step_frames=flr(hut_step_frames-running*6)
  for number,foot in ipairs(hut.feet) do
   -- where this foot belongs when the hut is standing
   local standing_x=hut.x+foot.hip*2
   if foot.step>0 then
    foot.x+=(foot.to_x-foot.x)/foot.step
-   foot.step-=1
+   foot.step=max(foot.step-1)
   elseif hut.travel>=foot.lift_at then
-   -- each foot lifts once for every stride the hut walks, and swings to
-   -- where it will be as far ahead on landing as it was behind on lifting
-   foot.lift_at+=hut_stride
-   foot.step=hut_step_frames
-   foot.to_x=hut.x+sgn(walk)*(hut_stride+abs(walk)*hut_step_frames)/2
+   -- each foot lifts once for every stride the hut travels, and swings
+   -- to where it will be as far ahead on landing as it was behind on
+   -- lifting
+   -- and the other foot's turn comes half a stride later, whatever the
+   -- stride has become since it last lifted
+   foot.lift_at=hut.travel+stride
+   hut.feet[3-number].lift_at=hut.travel+stride/2
+   foot.step,foot.frames=step_frames,step_frames
+   foot.to_x=hut.x+sgn(walk)*(stride+abs(walk)*step_frames)/2
   elseif abs(walk)<0.2 and abs(foot.x-standing_x)>10
    and hut.feet[3-number].step==0 then
    -- once it has stopped it brings its feet back under itself
-   foot.step=hut_step_frames
+   foot.step,foot.frames=hut_step_frames,hut_step_frames
    foot.to_x=standing_x
   end
  end
  -- its weight stays over its feet: the body moves over the foot that is
  -- planted while the other swings, and midway between them when both
- -- are down, so it sways forward with each step and never overhangs
+ -- are down, so it sways forward with each step and never overhangs.
+ -- at a run its feet are flung far out ahead and behind, and the body
+ -- rides between them where the hut itself is.
  local first,second=hut.feet[1],hut.feet[2]
  local balance=(first.x+second.x)/2
  if first.step>0 then balance=second.x end
  if second.step>0 then balance=first.x end
+ balance+=(hut.x-balance)*running
  hut.body_x+=(balance-hut.body_x)/4
 end
 
@@ -99,7 +117,7 @@ function draw_hut(camera_x)
   local foot_x=foot.x-camera_x
   -- a stepping foot is lifted in an arc
   local ankle_y=ground_top(foot.x)+view_drop-16
-   +sin(foot.step/hut_step_frames/2)*14
+   +sin(foot.step/foot.frames/2)*14
   -- from the side one hip is just behind the other; from the front
   -- they are apart
   local hip_x,hip_y=x+foot.hip*(2.5-square*1.5),floor_y-4
@@ -120,7 +138,7 @@ function draw_hut(camera_x)
   -- its toes: spread on the ground, half curled as it lifts and as it
   -- comes down, clenched in the air between. the three pictures are one
   -- under another, and the ankle is 13 pixels in from the heel.
-  local through=foot.step/hut_step_frames
+  local through=foot.step/foot.frames
   local toes=0
   if through>0 then
    toes=(through>0.25 and through<0.75) and 16 or 8
