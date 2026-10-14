@@ -73,6 +73,8 @@ function update_hut()
   if foot.step>0 then
    foot.x+=(foot.to_x-foot.x)/foot.step
    foot.step=max(foot.step-1)
+   -- every footfall jolts the lantern forward on its chain
+   if foot.step==0 then hut.sway_speed+=hut.facing*0.5 end
   elseif hut.travel>=foot.lift_at then
    -- each foot lifts once for every stride the hut travels, and swings
    -- to where it will be as far ahead on landing as it was behind on
@@ -117,16 +119,21 @@ function draw_limb(x0,y0,x1,y1,from_radius,to_radius,colour,edge)
  end
 end
 
-function draw_hut(camera_x)
+-- in a forest the hut stands on the forest's ground with its roof off the
+-- top of the screen. away from one (the title), `ground_y` is a level
+-- line for its feet and `floor_base` how far down the screen its floor
+-- is. it returns where it drew its middle and its floor, for anything
+-- the caller adds to it.
+function draw_hut(camera_x,ground_y,floor_base)
  local x,turn=hut.body_x-camera_x,hut.turn
  local flipped,square=turn<0,abs(turn)
  -- the floor of the hut, which rides up and down a little as it goes
  -- and lifts as it turns
- local floor_y=45+sin(t()/2)*1.5+square*3
+ local floor_y=(floor_base or 45)+sin(t()/2)*1.5+square*3
  for foot in all(hut.feet) do
   local foot_x=foot.x-camera_x
   -- a stepping foot is lifted in an arc
-  local ankle_y=ground_top(foot.x)+view_drop-16
+  local ankle_y=(ground_y or ground_top(foot.x)+view_drop)-16
    +sin(foot.step/foot.frames/2)*14
   -- from the side one hip is just behind the other; from the front
   -- they are apart
@@ -195,4 +202,5 @@ function draw_hut(camera_x)
  if t()*10%4<1 then pal(7,10) end
  sspr(112,64,8,15,lamp_x-8,lamp_y,16,30)
  pal(7,7)
+ return x,floor_y
 end

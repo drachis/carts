@@ -40,7 +40,9 @@ function boot_frame()
  if n==620 then frames_left=1 end
  game_update()
  game_draw()
+ -- the title twice, half a second apart: its scene moves
  if n==5 then expect_mode("title") dump_screen("boot_title") end
+ if n==35 then expect_mode("title") dump_screen("boot_title_later") end
  if n==45 then expect_mode("play") dump_screen("boot_start") end
  if n==110 then expect_mode("play") dump_screen("boot_broom") end
  if n==190 then expect_mode("play") dump_screen("boot_play") end

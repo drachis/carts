@@ -521,7 +521,9 @@ def build_hut(width, details):
         seam = (y - 4) % 4 == 3
         for x in range(3, width - 3):
             knot = (x * 5 + y * 3) % 41 == 0
-            body[y][x] = "2" if seam else "9" if knot else "4"
+            # pale knots, not orange: on the title the hut is a silhouette
+            # in which only orange, yellow and white are let through
+            body[y][x] = "2" if seam else "f" if knot else "4"
         if not seam:
             for x in (2, 3, width - 4, width - 3):
                 body[y][x] = "f"

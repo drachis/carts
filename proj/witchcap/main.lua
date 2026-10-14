@@ -17,6 +17,7 @@ function _init()
  mode,mode_frames="title",0
  unlocked=mid(1,dget(1),9)
  level=unlocked
+ reset_title()
 end
 
 function start_run()
@@ -82,7 +83,11 @@ function update_victory()
 end
 
 function _update60()
- if mode!="title" then update_effects() end
+ if mode=="title" then
+  update_title()
+ else
+  update_effects()
+ end
  if mode=="play" then
   update_witch()
   update_hut()
@@ -116,27 +121,6 @@ end
 
 function print_centred(text,y,colour)
  print(text,64-#text*2,y,colour)
-end
-
-function draw_title()
- cls(1)
- draw_backdrop(0,1)
- print_centred("witchcap",30,10)
- print_centred("fill the recipe from the forest",46,7)
- print_centred("and bring it to the pot",53,7)
- print_centred("beware the lookalikes",63,8)
- -- two forms of each family, side by side
- for family=0,3 do
-  spr(96+family*4,22+family*24,74)
-  spr(97+family*4,31+family*24,74)
- end
- print_centred("o jump  x pick  up broom",90,6)
- print_level(101)
- -- the time to beat, and her own best if she has one
- local best=dget(10+level)
- print_centred("par "..level_par[level].."s"
-  ..(best>0 and "  best "..seconds_text(best) or ""),109,11)
- print_centred("press x",118,7)
 end
 
 -- the recipe runs along the bottom of the screen, over the earth, and
