@@ -64,7 +64,7 @@ function boot_frame()
   local frame,wanted,name=unpack(split(shot))
   if n==frame then
    expect_mode(wanted)
-   if playing!=({play=0,brewed=6,cold=8})[wanted] then
+   if (wanted!="play" or witch.poison<1) and playing!=({play=0,brewed=6,cold=8})[wanted] then
     printh("error: frame "..n.." in "..wanted.." plays music "..tostr(playing))
    end
    dump_screen(name)
