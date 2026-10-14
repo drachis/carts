@@ -8,7 +8,7 @@
 -- and the slot is in the pot.
 
 function reset_effects()
- sparks,flights,shake,dance={},{},0,0
+ sparks,flights,shake,dance,aura={},{},0,0,0
 end
 
 -- `count` sparks of a colour thrown out from a place, at up to `speed`
@@ -33,6 +33,8 @@ function update_effects()
  -- poisoned, when they are that much harder to tell apart
  -- (no faster for more doses: faster than this it stops looking like a dance)
  dance+=dance_pace+(dance_poisoned-dance_pace)*witch.trip
+ -- how strong the ripples about her are (draw_trip)
+ aura+=(witch.trip*min(witch.dose,9)-aura)/30
  for spark in all(sparks) do
   spark.x+=spark.vx
   spark.y+=spark.vy
@@ -68,17 +70,13 @@ function draw_effects()
  end
 end
 
--- poison is a short trip. for as long as it lasts, swelling in and dying
--- away again, the witch pulses through colours (draw_witch) and the
--- colours of the world turn: everything inside a circle about her is
--- moved a step round a wheel of colours, everything inside a smaller
--- circle a step further, and so on inwards, so that the hut, the moon,
--- the trees, the sky and the ground are all in bands of shifted colour,
--- with a ripple running out through them, and the whole wheel turns
--- with time. more
--- doses bring more bands and a faster wheel. nothing is moved: no pixel
--- leaves its place, only changes colour. the status bar is drawn after
--- this and is left alone, so the recipe can still be read.
+-- poison is a short trip. for as long as she feels it the witch pulses
+-- through colours (draw_witch) and rings of turned colour spread out
+-- from her over whatever is there: everything a ring is passing over is
+-- moved some steps round a wheel of colours, and the wheel turns with
+-- time. nothing is moved: no pixel leaves its place, only changes
+-- colour. the status bar is drawn after this and is left alone, so the
+-- recipe can still be read.
 --
 -- the wheel: each colour's place in this list is the colour it becomes.
 -- there are three rings in it, so that dark stays dark and bright stays
@@ -97,42 +95,45 @@ function turn_colours(steps)
  end
 end
 
--- how the trip grows with the dose, up to nine. it is an aura about
--- her and not the whole screen: three times her own size across at one
--- dose, with one band turning slowly, and five times at nine, with four
--- and a quick wheel. a circle wider than the screen shows only as a
--- flat arc across the top, which reads as a stripe going by rows and
--- not as a ring. the view is never shaken by the trip: bands of turning
--- colour and a shaking screen together were too much.
+-- the aura about her is ripples, like rings on water: each is born at
+-- her, spreads outward, thinning as it goes, and is gone when it has
+-- spread as far as it will. they never draw back in. up to four are on
+-- their way at once, a quarter of a spread apart. `aura` (update_effects)
+-- is how strong it all is, from 0 to 9: it follows what she feels times
+-- her dose, but eased, so that another wrong mushroom deepens what is
+-- already there and does not start it again, and it thins away at the
+-- end. more of it is more rings, thicker, reaching further: three times
+-- her own size across at one dose and five times at nine, never the
+-- whole screen (a circle wider than the screen shows as a flat stripe).
+-- the view is never shaken by the trip.
 function draw_trip()
- -- it opens in half a second and then trails away with what she feels
- local swell,dose=min(witch.trip,(witch.poison_full-witch.poison)/30),
-  min(witch.dose,9)
- if swell<=0 then return end
- -- the bands. the screen is used as the sprite sheet (manual: 0x5f54),
- -- and each circle is drawn onto itself a row at a time through the
- -- turned palette, black included. the widest goes first, turned by as
- -- many steps as the wheel has gone round; each one inside it is turned
- -- one step more. each band is a pass over that much of the screen,
- -- which is what the trip costs.
+ if aura<0.05 then return end
+ -- the screen is used as the sprite sheet (manual: 0x5f54), and each
+ -- ring is drawn onto itself a row at a time through a turned palette,
+ -- black included: on each row, the piece of it left of her and the
+ -- piece right, or one piece where the row misses its hollow middle.
  poke(0x5f54,0x60)
  palt(0,false)
- local bands,middle_y=(dose+2)\3+dose\9,witch.y+view_drop-8
- -- (fifteen seconds is a whole number of times round, so it never jumps)
- turn_colours(t()%15*dose*2)
- for band=bands,1,-1 do
-  -- each band's edge breathes in and out along the radius, each a
-  -- little after the one inside it, so that a ripple runs outward
-  -- through them, deeper with the dose. they stay circles: nothing
-  -- about them goes by rows.
-  local radius=swell*(22+dose*2)
-   *(band+sin(t()*1.5-band/bands)*trip_wobble*min(dose,6))/bands
-  for y=max(middle_y-radius,0)\1,min(middle_y+radius,116) do
-   -- whole pixels, so that a row is copied exactly onto itself
-   local half=sqrt(radius*radius-(y-middle_y)*(y-middle_y))\1
-   sspr(64-half,y,half*2,1,64-half,y)
+ local middle_y=witch.y+view_drop-8
+ for ring=0,3 do
+  -- the second ring comes in a little past two doses, and so on
+  local strength=mid(aura-ring*2.25,1)
+  if strength>0 then
+   -- how far through its spread it is
+   local spread=(t()/1.5+ring/4)%1
+   local outer=spread*(22+aura*2)
+   local inner=outer-(1-spread)*strength*(5+aura)
+   -- (fifteen seconds is a whole number of times round the wheel)
+   turn_colours(t()%15*4+ring*2+1)
+   for y=max(middle_y-outer,0)\1,min(middle_y+outer,116) do
+    local across=(y-middle_y)*(y-middle_y)
+    -- whole pixels, so that a row is copied exactly onto itself
+    local half=sqrt(outer*outer-across)\1
+    local hollow=inner>0 and sqrt(inner*inner-across)\1 or 0
+    sspr(64-half,y,half-hollow,1,64-half,y)
+    sspr(64+hollow,y,half-hollow,1,64+hollow,y)
+   end
   end
-  turn_colours(1)
  end
  pal()
  palt()

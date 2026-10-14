@@ -40,20 +40,24 @@ cases={
   buttons={},frames=120,every_frame=true,
   setup=function()
    arena()
-   witch.poison,witch.dose=poison_frames,3
+   witch.poison,witch.dose=poison_frames,6
    banded,bar_changed=0,0
   end,
   each=function()
-   -- two places in the earth, 2 and 58 pixels from her and the same
-   -- place in the earth's pattern, so the same colour until the trip
-   -- puts them in different bands
-   if pget(66,113)!=pget(122,113) then banded+=1 end
+   -- places in the earth near her, each with another 56 pixels further
+   -- off at the same place in the earth's pattern, so the same colour
+   -- unless a ring is passing over the nearer one
+   local ringed
+   for x=66,90 do
+    if pget(x,113)!=pget(x-56,113) then ringed=true end
+   end
+   if ringed then banded+=1 end
    -- and the black of the status bar, which nothing may recolour
    if pget(64,119)!=0 then bar_changed+=1 end
   end,
   check=function()
    dump_screen("trip_bands")
-   return banded>60 and bar_changed==0,
+   return banded>40 and bar_changed==0,
     "near and far earth differed in colour on "..banded
     .." frames of 120; the status bar was recoloured on "..bar_changed
   end,
@@ -137,6 +141,31 @@ cases={
    -- and every dose stays in her the same eleven seconds
    return doses=="1231" and third_lasts==660 and witch.poison==659,
     "the doses went "..doses..", the third lasting "..third_lasts.." frames"
+  end,
+ },
+ {
+  name="another wrong mushroom deepens the ripples and never starts them again",
+  buttons={},frames=240,
+  setup=function()
+   arena()
+   recipe={{kind=1,state=0}}
+   grow(6)
+   pick_mushroom()
+   weakest,after_first=99
+  end,
+  each=function()
+   -- two seconds in, with the ripples at their height, a second one
+   if not after_first and witch.poison<=poison_frames-120 then
+    after_first=aura
+    grow(6)
+    pick_mushroom()
+   end
+   if after_first then weakest=min(weakest,aura) end
+  end,
+  check=function()
+   return after_first>0.7 and weakest>=after_first and aura>1.5,
+    "ripples at "..after_first.." before the second, never under "..weakest
+    .." after it, and "..aura.." two seconds on"
   end,
  },
  {

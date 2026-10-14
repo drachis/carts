@@ -18,7 +18,6 @@ gravity=0.15
 coyote_frames=6
 poison_frames=660
 sit_frames=300
-trip_wobble=0.08
 dance_pace=0.0333
 dance_poisoned=0.1
 level_wanted=1,2,3,4,5,5,5,5,5
