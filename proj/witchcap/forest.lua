@@ -107,14 +107,20 @@ function draw_toadstool(x,top,seed)
  end
 end
 
-function draw_moon(moon)
- circfill(116,12,9,5)
- for row=-9,9 do
-  local half=sqrt(81-row*row)
+function draw_moon(moon,x,y,size)
+ circfill(x,y,size,5)
+ for row=-size,size do
+  local half=sqrt(size*size-row*row)
   local lit=half*(moon*2-1)
   if lit>-half then
-   rectfill(116-half,12+row,116+lit,12+row,7)
-   pset(116+lit,12+row,6)
+   rectfill(x-half,y+row,x+lit,y+row,7)
+   pset(x+lit,y+row,6)
+  end
+ end
+ for crater=1,3 do
+  local across,down=(crater*5%7-3)*size/5,(crater*3%5-2)*size/5
+  if across<sqrt(size*size-down*down)*(moon*2-1) then
+   circ(x+across,y+down,size/8,6)
   end
  end
 end
@@ -125,7 +131,7 @@ function draw_backdrop(camera_x,moon)
    pset(star*37%128,star*23%70,star%3==0 and 7 or 13)
   end
  end
- draw_moon(moon)
+ if mode!="brewed" then draw_moon(moon,116,12,9) end
  local scroll=camera_x/2
  for tree=flr(scroll*3/128)-1,flr(scroll*3/128)+4 do
   local seed=(tree%12+12)%12+1
@@ -188,14 +194,8 @@ function unsettled(x)
 end
 
 function draw_forest(camera_x)
- if intro<90 or witch.unsteady>0 then
-  for column=camera_x\8,camera_x\8+16 do
-   map((column+3840)%128,0,column*8,unsettled(column*8+4),1,16)
-  end
- else
-  local lap=flr(camera_x/1024)*1024
-  map(0,0,lap,0,128,16)
-  map(0,0,lap+1024,0,128,16)
+ for column=camera_x\8,camera_x\8+16 do
+  map((column+3840)%128,0,column*8,unsettled(column*8+4),1,16)
  end
  local cauldron_y=clearing_row*8-16
  pal(5,0)
@@ -219,10 +219,9 @@ function draw_mushrooms()
   if witch.confused then
    shown=(shown+3+beat\1%6*4)%28+1
   end
-  local x,sunk=near(mushroom.x),0
-  if intro<90 or witch.unsteady>0 then sunk=unsettled(x) end
+  local x=near(mushroom.x)
   if intro>abs(x-witch.x)/2 then
-   spr(63+shown+beat%2\1*32,x-4,mushroom.y-8-hop(beat)+sunk)
+   spr(63+shown+beat%2\1*32,x-4,mushroom.y-8-hop(beat)+unsettled(x))
   end
  end
 end

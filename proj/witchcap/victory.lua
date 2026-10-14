@@ -110,11 +110,13 @@ function draw_victory(pot_x)
   local share=min((mode_frames-boil_frames)/40,1)
   local pot_y=clearing_row*8+view_drop-40
   local x,y=pot_x+(64-pot_x)*share,pot_y+(20-pot_y)*share
-  draw_potion(x,y)
-  for glint=1,6 do
-   local angle=t()/3+glint/6
-   pset(x+cos(angle)*24,y+20+sin(angle)*20,potion_glint)
+  if level>4 then
+   fillp(0x5a5a.8)
+   circfill(x,y+20,26+sin(t())*2,potion_glint)
+   fillp()
   end
+  draw_moon(frames_left/60/level_seconds,x,y+20,22)
+  draw_potion(x,y)
  end
  if mode_frames>=words_frame then
   local name=(potion_quick and "lively " or "drowsy ")..potion_colour_words[potion_slot].." "..potion_types[potion_kinds+1]

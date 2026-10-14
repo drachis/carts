@@ -9,7 +9,7 @@ function reset_hut()
 end
 
 function update_hut()
- local away=witch.x-hut_offset-hut.x
+ local away=witch.x-(mode=="brewed" and 14 or hut_offset)-hut.x
  if abs(away)>hut_lazy then
   hut.going=true
  elseif abs(away)<3 then
