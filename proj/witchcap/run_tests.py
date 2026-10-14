@@ -11,9 +11,8 @@ What it does:
   * fails at once if a game module has a Lua comment: comments cost
     characters (PICO-8 holds a cart to 65535), so they live in
     CODE_NOTES.md, headed with the module and line they are about;
-  * fails at once, too, if a note in CODE_NOTES.md is headed with a module
-    that is not there, a line past its end, or a blank line: code has
-    moved and left its note behind;
+  * fails at once, too, if a note in CODE_NOTES.md has been left behind by
+    the code it is about (notes_lines.py: --fix moves it to its code);
   * starts every cart at the same time with `pico8 -run`, each in a PICO-8
     window of its own, so the run takes as long as the slowest cart and
     not the sum of them. A window for each cart will open over whatever is
@@ -39,6 +38,7 @@ import subprocess
 import sys
 import time
 
+from notes_lines import stale_notes
 from png import write_png
 
 HERE = os.getcwd()
@@ -143,42 +143,6 @@ def comments_in_modules():
     return found
 
 
-NOTE_HEADING = re.compile(r"^\*\*([\w.]+\.lua):(\d+)\*\*\s*$")
-
-
-def stale_notes():
-    """CODE_NOTES.md headings that point at no code, as "module:line (why)".
-
-    A note is headed with the module and line it is about. One that names
-    a module that is not there, a line past its end, or a blank line has
-    been left behind by code that moved: carry it to its code's new line.
-    """
-    path = os.path.join(HERE, "CODE_NOTES.md")
-    if not os.path.exists(path):
-        return []
-    found, modules = [], {}
-    with open(path, encoding="utf-8") as handle:
-        for line in handle:
-            heading = NOTE_HEADING.match(line)
-            if not heading:
-                continue
-            module, number = heading.group(1), int(heading.group(2))
-            if module not in modules:
-                source = os.path.join(HERE, module)
-                modules[module] = None
-                if os.path.exists(source):
-                    with open(source, encoding="utf-8") as code:
-                        modules[module] = code.read().split("\n")
-            lines = modules[module]
-            if lines is None:
-                found.append("%s:%d (no such module)" % (module, number))
-            elif number < 1 or number > len(lines):
-                found.append("%s:%d (past the end, %d lines)" % (module, number, len(lines)))
-            elif not lines[number - 1].strip():
-                found.append("%s:%d (a blank line)" % (module, number))
-    return found
-
-
 def stripped(module):
     """A module's Lua without whole-line comments, blank lines or leading spaces.
 
@@ -205,7 +169,7 @@ def main(argv):
     if commented:
         print("FAIL: comments in the Lua; they belong in CODE_NOTES.md: " + ", ".join(commented))
         return 1
-    stale = stale_notes()
+    stale = stale_notes(HERE)
     if stale:
         print("FAIL: CODE_NOTES.md notes that point at no code: " + ", ".join(stale))
         return 1
