@@ -3,3 +3,4 @@
 again_frame=150
 function update_victory() end
 function draw_victory() end
+function settle_potion() end

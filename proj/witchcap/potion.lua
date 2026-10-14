@@ -12,6 +12,10 @@
 -- the wrong mushroom poisons her, which slows her, grounds her broom and
 -- sets the mushrooms dancing faster (see `dance` in effects.lua).
 
+-- the colour each family is mostly made of: redcaps, bluecaps, goldcups,
+-- moonpuffs, duskbells, mosshoods, morels
+family_colours=split"8,12,10,7,13,11,4"
+
 -- as many mushrooms as the level wants, no two the same and no more than
 -- two of a family. one family, picked at random, is left out of every
 -- recipe, so that there is always something that is plainly not wanted.

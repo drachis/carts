@@ -144,8 +144,14 @@ Yaga's hut lumbering along behind for company.
   clock shows how rested it is. Poisoned, it flies drunk: at a walking
   pace, wobbling up and down, more with the dose, the way she faced.
 - **Victory:** the pot boils over in the potion's colour, bursts, and a
-  bottle rises to the middle of the screen: one of eight potions, named
-  and coloured by what went in, with the time taken and the level's best.
+  bottle rises to the middle of the screen, with the time taken and the
+  level's best. Its colour is the mushrooms' colours mixed as paints mix,
+  round a wheel of hues (each family has a hue, the white moonpuffs
+  none): red and blue brew plum, blue and gold green, red and gold amber,
+  moss and violet blue, and moonpuffs alone moonlight. It is named for
+  its colour. Its glints are the colour across the wheel; its bubbles,
+  and two slow swirls through it, are the gathered mushrooms' own
+  colours.
   What went in also picks its bottle, one of five shapes, and a
   strangeness: none, the bottle walking on little hen's legs, an eye
   inside that looks about and blinks, or a mushroom of the recipe

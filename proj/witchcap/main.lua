@@ -81,9 +81,8 @@ function end_run(brewed)
   unlocked+=1
   dset(1,unlocked)
  end
- local kinds=0
- for slot in all(recipe) do kinds+=slot.kind end
- potion,potion_kinds,potion_quick=kinds%8+1,kinds,run_frames<=level_par[level]*60
+ settle_potion()
+ potion_quick=run_frames<=level_par[level]*60
  sfx(brewed and 2 or 5)
 end
 

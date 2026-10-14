@@ -49,14 +49,14 @@ end
 -- which is where the forms of a family differ. three clusters in four
 -- are of the one family picked for this visit to the title, running
 -- through its four forms; the fourth is of another.
-title_dark=split"8,12,10,7,13,11,4"
+
 
 function draw_title_mushrooms(camera_x)
  for cluster=camera_x\44,camera_x\44+3 do
   local family=title_family
   if cluster%4==3 then family=(family+1+cluster%6)%7 end
   -- the colour most of this family is made of
-  local dark=title_dark[family+1]
+  local dark=family_colours[family+1]
   pal(dark,0)
   for place=0,2 do
    -- they dance as they do in the forest
