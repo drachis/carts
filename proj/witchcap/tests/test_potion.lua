@@ -49,28 +49,44 @@ cases={
   end,
  },
  {
-  name="another wrong mushroom deepens the ripples and never starts them again",
-  buttons={},frames=240,
+  name="a first mistake changes no colours; a second starts the ripples, and a third deepens them",
+  buttons={},frames=360,
   setup=function()
    arena()
    recipe={{kind=1,state=0}}
    grow(6)
    pick_mushroom()
-   weakest,after_first=99
+   weakest,bites,first_aura=99,1,0
   end,
   each=function()
-   -- two seconds in, with the ripples at their height, a second one
-   if not after_first and witch.poison<=poison_frames-120 then
-    after_first=aura
+   if bites==1 then first_aura=max(first_aura,aura) end
+   -- two seconds after each, another
+   if bites<3 and witch.poison<=poison_frames-120 then
+    if bites==2 then after_second=aura end
+    bites+=1
     grow(6)
     pick_mushroom()
    end
-   if after_first then weakest=min(weakest,aura) end
+   if after_second then weakest=min(weakest,aura) end
   end,
   check=function()
-   return after_first>0.7 and weakest>=after_first and aura>1.5,
-    "ripples at "..after_first.." before the second, never under "..weakest
-    .." after it, and "..aura.." two seconds on"
+   local second=after_second
+   after_second=nil
+   return first_aura==0 and second>0.7 and weakest>=second and aura>1.5,
+    "ripples at "..first_aura.." after the first, "..second
+    .." before the third, never under "..weakest.." after it, and "..aura
+  end,
+ },
+ {
+  name="when she has sat out nine doses she can tell the mushrooms apart again",
+  buttons={},frames=2,
+  setup=function()
+   arena()
+   witch.dose,witch.poison=9,poison_frames-sit_frames-1
+  end,
+  check=function()
+   return witch.poison>0 and not witch.sat and not witch.confused,
+    "sat "..tostr(witch.sat)..", confused "..tostr(witch.confused)
   end,
  },
  {

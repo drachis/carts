@@ -34,9 +34,10 @@ function update_effects()
  -- (no faster for more doses: faster than this it stops looking like a dance)
  dance+=dance_pace+(dance_poisoned-dance_pace)*witch.trip
  -- how strong the ripples about her are (draw_trip)
- -- faint, at the least, for as long as any poison is in her: while they
- -- are there another wrong mushroom is a bigger dose
- aura+=((witch.poison>0 and max(witch.trip*min(witch.dose,9),0.6) or 0)-aura)/30
+ -- none for a first mistake: they start with a second within the eleven
+ -- seconds, and then stay, faint at the least, for as long as any poison
+ -- is in her, while another wrong mushroom is a bigger dose still
+ aura+=((witch.poison>0 and witch.dose>1 and max(witch.trip*min(witch.dose,9),0.6) or 0)-aura)/30
  for spark in all(sparks) do
   spark.x+=spark.vx
   spark.y+=spark.vy

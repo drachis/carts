@@ -99,13 +99,17 @@ Yaga's hut lumbering along behind for company.
   counts as the next dose. She is slowed by a fifth at one dose and to
   a third at eight, less as it trails off. At nine she sits down where
   she is for five seconds, with a ring of little mushrooms going round
-  her head, and can do nothing.
-- **Poison is a short trip**, and it grows with the dose.
+  her head, and can do nothing. When she gets up she can tell the
+  mushrooms apart again.
+- **Poison is a short trip**, and it grows with the dose. A first
+  mistake changes no colours: it only slows her, with the green cloud
+  and "a changeling!". The colours start with a second mistake within
+  the eleven seconds.
   - She pulses through colours herself.
   - An aura of ripples about her, like rings on water: each ring of
     turned colour is born at her, spreads outward, thins and is gone;
-    none draws back in. They reach three times her size across at one
-    dose and five times at nine, with up to four on their way at once.
+    none draws back in. They reach three times her size across at two
+    doses and five times at nine, with up to four on their way at once.
     Their strength is eased, so another wrong mushroom deepens what is
     there and does not start it again, and they go on faintly for the
     whole eleven seconds. They are drawn behind her and the mushrooms.

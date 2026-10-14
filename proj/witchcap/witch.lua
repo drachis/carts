@@ -29,8 +29,9 @@ function update_witch()
  -- and can not walk, jump, fly or pick for five seconds
  w.sat=w.dose>=9 and w.poison>w.poison_full-sit_frames
  -- from six doses, for as long as she feels it, she cannot tell one
- -- mushroom from another (draw_mushrooms, pick_mushroom)
- w.confused=w.trip>0 and w.dose>5
+ -- mushroom from another (draw_mushrooms, pick_mushroom); but once she
+ -- has sat out nine, her head has cleared enough to tell them again
+ w.confused=w.trip>0 and w.dose>5 and (w.dose<9 or w.sat)
 
  -- down: a cackle, for the joy of it
  if btnp(3) then
@@ -139,9 +140,10 @@ function draw_witch()
    line(tail,w.y-1,tail-w.facing*5,w.y-1+bristle,10)
   end
  end
- -- while she feels the poison her face is green, and her hat and dress
- -- and their shadow pulse through the bright colours, out of step
- if w.trip>0 then
+ -- while she feels a second dose or more her face is green, and her hat
+ -- and dress and their shadow pulse through the bright colours, out of
+ -- step. (a first mistake changes no colours: only slows her.)
+ if w.trip>0 and w.dose>1 then
   pal(15,11)
   pal(13,8+(t()*8)\1%7)
   pal(2,8+(t()*8+3)\1%7)
