@@ -146,6 +146,20 @@ b3333b33
 ]
 TILE_FLAGS = {16: 1, 17: 1, 18: 2}
 
+# 21: the broom, as a sign for it on the title and in the status bar. a
+# besom: a brown handle, an iron binding, and a fan of thatch in two
+# yellows so that it reads as straw.
+BROOM = """
+........
+9a......
+a9a.....
+9a954444
+a9a.....
+9a......
+........
+........
+"""
+
 # 19, 20: a bat for the backdrop, wings up and wings down
 BATS = [
     """
@@ -478,7 +492,7 @@ def build_gfx():
     for number, rows in enumerate(mushroom_kinds()):
         stamp(sheet, rows, 96 + number)
         stamp(sheet, leaning(rows), 112 + number)
-    for number, tile in enumerate(TILES + BATS):
+    for number, tile in enumerate(TILES + BATS + [BROOM]):
         stamp(sheet, rows_of(tile, 8), 16 + number)
     for number, (hat, hair, legs) in enumerate(WITCH_FRAMES):
         witch = (rows_of(WITCH_HATS[hat], 16) + rows_of(WITCH_HAIR[hair], 16)

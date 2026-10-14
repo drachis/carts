@@ -245,8 +245,8 @@ cases={
   end,
  },
  {
-  name="after a failure, left picks a lower level and never goes below the first",
-  buttons={0},frames=20,
+  name="after a failure, down picks a lower level and never goes below the first",
+  buttons={3},frames=20,
   setup=function()
    arena()
    level,unlocked=3,4
@@ -257,8 +257,8 @@ cases={
   end,
  },
  {
-  name="after a failure, right stops at the highest level unlocked, and x plays it",
-  buttons={1,5},frames=60,
+  name="after a failure, up stops at the highest level unlocked, and x plays it",
+  buttons={2,5},frames=60,
   setup=function()
    arena()
    level,unlocked=1,4

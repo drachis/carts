@@ -15,6 +15,9 @@ function reset_title()
  hut.x,hut.body_x=start,start
  -- the family of mushrooms shown along the bottom this time
  title_family=flr(rnd(4))
+ -- two seconds of walking before it is ever seen, so that it opens in
+ -- its stride and not shuffling into it
+ for frame=1,120 do update_title() end
 end
 
 function update_title()
@@ -50,29 +53,33 @@ function draw_title_ground()
  rectfill(0,title_ground,127,127,0)
 end
 
--- a taste of the game along the bottom: mushrooms at twice their size,
--- in clusters of three that the walk scrolls past. each is a black
--- shape with only its markings let through, which is where the forms of
--- a family differ. three clusters in four are of the one family picked
--- for this visit to the title, running through its four forms; the
--- fourth is of another.
+-- a taste of the game along the bottom: mushrooms as they are in the
+-- forest, in clusters of three that the walk scrolls past, under a
+-- warning. each is a black shape with only its markings let through,
+-- which is where the forms of a family differ. three clusters in four
+-- are of the one family picked for this visit to the title, running
+-- through its four forms; the fourth is of another.
 title_dark=split"8,12,10,7"
 
 function draw_title_mushrooms(camera_x)
- for cluster=camera_x\72,camera_x\72+2 do
+ for cluster=camera_x\44,camera_x\44+3 do
   local family=title_family
   if cluster%4==3 then family=(family+1+cluster%3)%4 end
   -- the colour most of this family is made of
   local dark=title_dark[family+1]
   pal(dark,0)
   for place=0,2 do
-   local form=(cluster*3+place)%4
    -- they dance as they do in the forest
    local beat=t()*2+cluster+place/3
-   sspr((family*4+form)*8,48+beat%2\1*8,8,8,
-    cluster*72+place*19-camera_x,title_ground-16-abs(sin(beat/2))*2,16,16)
+   spr(96+family*4+(cluster*3+place)%4+beat%2\1*16,
+    cluster*44+place*10-camera_x,title_ground-8-abs(sin(beat/2))*2)
   end
   pal(dark,dark)
+ end
+ -- the warning, in red with a black edge so that it reads over the
+ -- hut's legs and over the sky alike
+ for edge=1,0,-1 do
+  print("look out for imposters",20+edge,88+edge,edge*-8+8)
  end
 end
 
@@ -83,8 +90,33 @@ function draw_title()
  draw_title_hut(camera_x)
  draw_title_ground()
  draw_title_mushrooms(camera_x)
- print_centred("witchcap",9,10)
- print_centred("o jump  x pick  up broom",108,6)
- print_level(115)
- print_centred("press x",122,7)
+ draw_title_logo()
+ draw_title_controls()
+end
+
+-- the name, in letters twice the size with a purple shadow; a witch's
+-- hat on its first letter and a mushroom growing from its second, for
+-- the two things it is named after; and under it what there is to do
+function draw_title_logo()
+ print("\^w\^twitchcap",33,10,2)
+ print("\^w\^twitchcap",32,9,7)
+ sspr(0,16,16,8,24,1,16,8)
+ spr(96,40,2)
+ print_centred("pick carefully and brew",22,6)
+end
+
+-- what the buttons do, with the buttons as pico-8 draws them (139 and
+-- 145 are left and right, 142 is o, 151 is x, 148 is up) and a broom for
+-- the word; then the level, and the invitation to play
+function draw_title_controls()
+ print("\139\145run \142jump \151pick \148",9,108,6)
+ spr(21,105,107)
+ -- the level, chosen with up and down, and beside it the time to beat
+ -- or, turn about, her own best
+ print(level_text(),9,115,10)
+ local best=dget(10+level)
+ print(best>0 and t()%4<2 and "best "..seconds_text(best)
+  or "par "..level_par[level].."s",80,115,11)
+ -- flashing, like "insert coin"
+ if t()%1<0.6 then print("\151 to play",44,122,7) end
 end

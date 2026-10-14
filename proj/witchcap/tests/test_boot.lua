@@ -41,6 +41,15 @@ function boot_frame()
  game_update()
  game_draw()
  -- the title twice, half a second apart: its scene moves
+ -- the hut on the title keeps its place on the screen as it walks: it
+ -- must not open somewhere else and drift there
+ if n==5 or n==35 then
+  local place=hut.body_x-witch.x+title_view
+  printh("title frame "..n..": the hut's middle is at "..place)
+  if place<40 or place>80 then
+   printh("error: the title's hut is at "..place..", not in the middle of the screen")
+  end
+ end
  if n==5 then expect_mode("title") dump_screen("boot_title") end
  if n==35 then expect_mode("title") dump_screen("boot_title_later") end
  if n==45 then expect_mode("play") dump_screen("boot_start") end

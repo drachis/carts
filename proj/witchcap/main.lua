@@ -29,16 +29,18 @@ function start_run()
  mode="play"
 end
 
--- on the title and after a failure, left and right choose a level from
--- those unlocked
+-- on the title and after a failure, up and down choose a level from
+-- those unlocked. not left and right, which are for moving.
 function choose_level()
- if btnp(0) then level=max(level-1,1) end
- if btnp(1) then level=min(level+1,unlocked) end
+ if btnp(3) then level=max(level-1,1) end
+ if btnp(2) then level=min(level+1,unlocked) end
 end
 
-function print_level(y)
- print_centred((level>1 and "< " or "  ").."level "..level
-  ..(level<unlocked and " >" or "  "),y,10)
+-- the level, with pico-8's down arrow (131) before it when there is a
+-- lower one to choose and its up arrow (148) after it when a higher
+function level_text()
+ return (level>1 and "\131" or "  ").."level "..level
+  ..(level<unlocked and "\148" or "  ")
 end
 
 -- what a recipe brews is settled by what went into it
@@ -150,10 +152,17 @@ function draw_hud()
  -- the level, between the pot and the broom
  print("l"..level,83,121,6)
  -- the broom, and under it how rested it is
+ -- (grey while it rests)
  local rested=1-witch.broom_wait/broom_rest
- line(96,125,104,120,rested==1 and 4 or 5)
- line(96,125,94,122,rested==1 and 10 or 5)
- line(96,125,93,126,rested==1 and 10 or 5)
+ if rested<1 then
+  pal(10,5)
+  pal(9,5)
+  pal(4,5)
+ end
+ spr(21,95,118)
+ pal(10,10)
+ pal(9,9)
+ pal(4,4)
  line(95,127,95+rested*10,127,rested==1 and 11 or 6)
 end
 
@@ -167,8 +176,8 @@ function draw_cold()
  print_centred("the pot went cold",43,8)
  print_centred(delivered.." of "..#recipe.." in the pot",53,7)
  -- try again, or pick another level that is unlocked
- print_level(66)
- print_centred("x: try it",80,6)
+ print(level_text(),42,66,10)
+ print("\151 to try it",38,80,6)
 end
 
 -- `pot_x` is where the pot is on the screen
@@ -203,8 +212,8 @@ function draw_victory(pot_x)
    print_centred("best "..seconds_text(best_frames),90,6)
   end
   if mode_frames>again_frame then
-   print_centred(level<unlocked and "x: on to level "..level+1
-    or "x: brew another",101,6)
+   print(level<unlocked and "\151 on to level "..level+1
+    or "\151 brew another",30,101,6)
   end
  end
 end
