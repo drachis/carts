@@ -182,7 +182,14 @@ Yaga's hut lumbering along behind for company.
     like the bracket of a tavern sign, and a wrought iron lantern hangs
     from the tip on a chain, clear of the wall. The lantern is a sprite
     11 by 19: spikes on its crown, a domed cap, a ring finial, and
-    a face of two arched panes over a grille of teeth. Its light is the
+    a face of two arched panes over a grille of teeth. It is the hen's
+    head: only the pane on the side it faces is lit, an eye, with a
+    little orange beak beside it; face on, mid-turn, both are dark iron.
+    A fan of three brown tail feathers rises from its back, and the
+    chimney, over its back, is on the far slope of the roof when it
+    faces left, showing only its top over the ridge. Its smoke is let
+    go into the world and drifts slowly up and with the air, whatever
+    the hut does. Its light is the
     amber of the hut's windows, in a halo that breathes, with a flame
     that flickers. It trails behind by three pixels for each pixel a
     frame the hut moves and swings past plumb and back when the hut
@@ -241,11 +248,16 @@ frames of the game for each frame PICO-8 shows.
   one; test carts are split when they need to be.)
 - `test_hut`: the hut on flat ground: keeping up with her at a run and
   on the broom, its feet coming down in turn at a walk and at a run,
-  staying over its feet, turning, showing its front, catching up and
-  standing square, never putting a foot down behind her, not stirring
-  for a small move of hers, lifting its body over higher ground, its
-  lantern trailing and swinging to rest, its walls meeting with no gap,
-  and 60 frames a second with it on the screen.
+  staying over its feet, never putting a foot down behind her, not
+  stirring for a small move of hers, lifting its body over higher
+  ground, its lantern trailing and swinging to rest.
+- `test_turns`: the hut turning, showing its front, catching up and
+  standing square, 60 frames a second with it on the screen, coming in
+  from the title, and its walls meeting with no gap.
+- `test_doses`: five doses and more: shape-shifting, a right mushroom
+  eaten and another turned into it, slowing, sitting down and getting
+  up. (`test_hut` and `test_potion` were each split in two when they
+  neared 8192 tokens.)
 - `test_greed`: whole runs against the real clock by the bot in
   `tests/bot.lua`. A bot that eats every mushroom must run out of time,
   on levels 1, 5 and 9 (past nine doses every wrong mushroom sits her

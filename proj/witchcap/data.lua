@@ -52,6 +52,7 @@ hut_stride=64
 hut_step_frames=16
 hut_bone=25
 hut_thigh=11
+smoke_frames=300
 ]],nil,_ENV)
 
 -- the level_ rows are lists, one number for each of the nine levels: how

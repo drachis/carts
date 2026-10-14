@@ -39,6 +39,9 @@ function reset_hut()
  hut.rise=0
  -- how fast it is going, and whether it has set off after her
  hut.walk,hut.going=0
+ -- the puffs of its chimney's smoke, each in the world where it was let
+ -- go, and where the chimney's top was when last drawn
+ hut.smoke,hut.chimney_x,hut.chimney_y={},hut.x,0
  -- it stands with one foot ahead of the other, and the two take their
  -- steps half a stride apart
  for number=1,2 do
@@ -123,6 +126,19 @@ function update_hut()
  -- not crouch to stay on the screen. over lower ground it stays put.
  local ground=(ground_top(first.x)+ground_top(second.x))/2
  hut.rise+=(min(ground-clearing_row*8,0)-hut.rise)/16
+ -- a puff of smoke from the chimney every third of a second, which
+ -- rises slowly and drifts lazily on the air, whatever the hut does
+ hut.puff_wait=(hut.puff_wait or 0)-1
+ if hut.puff_wait<=0 then
+  add(hut.smoke,{x=hut.chimney_x,y=hut.chimney_y,age=0})
+  hut.puff_wait=20
+ end
+ for puff in all(hut.smoke) do
+  puff.age+=1
+  puff.y-=0.05
+  puff.x+=0.1+sin(puff.age/120+puff.y/50)*0.08
+  if puff.age>smoke_frames then del(hut.smoke,puff) end
+ end
 end
 
 -- a limb from one joint to another, solid: a row of filled circles close
@@ -205,6 +221,38 @@ function draw_hut(camera_x,ground_y)
  if flipped then
   side_x,front_x=left+front_width,left
  end
+ local top_y,eave_y,reach=floor_y-50,floor_y-28,(side_width+front_width)/2+4
+ -- the far end of its side wall, its back
+ local back_x=flipped and side_x+side_width or side_x
+ -- a hen's tail, behind it all: a fan of brown feathers rising from its
+ -- back, swaying as it goes
+ for feather=0,2 do
+  draw_limb(back_x,eave_y,back_x-turn*(10+feather*5)+sin(t()/2+feather/5)*2,
+   top_y-4+feather*9,4,1.5,feather==1 and 2 or 4,2)
+ end
+ -- a crooked stone chimney over the back: four courses of stones, each
+ -- set a little further over than the one below, leaning back. it is
+ -- on the far slope of the roof when the hut faces left, and drawn
+ -- before it, so that only its top shows over the ridge; facing right,
+ -- it is on the near slope.
+ local chimney_x=back_x+turn*8*square
+ local function chimney()
+  for course=0,3 do
+   local over,bottom=-turn*course*course*0.5,eave_y-10-course*5
+   rectfill(chimney_x+over-3,bottom-5,chimney_x+over+3,bottom,5)
+   line(chimney_x+over-3,bottom,chimney_x+over+3,bottom,2)
+   pset(chimney_x+over+course%2*2-1,bottom-3,6)
+  end
+  rectfill(chimney_x-turn*4.5-4,top_y-10,chimney_x-turn*4.5+4,top_y-8,6)
+ end
+ if flipped then chimney() end
+ -- its smoke leaves the chimney's top and is then in the world, not on
+ -- the hut (update_hut): it hangs where it was let go and drifts
+ hut.chimney_x,hut.chimney_y=chimney_x-turn*4.5+camera_x,top_y-12
+ for puff in all(hut.smoke) do
+  local age=puff.age/smoke_frames
+  circfill(puff.x-camera_x,puff.y,1+age*4,age<0.4 and 7 or age<0.8 and 6 or 13)
+ end
  -- the walls. each wall's picture has three columns at its ends that are
  -- empty on some row; the ends that meet are left off, so that the walls
  -- join at the corner with no gap.
@@ -219,7 +267,6 @@ function draw_hut(camera_x,ground_y)
  -- it is a hut of one storey: the eave comes down to just over the
  -- windows, and above them there is only roof and chimney
  -- it is low and broad, a long ridge with rounded shoulders
- local top_y,eave_y,reach=floor_y-50,floor_y-28,(side_width+front_width)/2+4
  for y=top_y,eave_y do
   local half=reach*(0.6+0.4*sqrt((y-top_y)/22))
   rectfill(x-half,y,x+half,y,4)
@@ -228,26 +275,7 @@ function draw_hut(camera_x,ground_y)
   line(x+strand*reach*0.6/14,top_y,x+strand*reach/14,eave_y+strand*7%4,
    strand*7%5==0 and 15 or strand%2==0 and 2 or 5)
  end
- -- and a crooked stone chimney at the end away from the front, standing
- -- out of the thatch: four courses of stones, each set a little further
- -- over than the one below, leaning back, with white smoke curling up
- -- and back from its top
- -- (it stands over the far end of the side wall, and goes where that
- -- wall goes as the hut turns)
- local chimney_x=flipped and side_x+side_width-8*square or side_x+8*square
- for course=0,3 do
-  local over,bottom=-turn*course*course*0.5,eave_y-10-course*5
-  rectfill(chimney_x+over-3,bottom-5,chimney_x+over+3,bottom,5)
-  line(chimney_x+over-3,bottom,chimney_x+over+3,bottom,2)
-  pset(chimney_x+over+course%2*2-1,bottom-3,6)
- end
- chimney_x-=turn*4.5
- rectfill(chimney_x-4,top_y-10,chimney_x+4,top_y-8,6)
- for puff=0,3 do
-  local age=(t()/3+puff/4)%1
-  circfill(chimney_x-turn*age*16+sin(age+puff/4)*2,top_y-14-age*16,1+age*4,
-   age<0.6 and 7 or 6)
- end
+ if not flipped then chimney() end
  -- its lantern, carried out in front as an angler fish carries its
  -- light: a wooden prow juts from the front wall, with a brace under it
  -- like the bracket of a tavern sign, and an iron lantern hangs from its
@@ -271,4 +299,16 @@ function draw_hut(camera_x,ground_y)
  if t()*10%4<1 then pal(7,10) end
  sspr(112,64,11,19,lamp_x-5,lamp_y,11,19)
  pal(7,7)
+ -- and the lantern is its head. of its two arched panes only the one on
+ -- the side it faces is lit, an eye; the other is iron. face on, in the
+ -- middle of a turn, both are dark, and the other eye opens as it comes
+ -- round. a little beak juts from the side it faces.
+ for pane=-1,1,2 do
+  if pane*turn<0.3 then
+   rectfill(lamp_x+pane*2-1,lamp_y+5,lamp_x+pane*2+1,lamp_y+9,5)
+  end
+ end
+ local beak_x,beak_y=lamp_x+turn*5,lamp_y+11
+ line(beak_x,beak_y-1,beak_x+turn*4,beak_y,9)
+ line(beak_x,beak_y+1,beak_x+turn*3,beak_y,9)
 end
