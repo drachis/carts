@@ -13,6 +13,7 @@ function reset_title()
  local start=witch.x-hut_offset-title_pace*hut_keenness
  for foot in all(hut.feet) do foot.x+=start-hut.x end
  hut.x,hut.body_x=start,start
+ hut.walk,hut.going=title_pace,true
  -- the family of mushrooms shown along the bottom this time
  title_family=flr(rnd(7))
  -- two seconds of walking before it is ever seen, so that it opens in

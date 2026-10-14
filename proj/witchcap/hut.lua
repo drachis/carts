@@ -69,12 +69,23 @@ function update_hut()
  elseif abs(away)<3 then
   hut.going=false
  end
- hut.walk+=((hut.going and mid(-hut_run,away/hut_keenness,hut_run) or 0)-hut.walk)/6
- local walk=hut.walk
+ -- it is a giant, and heavy: it takes a good while to get up to speed,
+ -- unless it is being left behind, when it surges after her; it slows
+ -- sooner, so as to come to a stop where it means to. it turns about
+ -- only once it is truly walking the other way, and then slowly, over
+ -- a second and a half.
+ local want=hut.going and mid(-hut_run,away/hut_keenness,hut_run) or 0
+ hut.walk+=(want-hut.walk)/(abs(want)<abs(hut.walk) and 8 or max(16-abs(away)/5,4))
+ -- and it moves in heaves: as each foot comes down it all but stops for
+ -- a moment, settling its weight onto it, before it pushes on again.
+ -- (it does not have to keep exactly in step with her for that; it
+ -- makes the time up between footfalls.)
+ hut.settle=max((hut.settle or 0)-1)
+ local walk=hut.walk*(1-hut.settle/16)
  hut.x+=walk
  hut.travel+=abs(walk)
- if abs(walk)>0.3 then hut.facing=sgn(walk) end
- hut.turn+=mid(-0.05,hut.facing-hut.turn,0.05)
+ if abs(walk)>0.7 then hut.facing=sgn(walk) end
+ hut.turn+=mid(-0.022,hut.facing-hut.turn,0.022)
  -- the lantern is a weight on a chain: it trails behind by as much as
  -- the hut is moving, and is pulled towards that place like a spring,
  -- so that it swings past and back whenever the hut changes speed
@@ -82,45 +93,46 @@ function update_hut()
  hut.sway+=hut.sway_speed
  -- how much of a run it is in, from 0 at a walk to 1 flat out. running,
  -- its strides are longer and its steps quicker.
- local running=mid(0,(abs(walk)-hut_speed)/(hut_run-hut_speed),1)
+ local running=mid(0,(abs(hut.walk)-hut_speed)/(hut_run-hut_speed),1)
  local stride=hut_stride*(1+running)
- local step_frames=flr(hut_step_frames-running*6)
+ local step_frames=flr(hut_step_frames-running*8)
  for number,foot in ipairs(hut.feet) do
   -- where this foot belongs when the hut is standing
   local standing_x=clear_of_witch(hut.x+foot.hip*4,foot.x)
   if foot.step>0 then
    foot.x+=(foot.to_x-foot.x)/foot.step
    foot.step=max(foot.step-1)
-   -- every footfall jolts the lantern forward on its chain
-   if foot.step==0 then hut.sway_speed+=hut.facing*0.5 end
+   -- every footfall jolts the lantern forward on its chain, and the hut
+   -- settles onto the foot
+   if foot.step==0 then
+    hut.sway_speed+=hut.facing*0.5
+    -- (less at a run, and not at all flat out)
+    hut.settle=12*(1-running)
+   end
   elseif hut.travel>=foot.lift_at then
-   -- each foot lifts once for every stride the hut travels, and swings
-   -- to where it will be as far ahead on landing as it was behind on
-   -- lifting
+   -- each foot lifts once for every stride the hut travels, and comes
+   -- down only a little ahead of where the body will be by then: it
+   -- does not reach out and haul itself after the foot, it pushes off
+   -- the foot behind and strides on over it.
    -- and the other foot's turn comes half a stride later, whatever the
    -- stride has become since it last lifted
    foot.lift_at=hut.travel+stride
    hut.feet[3-number].lift_at=hut.travel+stride/2
    foot.step,foot.frames=step_frames,step_frames
-   foot.to_x=clear_of_witch(hut.x+sgn(walk)*(stride+abs(walk)*step_frames)/2)
-  elseif abs(walk)<0.2 and abs(foot.x-standing_x)>hut_lazy
+   -- (a step that would come down on her goes on past her, not short)
+   local to_x=hut.x+sgn(walk)*(stride/4+abs(walk)*step_frames)
+   foot.to_x=clear_of_witch(to_x,to_x+sgn(walk)*99)
+  elseif abs(walk)<0.2 and abs(foot.x-standing_x)>16
    and hut.feet[3-number].step==0 then
    -- once it has stopped it brings its feet back under itself
    foot.step,foot.frames=hut_step_frames,hut_step_frames
    foot.to_x=standing_x
   end
  end
- -- its weight stays over its feet: the body moves over the foot that is
- -- planted while the other swings, and midway between them when both
- -- are down, so it sways forward with each step and never overhangs.
- -- at a run its feet are flung far out ahead and behind, and the body
- -- rides between them where the hut itself is.
+ -- the body goes steadily on where the hut is going, driven by the legs
+ -- behind it; it does not lurch from foot to foot
  local first,second=hut.feet[1],hut.feet[2]
- local balance=(first.x+second.x)/2
- if first.step>0 then balance=second.x end
- if second.step>0 then balance=first.x end
- balance+=(hut.x-balance)*running
- hut.body_x+=(balance-hut.body_x)/4
+ hut.body_x+=(hut.x-hut.body_x)/4
  -- where the ground under its feet is higher than the clearing's, it
  -- lifts its body by as much and keeps its legs their length; it does
  -- not crouch to stay on the screen. over lower ground it stays put.
@@ -177,7 +189,7 @@ function draw_hut(camera_x,ground_y)
  local flipped,square=turn<0,abs(turn)
  -- the floor of the hut, which rides up and down a little as it goes
  -- and lifts as it turns
- local floor_y=hut_floor+hut.rise+sin(t()/2)*1.5+square*3
+ local floor_y=hut_floor+hut.rise+sin(t()/2)*1.5+square*3+(hut.settle or 0)/4
  for foot in all(hut.feet) do
   local foot_x=foot.x-camera_x
   -- a stepping foot is lifted in an arc

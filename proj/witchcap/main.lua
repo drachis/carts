@@ -32,7 +32,9 @@ function start_run(from)
   -- the hut is not put back: it is where it was beside her, on the
   -- title or in the last forest, in the middle of whatever step it was
   -- taking, and does not have to stride in from off the screen
-  local shift=witch.x-was
+  -- (keeping its place on the screen: the title's view is title_view
+  -- pixels to the left of the place it follows, the game's 64)
+  local shift=witch.x-was+(from=="title" and title_view-64 or 0)
   hut.x+=shift
   hut.body_x+=shift
   for foot in all(hut.feet) do

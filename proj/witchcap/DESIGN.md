@@ -163,16 +163,23 @@ Yaga's hut lumbering along behind for company.
   outpaces her broom, with longer strides and quicker steps: she is
   about 44 pixels ahead of its middle when she runs and 79 at the most
   when she flies. Standing, it is 20 pixels to her left, which leaves
-  the moon clear of its wall. It is lazy: it does not stir or lift a
-  foot until she is 16 pixels from where it would stand, and it eases
-  into and out of its walk. Over ground higher than the clearing's it
-  lifts its body by as much, and does not crouch. It touches nothing.
+  the moon clear of its wall. It is a giant, heavy and unhurried: it does
+  not stir or lift a foot until she is 28 pixels from where it would
+  stand; it is slow to get up to speed unless it is being left behind,
+  when it surges after her; and it turns about only once it is truly
+  walking the other way, over a second and a half. Over ground higher
+  than the clearing's it lifts its body by as much, and does not
+  crouch. It touches nothing.
   - It is a box at three quarters: its long side, and at the end it walks
     towards, its front with the door and skull, narrowed by the angle. As
     it turns the front widens to face the camera and the other side
     opens out.
-  - Its feet lift once a stride each, half a stride apart. Its body stays
-    over its feet, shifting onto the planted foot as the other swings.
+  - Its feet lift once a stride each, half a stride apart. It pushes
+    rather than reaches: a foot comes down only a little ahead of where
+    the body will be, and the body goes steadily on over it, driven by
+    the leg behind. As each foot lands the hut all but stops and sinks a
+    little, settling its weight, then heaves on (less at a run, not at
+    all flat out). A step that would come down on her goes on past her.
     Stopped, it brings its feet back under itself. Its toes curl as a
     foot lifts and clench in the air.
   - Its legs are drawn solid, as rows of circles: a thick brown thigh and
@@ -248,7 +255,7 @@ frames of the game for each frame PICO-8 shows.
   one; test carts are split when they need to be.)
 - `test_hut`: the hut on flat ground: keeping up with her at a run and
   on the broom, its feet coming down in turn at a walk and at a run,
-  staying over its feet, never putting a foot down behind her, not
+  never putting a foot down behind her, not
   stirring for a small move of hers, lifting its body over higher
   ground, its lantern trailing and swinging to rest.
 - `test_turns`: the hut turning, showing its front, catching up and

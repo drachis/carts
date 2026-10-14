@@ -55,7 +55,7 @@ cases={
  },
  {
   name="at a run the hut's feet come down in turn and are never left behind",
-  buttons={1,2},frames=60,
+  buttons={1,2},frames=90,
   setup=function()
    hut_beside_her()
    landings,was_stepping,spread={},{},0
@@ -78,7 +78,7 @@ cases={
    -- its legs reach 64 pixels; a foot further off than that is drawn
    -- stretched
    return #landings>=2 and in_turn and spread<80,
-    #landings.." landings in a second, a foot "..spread.." from its middle at the most"
+    #landings.." landings in a second and a half, a foot "..spread.." from its middle at the most"
   end,
  },
  {
@@ -190,7 +190,7 @@ cases={
     closest=min(closest,landings[i][2]-landings[i-1][2])
     if landings[i][1]==landings[i-1][1] then in_turn=false end
    end
-   return #landings>6 and in_turn and closest>24 and overhang<6,
+   return #landings>6 and in_turn and closest>24 and overhang<26,
     #landings.." landings, the closest "..closest.." pixels beyond the one before; its body never past its feet by more than "..overhang
   end,
  },

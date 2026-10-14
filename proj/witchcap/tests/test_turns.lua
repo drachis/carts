@@ -35,16 +35,19 @@ cases={
   end,
  },
  {
-  name="the hut catches her up when she stands still, a foot either side of its middle",
+  name="the hut catches her up when she stands still, its feet apart and under it",
   buttons={},frames=420,
   setup=function()
    arena()
    frames_left=3600
   end,
   check=function()
+   -- (its front foot would stand where she is, and is kept clear of
+   -- her, so it may be just behind its middle)
    local feet=hut.feet
    return abs(witch.x-hut_offset-hut.x)<8
-    and feet[1].x<hut.body_x and feet[2].x>hut.body_x and feet[2].x-feet[1].x<80,
+    and feet[1].x<hut.body_x and feet[2].x>hut.body_x-8
+    and feet[2].x-feet[1].x>16 and feet[2].x-feet[1].x<80,
     "hut "..witch.x-hut.x.." pixels from her, feet at "..feet[1].x-hut.body_x
     .." and "..feet[2].x-hut.body_x.." from its body"
   end,
@@ -80,7 +83,7 @@ cases={
   check=function()
    -- and it stops beside her: it does not stride off or turn about
    local now=hut.body_x-(witch.x-64)
-   return abs(on_title-in_forest)<0.01 and abs(now-in_forest)<30
+   return abs(on_title-in_forest)<0.01 and abs(now-(64-hut_offset))<hut_lazy+4
     and hut.facing==1 and uneven
     and level_at_first==clearing_row*8 and unsettled(uneven)==0,
     "the hut at "..on_title.." on the title, "..in_forest
