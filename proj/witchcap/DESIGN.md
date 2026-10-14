@@ -18,9 +18,10 @@ Yaga's hut lumbering along behind for company.
 2. Art, sound and music are drawn as text in `gen_cart.py`, which rewrites
    every cart's `__gfx__`, `__gff__`, `__sfx__` and `__music__`. Look at
    `sheet.png`.
-3. Mushrooms are kinds 1 to 16: four families of four forms, kind
-   `family*4+form+1`, sprite `95+kind`, with the leaning dance step in the
-   sprite below. No form is the good one; the recipe names its own.
+3. Mushrooms are kinds 1 to 28: seven families of four forms (redcaps,
+   bluecaps, goldcups, moonpuffs, pinkbells, mosshoods, morels), kind
+   `family*4+form+1`, sprite `63+kind`, with the leaning dance step 32
+   sprites on. No form is the good one; the recipe names its own.
 4. PICO-8 is the only token counter (`py count_tokens.py witchcap.p8`).
 5. The game runs at 60fps (`_update60`). Counters that only count down are
    clamped with `max()`.
@@ -101,20 +102,29 @@ Yaga's hut lumbering along behind for company.
   her head, and can do nothing.
 - **Poison is a short trip**, and it grows with the dose.
   - She pulses through colours herself.
-  - An aura of turning colour about her: everything inside a circle is
-    moved a step round a wheel of colours, everything inside a smaller
-    circle a step further, and the wheel turns with time. It is three
-    times her size across with one band at one dose, five times with
-    four bands at nine, and shrinks as the feeling trails off. A ripple
-    runs out through the bands along their radius.
+  - An aura of ripples about her, like rings on water: each ring of
+    turned colour is born at her, spreads outward, thins and is gone;
+    none draws back in. They reach three times her size across at one
+    dose and five times at nine, with up to four on their way at once.
+    Their strength is eased, so another wrong mushroom deepens what is
+    there and does not start it again, and they go on faintly for the
+    whole eleven seconds. They are drawn behind her and the mushrooms.
   - Nothing is moved and nothing goes by rows: no pixel leaves its
     place, the view is not shaken, and the status bar is not touched.
     (A sideways ripple of the screen's rows, a shake at high doses, and
     bands wider than the screen, which showed as flat stripes, were all
     tried and taken out.)
-  - The mushrooms dance up to three times as fast. From six doses each
-    is drawn as the same form of the next family on every beat, so
-    nothing growing can be told from anything else.
+  - The mushrooms dance up to three times as fast. From six doses, for
+    as long as she feels it, each is drawn as the same form of another
+    family on every beat, never its own, so nothing growing can be told
+    from anything else. A right mushroom picked then is eaten and
+    poisons her like any other, and a mushroom the recipe does not want
+    turns into one somewhere in the forest, so the recipe can still be
+    finished once her head has cleared.
+- **From the title** the hut stays where it was on the screen, mid-step,
+  and the ground starts level and takes its shape in a ripple running
+  out from her, the mushrooms coming up with it. Between runs, too, the
+  hut is not put back: it stays beside her.
 - **The cauldron:** when she stands at it her basket empties, each
   mushroom flying from her to the pot in an arc. The potion is brewed
   when the last one lands.
@@ -220,13 +230,15 @@ frames of the game for each frame PICO-8 shows.
   no pixel, turning the world's colours in bands and leaving the status
   bar alone, its cost in a real forest at nine doses, doses stacking,
   a mistake at ten seconds being the next dose and at eleven a first
-  one, a right mushroom not clearing them, mushrooms shape-shifting
-  from six doses, a third of her speed at eight, sitting down at nine
-  and getting up after five seconds; then picking, the flight to the pot,
-  brewing, unlocking, the level picker and running out of time. (These
-  were in `test_witch` until that cart, the whole game and its tests
-  together, passed 8192 tokens and would not load. The game is one cart
-  and stays one; test carts are split when they need to be.)
+  one, a right mushroom not clearing them, another dose deepening the
+  ripples and not restarting them, a right mushroom picked at six doses
+  being eaten and another turning into it, a third of her speed at
+  eight, sitting down at nine and getting up after five seconds.
+- `test_recipe`: picking, the flight to the pot, brewing, unlocking, the
+  level picker and running out of time. (Both were in `test_witch`, then
+  `test_potion`, until each cart, the whole game and its tests together,
+  passed 8192 tokens and would not load. The game is one cart and stays
+  one; test carts are split when they need to be.)
 - `test_hut`: the hut on flat ground: keeping up with her at a run and
   on the broom, its feet coming down in turn at a walk and at a run,
   staying over its feet, turning, showing its front, catching up and
@@ -238,8 +250,7 @@ frames of the game for each frame PICO-8 shows.
   `tests/bot.lua`. A bot that eats every mushroom must run out of time,
   on levels 1, 5 and 9 (past nine doses every wrong mushroom sits her
   down for five seconds, about 35 seconds in all); a careful one on
-  level 5 must brew (15 seconds). The bot picks by what a mushroom is,
-  not what it looks like, so shape-shifting does not hinder it.
+  level 5 must brew (15 seconds).
 - `pace.p8` is not a test. The same bot, never picking wrongly, plays
   every level and the times are printed. It takes over a minute, at
   sixteen frames of the game to each one PICO-8 shows.

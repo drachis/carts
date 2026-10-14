@@ -14,7 +14,7 @@ function reset_title()
  for foot in all(hut.feet) do foot.x+=start-hut.x end
  hut.x,hut.body_x=start,start
  -- the family of mushrooms shown along the bottom this time
- title_family=flr(rnd(4))
+ title_family=flr(rnd(7))
  -- two seconds of walking before it is ever seen, so that it opens in
  -- its stride and not shuffling into it
  for frame=1,120 do update_title() end
@@ -48,19 +48,19 @@ end
 -- which is where the forms of a family differ. three clusters in four
 -- are of the one family picked for this visit to the title, running
 -- through its four forms; the fourth is of another.
-title_dark=split"8,12,10,7"
+title_dark=split"8,12,10,7,14,11,4"
 
 function draw_title_mushrooms(camera_x)
  for cluster=camera_x\44,camera_x\44+3 do
   local family=title_family
-  if cluster%4==3 then family=(family+1+cluster%3)%4 end
+  if cluster%4==3 then family=(family+1+cluster%6)%7 end
   -- the colour most of this family is made of
   local dark=title_dark[family+1]
   pal(dark,0)
   for place=0,2 do
    -- they dance as they do in the forest
    local beat=t()*2+cluster+place/3
-   spr(96+family*4+(cluster*3+place)%4+beat%2\1*16,
+   spr(64+family*4+(cluster*3+place)%4+beat%2\1*32,
     cluster*44+place*10-camera_x,title_ground-8-abs(sin(beat/2))*2)
   end
   pal(dark,dark)
@@ -90,7 +90,7 @@ function draw_title_logo()
  print("\^w\^twitchcap",33,10,2)
  print("\^w\^twitchcap",32,9,7)
  sspr(0,16,16,8,24,1,16,8)
- spr(96,40,2)
+ spr(64,40,2)
  print_centred("harvest carefully and brew",22,6)
 end
 

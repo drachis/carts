@@ -155,10 +155,10 @@ function draw_witch()
  -- family, each changing from form to form of its family as it goes:
  -- the confusion has gone to her head
  if w.sat then
-  for family=0,3 do
-   local turn=t()/2+family/4
-   spr(96+family*4+(t()*3+family*1.3)\1%4,
-    w.x-4+cos(turn)*13,w.y-27+sin(turn)*4)
+  for family=0,6 do
+   local turn=t()/2+family/7
+   spr(64+family*4+(t()*3+family*1.3)\1%4,
+    w.x-4+cos(turn)*16,w.y-28+sin(turn)*5)
   end
  end
 end

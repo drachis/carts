@@ -65,7 +65,7 @@ function draw_effects()
   if flight.frame>0 then
    -- from her pocket to the pot in an arc
    local share=flight.frame/flight_frames
-   spr(95+flight.slot.kind,
+   spr(63+flight.slot.kind,
     flight.x+(pot_x-flight.x)*share-4,
     flight.y+(pot_y-flight.y)*share-4+sin(share/2)*20)
   end

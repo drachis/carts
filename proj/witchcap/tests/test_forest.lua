@@ -52,7 +52,7 @@ local function check_forest()
  make_forest(seed)
  local reached=walk_forest()
  local counts,needed={},{}
- for kind=1,16 do counts[kind],needed[kind]=0,0 end
+ for kind=1,28 do counts[kind],needed[kind]=0,0 end
  for slot in all(recipe) do needed[slot.kind]+=1 end
  for mushroom in all(mushrooms) do
   counts[mushroom.kind]+=1
@@ -68,7 +68,7 @@ local function check_forest()
  -- the recipe never asks twice for a kind, and exactly one of each kind
  -- it wants grows
  local wanted_families={}
- for kind=1,16 do
+ for kind=1,28 do
   if needed[kind]>0 then
    wanted_families[(kind-1)\4]=true
    if needed[kind]>1 or counts[kind]!=1 then
@@ -79,7 +79,7 @@ local function check_forest()
  -- an imposter is an unwanted mushroom of a wanted mushroom's family.
  -- the level says how many there are, and how long the recipe is.
  local imposters=0
- for kind=1,16 do
+ for kind=1,28 do
   if needed[kind]==0 and wanted_families[(kind-1)\4] then
    imposters+=counts[kind]
   end
@@ -110,10 +110,10 @@ function forest_frame()
  if seed==100 then
   printh("walked "..seed.." forests; "..branches/seed.." branch tiles each, highest footing row "..highest)
   local kinds_seen=0
-  for kind=1,16 do
+  for kind=1,28 do
    if seen_kinds[kind] then kinds_seen+=1 end
   end
-  printh(kinds_seen.." of the 16 kinds grew somewhere")
+  printh(kinds_seen.." of the 28 kinds grew somewhere")
   -- the left half of one forest of level 5, a screen at a time. the
   -- witch is only moved sideways to carry the camera, so she may hang
   -- in the air

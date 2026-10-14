@@ -1,6 +1,6 @@
 -- potion.lua : the recipe, and what picking and delivering do to it.
 --
--- mushrooms are kinds 1..16: four families of four forms, kind
+-- mushrooms are kinds 1..28: seven families of four forms, kind
 -- family*4+form+1. the forms of a family are nearly alike, and none is
 -- the good one: each run the recipe names its own kinds, all different,
 -- and the other forms of their families are the lookalikes. exactly one
@@ -17,10 +17,10 @@
 -- recipe, so that there is always something that is plainly not wanted.
 function new_recipe()
  recipe={}
- local from_family={0,0,0,0}
- from_family[flr(rnd(4))+1]=2
+ local from_family={0,0,0,0,0,0,0}
+ from_family[flr(rnd(7))+1]=2
  while #recipe<level_wanted[level] do
-  local kind=flr(rnd(16))+1
+  local kind=flr(rnd(28))+1
   local family=(kind-1)\4+1
   if from_family[family]<2 and not slot_in(nil,kind) then
    from_family[family]+=1

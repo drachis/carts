@@ -16,10 +16,11 @@ from png import write_png
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 
-# mushrooms come in four families of four forms: 16 kinds, and kind k is
-# sprite 95+k, with the sprite below it (111+k) its second dance step,
-# made by leaning(). kinds 1..4 are the redcaps, 5..8 the bluecaps, 9..12
-# the goldcups and 13..16 the moonpuffs. the forms of a family differ by a
+# mushrooms come in seven families of four forms: 28 kinds, and kind k is
+# sprite 63+k, with the sprite four rows below it (95+k) its second dance
+# step, made by leaning(). kinds 1..4 are the redcaps, 5..8 the bluecaps,
+# 9..12 the goldcups, 13..16 the moonpuffs, 17..20 the pinkbells, 21..24
+# the mosshoods and 25..28 the morels. the forms of a family differ by a
 # pixel or two; no form is the good one, the recipe names one each run.
 #
 # a family is its first form drawn out, and then for each other form the
@@ -88,11 +89,59 @@ aa9..9aa
         [(4, 4, "7")],
         [(5, 2, "d")],
     ]),
+    # pinkbells, a wide flat parasol: three spots; the middle one moved;
+    # two spots; a grey foot
+    ("""
+........
+........
+.eeeeee.
+eee2eeee
+e2eeee2e
+...ff...
+...ff...
+...ff...
+""", [
+        [(3, 3, "e"), (4, 3, "2")],
+        [(1, 4, "e")],
+        [(3, 7, "d"), (4, 7, "d")],
+    ]),
+    # mosshoods, a pointed green hood: two dark stripes; the upper one
+    # moved; one stripe; a wider brim
+    ("""
+...b....
+...bb...
+..bb3b..
+..b3bb..
+.bbbbbb.
+...77...
+...77...
+..7777..
+""", [
+        [(4, 2, "b"), (2, 2, "3")],
+        [(3, 3, "b")],
+        [(0, 4, "b"), (7, 4, "b")],
+    ]),
+    # morels, tall and brown and pitted: four pits; the top one moved;
+    # three pits; a brown foot
+    ("""
+...44...
+..4f44..
+..44f4..
+..4f44..
+..44f4..
+...ff...
+...ff...
+..ffff..
+""", [
+        [(3, 1, "4"), (4, 1, "f")],
+        [(4, 4, "4")],
+        [(2, 7, "4"), (5, 7, "4")],
+    ]),
 ]
 
 
 def mushroom_kinds():
-    """The 16 mushrooms in kind order, each as 8 rows."""
+    """The 28 mushrooms in kind order, each as 8 rows."""
     kinds = []
     for first, others in MUSHROOM_FAMILIES:
         rows = rows_of(first, 8)
@@ -103,7 +152,7 @@ def mushroom_kinds():
                 assert form[y][x] != colour, "a change that changes nothing"
                 form[y][x] = colour
             kinds.append(["".join(row) for row in form])
-    assert len(set(map(tuple, kinds))) == 16, "two kinds look the same"
+    assert len(set(map(tuple, kinds))) == 28, "two kinds look the same"
     return kinds
 
 
@@ -518,8 +567,8 @@ def leaning(rows):
 def build_gfx():
     sheet = [["0"] * 128 for _ in range(128)]
     for number, rows in enumerate(mushroom_kinds()):
-        stamp(sheet, rows, 96 + number)
-        stamp(sheet, leaning(rows), 112 + number)
+        stamp(sheet, rows, 64 + number)
+        stamp(sheet, leaning(rows), 96 + number)
     for number, tile in enumerate(TILES + BATS + [BROOM]):
         stamp(sheet, rows_of(tile, 8), 16 + number)
     for number, (hat, hair, legs) in enumerate(WITCH_FRAMES):

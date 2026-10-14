@@ -153,7 +153,7 @@ function draw_hud()
  rectfill(0,117,127,127,0)
  for number,slot in ipairs(recipe) do
   local x=number*11-8
-  spr(95+slot.kind,x,119)
+  spr(63+slot.kind,x,119)
   -- yellow once it is in the basket, green once it is in the pot
   if slot.state>0 then
    rect(x-1,118,x+8,127,slot.state==2 and 11 or 10)

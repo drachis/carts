@@ -32,7 +32,7 @@ function make_forest(seed)
   if not wanted[imposter] then add(kinds,imposter) end
  end
  while #kinds<22 do
-  local other=flr(rnd(16))+1
+  local other=flr(rnd(28))+1
   if not wanted_family[(other-1)\4] then add(kinds,other) end
  end
  local top=clearing_row
@@ -269,7 +269,7 @@ end
 function draw_mushrooms()
  for mushroom in all(mushrooms) do
   -- they dance, each on its own beat: a hop, and a lean on every other
-  -- one. kind k is sprite 95+k, and its leaning step is the sprite
+  -- one. kind k is sprite 63+k, and its leaning step is the sprite
   -- below. `dance` counts the beats, and counts faster while she is
   -- poisoned.
   local beat=dance+mushroom.x/40
@@ -280,14 +280,15 @@ function draw_mushrooms()
   -- good (pick_mushroom).
   local shown=mushroom.kind
   if witch.confused then
-   shown=(shown-1+beat\1*4)%16+1
+   -- round the six other families: never, while this lasts, its own
+   shown=(shown+3+beat\1%6*4)%28+1
   end
   -- in the ripple from the title a mushroom comes up with its ground,
   -- and is not there until the ripple is
   local x,sunk=near(mushroom.x),0
   if intro<90 then sunk=unsettled(x) end
   if intro>abs(x-witch.x)/2 then
-   spr(95+shown+beat%2\1*16,x-4,mushroom.y-8-abs(sin(beat/2))*2+sunk)
+   spr(63+shown+beat%2\1*32,x-4,mushroom.y-8-abs(sin(beat/2))*2+sunk)
   end
  end
 end
