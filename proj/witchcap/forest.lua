@@ -63,39 +63,6 @@ function ground_top(x)
  return 128
 end
 
-function draw_moss(x,y,seed)
- ovalfill(x-11,y-3,x+11,y+3,0)
- for strand=0,20,3 do
-  local strand_x=x-10+strand
-  line(strand_x,y,strand_x,y+5+(strand*7+seed*5)%10,0)
- end
-end
-
-function draw_tree(x,top,seed)
- local crown=x+seed%5*2-4
- for offset=-5,5 do
-  line(x+offset,127,crown+offset/4,top,0)
- end
- for side=-1,1,2 do
-  local limb_x=crown+side*(13+(seed+side)%3*4)
-  local limb_y=top-2-(seed+side)%4*2
-  line(crown,top+8,limb_x,limb_y,0)
-  line(crown,top+9,limb_x,limb_y+1,0)
-  draw_moss(limb_x,limb_y,seed+side)
- end
- draw_moss(crown,top-2,seed)
-end
-
-function draw_toadstool(x,top,seed)
- local half=16+seed%3*4
- rectfill(x-3,top,x+3,127,0)
- clip(x-half,top-12,half*2+1,13)
- ovalfill(x-half,top-12,x+half,top+12,0)
- clip()
- for gill=-half+3,half-3,4 do
-  line(x+gill,top,x+gill,top+2,0)
- end
-end
 
 function draw_moon(moon,x,y,size)
  circfill(x,y,size,5)
@@ -123,19 +90,15 @@ function draw_backdrop(camera_x,moon)
  end
  if mode!="brewed" then draw_moon(moon,116,12,9) end
  local scroll=camera_x/2
- for tree=flr(scroll*3/128)-1,flr(scroll*3/128)+4 do
+ pal(2,0)
+ for tree=flr(scroll*3/128),flr(scroll*3/128)+4 do
   local seed=(tree%12+12)%12+1
-  local x,top=tree*128/3-scroll,40+seed%3*11
-  if seed%4==0 then
-   draw_toadstool(x,top+14,seed)
-  elseif seed%4==2 then
-   pal(2,0)
-   sspr(0,88,16,40,x-16,top-8,32,80,seed%3==0)
-   pal()
-  else
-   draw_tree(x,top,seed)
-  end
+  local kind,x=seed%4+1,tree*128/3-scroll
+  local top=40+seed%3*11+split"14,0,-8,0"[kind]
+  sspr(split"0,24,48,24"[kind],88,24,22,x-24,top,48,44,seed%3==0)
+  rectfill(x-3,top+44,x+3,127,0)
  end
+ pal()
  for bat=1,4 do
   local x,y=bat_place(bat,9+bat*2)
   local flap=(t()*5+bat)%2\1*2-1
