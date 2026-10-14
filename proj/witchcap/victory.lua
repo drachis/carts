@@ -113,7 +113,7 @@ function draw_victory(pot_x)
  if mode_frames>=boil_frames then
   local share=min((mode_frames-boil_frames)/40,1)
   local pot_y=clearing_row*8+view_drop-40
-  local x,y=pot_x+(64-pot_x)*share,pot_y+(44-pot_y)*share
+  local x,y=pot_x+(64-pot_x)*share,pot_y+(34-pot_y)*share
   if level>4 then
    fillp(0x5a5a.8)
    circfill(x,y+20,35+sin(t())*2,potion_glint)

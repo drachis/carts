@@ -164,6 +164,7 @@ function _draw()
  draw_forest(camera_x)
  camera()
  draw_trip()
+ if mode=="brewed" then silhouette() end
  camera(view_x,view_y)
  draw_mushrooms()
  draw_witch()
