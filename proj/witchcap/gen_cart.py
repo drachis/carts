@@ -19,7 +19,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 # mushrooms come in seven families of four forms: 28 kinds, and kind k is
 # sprite 63+k, with the sprite four rows below it (95+k) its second dance
 # step, made by leaning(). kinds 1..4 are the redcaps, 5..8 the bluecaps,
-# 9..12 the goldcups, 13..16 the moonpuffs, 17..20 the pinkbells, 21..24
+# 9..12 the goldcups, 13..16 the moonpuffs, 17..20 the duskbells, 21..24
 # the mosshoods and 25..28 the morels. the forms of a family differ by a
 # pixel or two; no form is the good one, the recipe names one each run.
 #
@@ -89,21 +89,21 @@ aa9..9aa
         [(4, 4, "7")],
         [(5, 2, "d")],
     ]),
-    # pinkbells, a wide flat parasol: three spots; the middle one moved;
-    # two spots; a grey foot
+    # duskbells, a wide flat lavender parasol: three spots; the middle one
+    # moved; two spots; a grey foot. (not pink: the hut's legs are pink)
     ("""
 ........
 ........
-.eeeeee.
-eee2eeee
-e2eeee2e
-...ff...
-...ff...
-...ff...
+.dddddd.
+ddd2dddd
+d2dddd2d
+...77...
+...77...
+...77...
 """, [
-        [(3, 3, "e"), (4, 3, "2")],
-        [(1, 4, "e")],
-        [(3, 7, "d"), (4, 7, "d")],
+        [(3, 3, "d"), (4, 3, "2")],
+        [(1, 4, "d")],
+        [(3, 7, "6"), (4, 7, "6")],
     ]),
     # mosshoods, a pointed green hood: two dark stripes; the upper one
     # moved; one stripe; a wider brim

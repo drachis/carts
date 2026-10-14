@@ -49,7 +49,7 @@ end
 -- which is where the forms of a family differ. three clusters in four
 -- are of the one family picked for this visit to the title, running
 -- through its four forms; the fourth is of another.
-title_dark=split"8,12,10,7,14,11,4"
+title_dark=split"8,12,10,7,13,11,4"
 
 function draw_title_mushrooms(camera_x)
  for cluster=camera_x\44,camera_x\44+3 do

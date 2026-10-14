@@ -63,15 +63,15 @@ cases={
   buttons={3},frames=5,every_frame=true,
   setup=arena,
   check=function()
-   -- she cackles in pink, which nothing else near her is. she is in
+   -- she cackles in green, which nothing else near her is. she is in
    -- the middle of the screen, her feet at 96 and the view 8 lower.
    local written=0
    for x=30,98 do
     for y=74,88 do
-     if pget(x,y)==14 then written+=1 end
+     if pget(x,y)==11 then written+=1 end
     end
    end
-   return written>20,written.." pink pixels over her head"
+   return written>20,written.." green pixels over her head"
   end,
  },
  {

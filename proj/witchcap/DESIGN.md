@@ -19,7 +19,7 @@ Yaga's hut lumbering along behind for company.
    every cart's `__gfx__`, `__gff__`, `__sfx__` and `__music__`. Look at
    `sheet.png`.
 3. Mushrooms are kinds 1 to 28: seven families of four forms (redcaps,
-   bluecaps, goldcups, moonpuffs, pinkbells, mosshoods, morels), kind
+   bluecaps, goldcups, moonpuffs, duskbells, mosshoods, morels), kind
    `family*4+form+1`, sprite `63+kind`, with the leaning dance step 32
    sprites on. No form is the good one; the recipe names its own.
 4. PICO-8 is the only token counter (`py count_tokens.py witchcap.p8`).
