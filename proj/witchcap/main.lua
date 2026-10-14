@@ -114,12 +114,14 @@ function _update60()
   update_witch()
   update_hut()
   if btnp(5) and not witch.sat then pick_mushroom() end
-  frames_left-=1
+  frames_left=max(frames_left-1)
   intro+=1
   message_frames=max(message_frames-1)
   if deliver() then
    end_run(true)
-  elseif frames_left<=0 then
+  elseif frames_left==0 and #flights==0 then
+   -- time is up, unless what she has delivered is still in the air on
+   -- its way to the pot: then the potion is brewed when it lands
    end_run(false)
   end
  else

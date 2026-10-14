@@ -103,6 +103,19 @@ cases={
   end,
  },
  {
+  name="mushrooms delivered in the last second still brew when they land after the clock runs out",
+  buttons={},frames=90,
+  setup=function()
+   arena()
+   recipe={{kind=1,state=1},{kind=5,state=1},{kind=9,state=1},
+    {kind=13,state=1},{kind=17,state=1}}
+   frames_left=2
+  end,
+  check=function()
+   return mode=="brewed","mode "..mode
+  end,
+ },
+ {
   name="an unfinished recipe goes cold when the time runs out",
   buttons={},frames=3,
   setup=function()
