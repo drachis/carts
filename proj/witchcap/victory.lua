@@ -124,13 +124,7 @@ function draw_victory(pot_x)
  end
  if mode_frames>=words_frame then
   local name=(potion_quick and "lively " or "drowsy ")..potion_colour_words[potion_slot].." "..potion_types[potion_kinds+1]
-  local edge=#name*2+5
-  pal(14,potion_mix[1])
-  pal(2,potion_glint)
-  local style=16+potion_kinds%2*10
-  sspr(style,88,10,11,56-edge,5)
-  sspr(style,88,10,11,62+edge,5,10,11,true)
-  pal()
+  rectfill(51-#name*2,6,77+#name*2,15,potion_mix[1])
   draw_banner(name,potion_colour,potion_glint,"\151 gather on \142 again \131 title",
    mode_frames>again_frame and 7 or 5,
    seconds_text(run_frames).." par "..level_par[level].."\147 best "..seconds_text(best_frames),
@@ -162,13 +156,13 @@ end
 
 function draw_cabinet()
  cls(2)
- cabinet_y+=(cabinet_row*34-cabinet_y)/4
+ cabinet_y+=(cabinet_row*44-cabinet_y)/4
  local found,shown=0,0
  for potion=0,89 do
   local slot,type=potion\10+1,potion%10
   local bit=shl(1,type)
   if band(%(0x27ec+cabinet_page*18+slot*2),bit)>0 then
-   local x,y=22+shown%3*42,12+shown\3*34-cabinet_y
+   local x,y=22+shown%3*42,16+shown\3*44-cabinet_y
    shown+=1
    rectfill(x-19,y+24,x+20,y+25,4)
    line(x-19,y+26,x+20,y+26,0)
@@ -177,12 +171,15 @@ function draw_cabinet()
     potion_colour,potion_kinds,potion_quick,potion_mix,potion_mushroom=
      potion_order[slot],type,band(dget(40+slot),bit)>0,{7},type*3+1
     draw_potion(x,y,0.45)
-    print(potion_types[type+1],x-#potion_types[type+1]*2,y+28,6)
+    local colour_word,kind_word=potion_colour_words[slot],potion_types[type+1]
+    print(colour_word,x-#colour_word*2,y+28,potion_order[slot])
+    print(kind_word,x-#kind_word*2,y+34,6)
    else
     print("?",x-1,y+14,potion_order[slot])
    end
   end
  end
+ cabinet_last=max((shown-1)\3-1)
  rectfill(0,0,127,7,4)
  print_centred("\139 level "..cabinet_page..(level_stars[cabinet_page] and "\146 " or " ")
   ..found.."/"..shown.." \145",1,10)
