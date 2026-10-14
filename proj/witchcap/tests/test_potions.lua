@@ -53,7 +53,7 @@ function gallery()
    potion_slot,potion_kinds,potion_quick=2,kind,false
    keep_potion()
   end
-  cabinet_row,cabinet_y,cabinet_door=0,0,0
+  cabinet_row,cabinet_y,cabinet_door,cabinet_page=0,0,0,2
   -- every potion level 1 can brew, found: level 1 has its star and
   -- level 2, which can brew more, does not
   for slot=1,9 do dset(30+slot,bor(dget(30+slot),%(0x27fe+slot*2))) end

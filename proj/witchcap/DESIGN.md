@@ -164,9 +164,18 @@ Yaga's hut lumbering along behind for company.
   place of the status bar: X to gather on (the next level), O to brew
   this one again, down for the title; the time, the par and the best,
   green under par and yellow for a new best.
-- **The cabinet**, opened with O on the title: nine slots, one for each
-  colour of potion, each showing the last brewed of that colour as it
-  was, or a question mark until it is found (cartdata 21 to 29).
+- **The cabinet**, opened with O on the title (its doors swing open): a
+  page for each level, turned with left and right, holding every potion
+  that level's recipes can brew (28 on level 1, 83 on level 2, 80 from
+  level 3), three to a shelf, scrolled with up and down. A potion found is
+  drawn as it was brewed, lively or drowsy, its kind named under it; one
+  not yet found is a question mark in its colour. The page's heading
+  counts them, and a level whose potions are all found has a star by its
+  name there and on the title and level picker. The potions each level
+  can brew are worked out by gen_cart.py and kept in the cart's map from
+  0x2800, under the forest's rows, a 10 bit mask of kinds for each level
+  and colour. A new forest tries up to twenty recipes for one that brews
+  a potion not yet found. The finds are kept in cartdata 31 to 49.
 - **Failure:** "the pot went cold", how many were in the pot, the level
   picker, and X to try.
 - **The clock** is the moon, top right, waning like the moon with the

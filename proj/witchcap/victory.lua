@@ -163,25 +163,29 @@ end
 function draw_cabinet()
  cls(2)
  cabinet_y+=(cabinet_row*34-cabinet_y)/4
- local found=0
+ local found,shown=0,0
  for potion=0,89 do
   local slot,type=potion\10+1,potion%10
-  local x,y=22+type%3*42,18+(slot-1)*144+type\3*34-cabinet_y
-  if type==0 then print(potion_colour_words[slot],6,y-8,potion_order[slot]) end
-  rectfill(x-19,y+24,x+20,y+25,4)
-  line(x-19,y+26,x+20,y+26,0)
-  if band(dget(30+slot),shl(1,type))>0 then
-   found+=1
-   potion_colour,potion_kinds,potion_quick,potion_mix,potion_mushroom=
-    potion_order[slot],type,band(dget(40+slot),shl(1,type))>0,{7},type*3+1
-   draw_potion(x,y,0.45)
-   print(potion_types[type+1],x-#potion_types[type+1]*2,y+28,6)
-  else
-   print("?",x-1,y+14,5)
+  local bit=shl(1,type)
+  if band(%(0x27ec+cabinet_page*18+slot*2),bit)>0 then
+   local x,y=22+shown%3*42,12+shown\3*34-cabinet_y
+   shown+=1
+   rectfill(x-19,y+24,x+20,y+25,4)
+   line(x-19,y+26,x+20,y+26,0)
+   if band(dget(30+slot),bit)>0 then
+    found+=1
+    potion_colour,potion_kinds,potion_quick,potion_mix,potion_mushroom=
+     potion_order[slot],type,band(dget(40+slot),bit)>0,{7},type*3+1
+    draw_potion(x,y,0.45)
+    print(potion_types[type+1],x-#potion_types[type+1]*2,y+28,6)
+   else
+    print("?",x-1,y+14,potion_order[slot])
+   end
   end
  end
  rectfill(0,0,127,7,4)
- print_centred("the potion cabinet "..found.."/90",1,10)
+ print_centred("\139 level "..cabinet_page..(level_stars[cabinet_page] and "\146 " or " ")
+  ..found.."/"..shown.." \145",1,10)
  rectfill(0,121,127,127,4)
  print("\148\131 browse \142 shut",2,122,9)
  local door=cabinet_door*64
