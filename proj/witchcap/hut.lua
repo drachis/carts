@@ -1,7 +1,6 @@
 function reset_hut()
- hut={x=cauldron_x-100,facing=1,turn=1,feet={},settle=0,her_pace=0,still=0,
-  sway=0,sway_speed=0,rise=0,walk=0,smoke={},chimney_x=0,chimney_y=0,since=0,
-  sink=0,seen_x=witch.x}
+ hut=parse_record("facing=1,turn=1,settle=0,her_pace=0,still=0,sway=0,sway_speed=0,rise=0,walk=0,chimney_x=0,chimney_y=0,since=0,sink=0",
+  ",",{x=cauldron_x-100,feet={},smoke={},seen_x=witch.x})
  hut.body_x=hut.x
  for side=-1,1,2 do
   add(hut.feet,{x=hut.x+side*hut_hips*4,hip=side*hut_hips,step=0,frames=hut_step_frames})
