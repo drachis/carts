@@ -413,8 +413,8 @@ rebuilt for an AI reader and split per module; and the release build.
 
 - **A heredoc on lines with backslashes, again.** The assert caught it
   and nothing was written, but the rule was already in memory.
-- **A tool test touched a real module.** Testing --fix, a `sed '1i\'`
-  inserted nothing and the paired `sed '1d'` deleted hut.lua's first
+- **A tool test touched a real module.** Testing --fix, a `sed '1i\\'`
+  (as typed; a heredoc wrote this very line with one backslash) inserted nothing and the paired `sed '1d'` deleted hut.lua's first
   line. Restored from git, then the test was redone on a copy.
 - **A Python one-liner truncated its own input:**
   `open(p, "w").write("..." + open(p).read())` opens for writing first,
