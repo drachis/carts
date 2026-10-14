@@ -377,3 +377,77 @@ so they need no taste check from the user.
    the first three; the rest of the plan follows the measured rate.
 6. Keep 100-200 tokens of headroom as the goal of the pass, and spend it
    only on features the user asked for.
+
+# Fourth retro: spending the headroom, music, notes, release
+
+From 7962 tokens after the compaction pass to 8174 at v1.0 (tag
+witchcap-v1.0), in 15 commits: the ribbon's tails back, the cabinet's
+three-word names, screen paging, doors that close, pause and slide to the
+next level's cabinet, each cabinet decorated with a wood moon and a colour
+band; music for every screen and every stage of the trip; the code notes
+rebuilt for an AI reader and split per module; and the release build.
+
+## What went well
+
+- **Music cost almost nothing.** Eleven new patterns (title lullaby,
+  fanfare into a glow loop, cold dirge, three trip stages, sit, wearing
+  off) are data in gen_cart.py. The Lua is one `play_music` helper that
+  only starts a pattern when it changes, so the play loop asks every
+  frame from one expression of the witch's state. About 30 tokens in all.
+  The fanfare's first half was timed to the boil in frames (16 steps at
+  speed 9 = 1.2s = 72 frames).
+- **New checks were mutation-tested.** The music check, the stale-notes
+  check and notes_lines.py --fix were each broken on purpose once to see
+  them fail, before being trusted.
+- **Screenshots caught a bug a test would not.** The cabinet slide's
+  dumped frame showed a door knob on the wrong edge (`side==0` left over
+  from two doors when there were four).
+- **Notes that check themselves.** Each heading quotes its code line, so
+  `notes_lines.py` can tell code that moved (and move the note) from code
+  that changed (and needs a rewrite). The first renumbering, by diffing
+  each module from the commit that last wrote each note, flagged 36 of
+  158 notes for a rewrite by hand; with quotes it would have been
+  automatic.
+
+## What went badly
+
+- **A heredoc on lines with backslashes, again.** The assert caught it
+  and nothing was written, but the rule was already in memory.
+- **A tool test touched a real module.** Testing --fix, a `sed '1i\'`
+  inserted nothing and the paired `sed '1d'` deleted hut.lua's first
+  line. Restored from git, then the test was redone on a copy.
+- **A Python one-liner truncated its own input:**
+  `open(p, "w").write("..." + open(p).read())` opens for writing first,
+  so the read sees an empty file. Read, then write.
+- **A commit went in on a failing run.** `run_tests.py | grep ... && git
+  commit` commits whenever grep matches, pass or fail. The failure was a
+  flaky check I had added: it expected the forest's tune on a play frame,
+  but in some random forests a scripted pick lands on a wrong mushroom and
+  the trip's music is right. Fixed the check; since then the run's exit
+  status is captured before committing.
+- **The web export wrote an absolute path into the page.** export.py
+  passed PICO-8 an absolute target, and PICO-8 put it into index.html as
+  the script's src (backslashes eaten), so the page loads nothing once
+  uploaded. It was only found by loading the page over HTTP: the browser
+  pane shows a file:// page as a static snapshot, which looked like it
+  worked.
+- **The music is unheard.** Tests prove which pattern plays when, not how
+  it sounds or balances against the effects. It needs a listen.
+- **The budget is spent.** 18 tokens free in the game, 15 in test_boot.
+  The next feature needs a cut, and the next boot check needs a split.
+
+## Lessons
+
+- Music and sound belong in the generator as data from the start; one
+  change-only `play_music(pattern)` helper is all the Lua needs. Keep
+  music to three channels so effects always have one.
+- Code notes for an AI reader: one file per module, headings quote the
+  code line, bodies are short facts with a `Keep:` line for constraints,
+  and a checker in the test run. Start this way rather than converting.
+- Test tooling on a copy of the project, never on the real sources.
+- Gate commits on the test runner's exit status, never on grep output.
+- A check must not depend on random state it does not control; condition
+  it on the state, or fix the seed.
+- Export with a relative name, put the cart's name and author in the
+  build's first two comment lines, and check the web page served over
+  HTTP, not opened from disk.
