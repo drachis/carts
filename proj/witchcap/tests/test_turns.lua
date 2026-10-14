@@ -49,6 +49,11 @@ cases={
   setup=function()
    hut_beside_her()
    legs_frame,both_up,leg,legs_start=0,0,1,witch.x
+   -- mushrooms along the way, which its feet must keep clear of
+   for place in all(turning_points) do
+    add(mushrooms,{x=witch.x+place+4,y=96,kind=1})
+   end
+   resteps,last_lander,was_up=0,0,{}
   end,
   each=function()
    legs_frame+=1
@@ -62,11 +67,23 @@ cases={
    end
    local a,b=hut.feet[1],hut.feet[2]
    if a.step>0 and b.step>0 then both_up+=1 end
+   -- a foot that lands and then steps again before the other has, is a
+   -- foot put down in the wrong place and moved
+   for number,foot in ipairs(hut.feet) do
+    if was_up[number] and foot.step==0 then
+     if last_lander==number and to_and_fro[1] then
+      resteps+=1
+     end
+     last_lander=number
+    end
+    was_up[number]=foot.step>0
+   end
    printh("legs "..legs_frame.." "..witch.x.." "..hut.x.." "..hut.body_x.." "
     ..hut.turn.." "..a.x.." "..a.step.." "..b.x.." "..b.step)
   end,
   check=function()
-   return both_up==0,"both feet were off the ground on "..both_up.." frames"
+   return both_up==0 and resteps==0,"both feet were off the ground on "..both_up
+    .." frames; a foot stepped twice running "..resteps.." times"
   end,
  },
  {

@@ -31,7 +31,7 @@
 -- through them and nothing shimmers when they move.
 
 function reset_hut()
- hut={x=cauldron_x-100,facing=1,turn=1,feet={},settle=0,her_pace=0}
+ hut={x=cauldron_x-100,facing=1,turn=1,feet={},settle=0,her_pace=0,still=0}
  hut.body_x=hut.x
  -- how far its lantern hangs off plumb, in pixels, and how fast that
  -- is changing
@@ -76,6 +76,8 @@ function update_hut()
  -- and it goes no faster than it must to keep up with how fast she is
  -- going: when she dawdles, even on her broom, so does it
  hut.her_pace+=(abs(witch.x-(hut.seen_x or witch.x))-hut.her_pace)/10
+ -- and how many frames she has stood still
+ hut.still=witch.x==hut.seen_x and hut.still+1 or 0
  hut.seen_x=witch.x
  local fastest=min(hut_run,max(hut_speed,hut.her_pace*1.3+0.4))
  local want=hut.going and mid(-fastest,away/hut_keenness,fastest) or 0
@@ -87,6 +89,8 @@ function update_hut()
  -- and while it is turning about it hardly moves: it turns on the spot,
  -- shuffling its feet round, and then sets off the new way.
  hut.settle=max(hut.settle-1)
+ -- (and how long since a foot came down)
+ hut.since=(hut.since or 0)+1
  local walk=hut.walk*(1-hut.settle/16)*(1-abs(hut.facing-hut.turn)*0.4)
  hut.x+=walk
  if abs(hut.walk)>0.7 then hut.facing=sgn(hut.walk) end
@@ -115,9 +119,10 @@ function update_hut()
   local behind=(hut.x-foot.x)*way
   if foot.step>0 then
    -- a swinging foot goes where the hut goes, and hurries if the hut has
-   -- picked up its pace since it lifted
-   -- (and still not onto her)
-   foot.to_x=clear_of_mushrooms(foot.to_x+walk,foot.to_x)
+   -- picked up its pace since it lifted. (but where it is to land was
+   -- chosen when it lifted, and is never changed in the air but for
+   -- that.)
+   foot.to_x+=walk
    local steps_left=1+running*2
    foot.x+=(foot.to_x-foot.x)*min(steps_left/foot.step,1)
    foot.step=max(foot.step-steps_left)
@@ -127,11 +132,16 @@ function update_hut()
     hut.sway_speed+=hut.facing*0.5
     -- (less at a run, and not at all flat out)
     hut.settle=6*(1-running)
+    hut.last_foot,hut.since=number,0
    end
   elseif other.step>0 or hut.settle>0 then
    -- a foot lifts only while the other is planted and holding the hut
    -- up, never both at once, and not until its weight has settled
-  elseif abs(hut.walk)>0.2 and behind>=0 and behind>=(hut.x-other.x)*way then
+  elseif abs(hut.walk)>0.2 and number!=hut.last_foot and behind>=-8 then
+   -- (and walking, the feet take turns, even as it turns about: the
+   -- foot that has just come down is not lifted again, which looked
+   -- like a foot put down wrong and moved. the other waits until the
+   -- middle is over it or past it.)
    -- the foot behind lifts as soon as the hut has settled onto the
    -- other, and swings slowly through, past it, to come down as far
    -- ahead of where the middle will be as the other is behind it then,
@@ -147,13 +157,23 @@ function update_hut()
    -- (and never more than 24 ahead, 48 flat out, as it may be when the
    -- other foot was left far behind by a change of pace)
    local to_x=middle+way*mid(12,(middle-other.x)*way,24+24*running)
-   foot.to_x=clear_of_mushrooms(to_x,to_x+way*99)
-  elseif not hut.going and abs(hut.walk)<0.2 and abs(foot.x-standing_x)>8
-   and abs(foot.x-clear_of_mushrooms(standing_x,foot.x))>8 then
-   -- once it has stopped it brings its feet back under itself, but not
-   -- onto her
-   foot.step,foot.frames=24,24
-   foot.to_x=clear_of_mushrooms(standing_x,foot.x)
+   -- where it lands is worked out once, here, to be right: if the hut is
+   -- coming to a stop, it is the foot's place to stand, so that it does
+   -- not have to be moved again; and never within 12 of the other foot
+   if not hut.going then to_x=standing_x end
+   if abs(to_x-other.x)<12 then to_x=other.x+way*12 end
+   foot.to_x=to_x
+  else
+   -- stopped, it brings its feet back under itself; and once she has
+   -- stood still at a mushroom for two seconds, a foot that is behind
+   -- the mushroom, hiding it, steps calmly off it
+   local off_it=clear_of_mushrooms(foot.x,standing_x)
+   if hut.still>120 and off_it!=foot.x then standing_x=off_it end
+   if not hut.going and abs(hut.walk)<0.2 and abs(foot.x-standing_x)>12
+    and (number!=hut.last_foot or hut.since>40) then
+    foot.step,foot.frames=24,24
+    foot.to_x=standing_x
+   end
   end
  end
  -- the body goes steadily on where the hut is going, driven by the legs
@@ -194,20 +214,18 @@ function draw_limb(x0,y0,x1,y1,from_radius,to_radius,colour,edge)
  end
 end
 
--- a place to put a foot down that is not behind a mushroom near the
--- witch: a pink foot behind the mushroom she is at, or about to come to,
--- would make it hard to read. a place within hut_clearance of any
--- mushroom within 40 pixels of her is moved out to that distance, on the
--- side it was already on. she herself does not matter: she is drawn in
--- front. (not on the title, where there are no mushrooms to read.)
--- `from`, when given, is where the foot is now: a foot that is only
--- shifting its stance stays on the side it is already on, and does not
--- hop over the mushroom.
+-- a place for a foot that is not behind the mushroom the witch is
+-- standing at: a pink foot behind it would make it hard to read. a place
+-- within hut_clearance of it is moved out to that distance, towards
+-- `from`. only the mushroom she is at counts, and only once she has
+-- stood there a while (update_hut): feet come down on mushrooms freely
+-- as the hut walks, or a forest thick with them would have it striding
+-- far out to find room. (not on the title, where there are none.)
 function clear_of_mushrooms(x,from)
  if mode!="title" then
   for mushroom in all(mushrooms) do
    local place=near(mushroom.x)
-   if abs(place-witch.x)<40 and abs(x-place)<hut_clearance then
+   if abs(place-witch.x)<8 and abs(x-place)<hut_clearance then
     x=place+sgn((from or x)-place)*hut_clearance
    end
   end

@@ -161,10 +161,11 @@ Yaga's hut lumbering along behind for company.
   Times everywhere end in PICO-8's hourglass.
 - **Baba Yaga's hut** is the big picture of the game: a giant in the
   backdrop, a nearly square hut of one storey (42 along the side, with one window, 48 across the front) under a low, broad thatch of straw strands, and a crooked stone chimney with white smoke, that keeps up with
-  the witch on chicken legs. It will not put a foot down within 22
-  pixels of a mushroom near her (within 40), so its pink feet are never
-  behind the mushroom she is reading; she herself is drawn in front and
-  does not matter. The
+  the witch on chicken legs. Its feet come down on mushrooms freely as
+  it walks (keeping them off every mushroom near her had it striding far
+  out in a thick forest); but once she has stood at a mushroom for two
+  seconds, a foot behind that mushroom steps calmly 22 pixels off it, so
+  that she can read it. The
   further ahead she gets the faster it goes, from a walk to a run that
   outpaces her broom, with longer strides and quicker steps: she is
   about 44 pixels ahead of its middle when she runs and 79 at the most
@@ -194,13 +195,14 @@ Yaga's hut lumbering along behind for company.
     sinks, settling its weight, then heaves on (less at a run, not at
     all flat out). Turning about, it hardly moves: it turns on the spot.
     Seen face on, the leg of the foot further left is the left one, so
-    the legs never cross. A planted foot never moves because she or a
-    mushroom comes near it: mushrooms are kept clear only of where a
-    foot is about to land. A swinging foot moves on with the hut, and
-    hurries if the hut has picked up its pace. A step that would come
-    down behind a mushroom goes on past it. Stopped, it brings its feet
-    back under itself, either side
-    of its middle. Its toes curl as a
+    the legs never cross. Where a foot lands is worked out once, as it
+    lifts, so that it is never put down and then moved: coming to a stop
+    it lands where it will stand, never within 12 of the other foot, and
+    walking the feet take turns, even as it turns about. In the air it
+    only moves on with the hut, hurrying if the hut has picked up its
+    pace. A planted foot never moves because she comes near it. Stopped,
+    it brings its feet back under itself, either side of its middle,
+    taking turns, or the same foot again after a pause. Its toes curl as a
     foot lifts and clench in the air.
   - Its legs are drawn solid, as rows of circles: a thick brown thigh and
     a pink shank, meeting at a knee worked out from the hip and ankle.

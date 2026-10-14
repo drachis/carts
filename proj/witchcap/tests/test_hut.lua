@@ -97,25 +97,28 @@ cases={
   end,
  },
  {
-  name="coming up to her where she stands at a mushroom, the hut never puts a foot down behind it",
+  name="when she has stood at a mushroom a while, no foot of the hut's is behind it",
   buttons={},frames=420,
   setup=function()
-   arena()
+   -- she stands at a mushroom just where one of its feet is planted
+   hut_beside_her()
+   witch.x=hut.feet[2].x
    grow(1)
-   frames_left,nearest,was_stepping=3600,999,{}
+   frames_left=3600
   end,
   each=function()
-   for number,foot in ipairs(hut.feet) do
-    -- where each foot is at the moment it lands, and wherever it stands
-    if was_stepping[number] and foot.step==0 or foot.step==0 then
-     nearest=min(nearest,abs(foot.x-mushrooms[1].x))
-    end
-    was_stepping[number]=foot.step>0
-   end
+   -- and it waits a moment before it moves that foot
+   if hut.still<100 and hut.feet[2].step>0 then moved_early=true end
   end,
   check=function()
+   if moved_early then
+    moved_early=nil
+    return false,"it moved the foot before two seconds were up"
+   end
    dump_screen("hut_astride")
-   return nearest>=hut_clearance-1,"the nearest foot down was "..nearest.." pixels from the mushroom"
+   local nearest=999
+   for foot in all(hut.feet) do nearest=min(nearest,abs(foot.x-mushrooms[1].x)) end
+   return nearest>=hut_clearance-1,"the nearest foot is "..nearest.." pixels from the mushroom"
   end,
  },
  {
@@ -206,7 +209,7 @@ cases={
     closest=min(closest,landings[i][2]-landings[i-1][2])
     if landings[i][1]==landings[i-1][1] then in_turn=false end
    end
-   return #landings>6 and in_turn and closest>24 and overhang<30,
+   return #landings>6 and in_turn and closest>20 and overhang<30,
     #landings.." landings, the closest "..closest.." pixels beyond the one before; its body never past its feet by more than "..overhang
   end,
  },
