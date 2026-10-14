@@ -13,7 +13,7 @@ comment finds its way back into a module.
 
 data.lua : tuning, as text parsed at boot. speeds are pixels a frame at 60 frames a second.
 
-**data.lua:54**
+**data.lua:53**
 
 the level_ rows are lists, one number for each of the nine levels: how many mushrooms the recipe wants, how many imposters (other forms of the wanted mushrooms' families) grow, and the par, a time in seconds to beat. the rest of a forest's 22 mushrooms are of families the recipe does not use, and plainly something else. every level has the same clock, level_seconds. the pars are about twice what the bot in tests/pace.lua takes on foot, stopping 3/4 of a second at each mushroom (5 17 21 27 29 29 29 29 29 seconds), and less than twice for the last three levels, which differ only in their pars.
 
@@ -27,55 +27,55 @@ a spark is a pixel with a speed and a life. a flight is a recipe slot on its way
 
 **effects.lua:5**
 
-`count` sparks of a colour thrown out from a place, at up to `speed`
+sparks thrown out from a place, in sets: `sets` is a string of count, colour and speed for each set, so that a burst of two colours is one call; a colour of -1 is `tint`, the colour given (the brew's, on the victory screen)
 
-**effects.lua:15**
+**effects.lua:18**
 
 where the brew is: the mouth of the pot
 
-**effects.lua:21**
+**effects.lua:24**
 
 the mushrooms' dance: two beats a second, and six while she is poisoned, when they are that much harder to tell apart (no faster for more doses: faster than this it stops looking like a dance)
 
-**effects.lua:22**
+**effects.lua:25**
 
 how strong the ripples about her are (draw_trip) from the first mistake, and then, faint at the least, for as long as any poison is in her, while another wrong mushroom is a bigger dose
 
-**effects.lua:49**
+**effects.lua:52**
 
 from her pocket to the pot in an arc
 
-**effects.lua:57**
+**effects.lua:60**
 
 poison is a short trip. for as long as she feels it the witch pulses through colours (draw_witch) and rings of turned colour spread out from her over whatever is there: everything a ring is passing over is moved some steps round a wheel of colours, and the wheel turns with time. nothing is moved: no pixel leaves its place, only changes colour. the status bar is drawn after this and is left alone, so the recipe can still be read.
 
 the wheel: each colour's place in this list is the colour it becomes. there are three rings in it, so that dark stays dark and bright stays bright and shapes keep their outlines: black, the blues, purple, grey and dark green go round one; brown, red, lavender, blue, green and orange another; and the pale colours a third.
 
-**effects.lua:60**
+**effects.lua:63**
 
 sets the draw palette to `steps` steps round the wheel
 
-**effects.lua:68**
+**effects.lua:71**
 
 the aura about her is ripples, like rings on water: each is born at her, spreads outward, thinning as it goes, and is gone when it has spread as far as it will. they never draw back in. up to four are on their way at once, a quarter of a spread apart. `aura` (update_effects) is how strong it all is, from 0 to 9: it follows what she feels times her dose, but eased, so that another wrong mushroom deepens what is already there and does not start it again, and it thins away at the end. more of it is more rings, thicker, reaching further: three times her own size across at one dose and five times at nine, never the whole screen (a circle wider than the screen shows as a flat stripe). the view is never shaken by the trip.
 
-**effects.lua:70**
+**effects.lua:73**
 
 the screen is used as the sprite sheet (manual: 0x5f54), and each ring is drawn onto itself a row at a time through a turned palette, black included: on each row, the piece of it left of her and the piece right, or one piece where the row misses its hollow middle.
 
-**effects.lua:74**
+**effects.lua:77**
 
 the second ring comes in a little past two doses, and so on
 
-**effects.lua:76**
+**effects.lua:79**
 
 how far through its spread it is
 
-**effects.lua:79**
+**effects.lua:82**
 
 (fifteen seconds is a whole number of times round the wheel)
 
-**effects.lua:82**
+**effects.lua:85**
 
 whole pixels, so that a row is copied exactly onto itself
 
@@ -87,123 +87,113 @@ forest.lua : the level. ground and branches are written into the map (128 column
 
 the forest is cut into cells five columns wide. the ground only changes height between cells, by two tiles at most, and a branch sits three tiles above its own cell's ground, so everything is within one jump of somewhere. the three cells in the middle (columns 55..69) are the clearing, flat and bare, with the cauldron at its centre. the ground is kept low on the screen (rows highest_row..lowest_row) to leave the sky to the hut. tests/test_forest.lua walks generated forests to check.
 
-**forest.lua:4**
+**forest.lua:7**
 
 only the sixteen rows the forest uses
 
-**forest.lua:6**
+**forest.lua:9**
 
 what grows, one to a cell: one of each mushroom the recipe wants; as many imposters as the level has, which are other forms of the wanted mushrooms' families; and for the rest, mushrooms of families the recipe does not use
 
-**forest.lua:44**
+**forest.lua:47**
 
 the forest is a cylinder: 128 columns round, and the same in both directions for ever. places are plain numbers that are never wrapped; only looking at the map wraps. 3840 is thirty times round, to keep the column positive.
 
-**forest.lua:52**
+**forest.lua:55**
 
 the copy of a place that is nearest the witch, whichever way round
 
-**forest.lua:56**
+**forest.lua:59**
 
 the height of the ground's surface at x, in pixels down the screen
 
-**forest.lua:63**
+**forest.lua:67**
 
-a flat clump of leaves with moss hanging from it in strands
-
-**forest.lua:71**
-
-a swamp tree: a leaning trunk that spreads at the foot, and two limbs
+the moon is the clock: `moon` is the share of the time left, 1 a full moon and 0 a new one, drawn at x,y at a radius of `size`. it is drawn in 5, 6 and 7, so that a palette can recolour it: the victory screen draws it large behind the potion, and each level's cabinet (draw_cabinet) carries one in wood colours across its doors. the whole disc is always there in shadow, and the lit part wanes across it the way the moon's does: always lit from the left limb, as far as an edge that goes from the right limb through a half moon to a crescent. it is always in the top right corner, and as far away as a moon is: in front of the stars and behind everything else. the trees, the hut and the leaves overhead all pass across it; the seconds in the status bar are the clock that is never hidden.
 
 **forest.lua:86**
 
-a dead tree: a thin trunk and bare forks to either side in turn
-
-**forest.lua:99**
-
-a toadstool the size of a tree: a stalk, and the top half of an oval
-
-**forest.lua:105**
-
-its gills, hanging a little below the rim
-
-**forest.lua:110**
-
-the moon is the clock: `moon` is the share of the time left, 1 a full moon and 0 a new one. the whole disc is always there in shadow, and the lit part wanes across it the way the moon's does: always lit from the left limb, as far as an edge that goes from the right limb through a half moon to a crescent. it is always in the top right corner, and as far away as a moon is: in front of the stars and behind everything else. the trees, the hut and the leaves overhead all pass across it; the seconds in the status bar are the clock that is never hidden.
-
-**forest.lua:123**
-
 stars that stay put, each winking out now and then
 
-**forest.lua:129**
+**forest.lua:92**
 
 trees at half the camera's speed, twelve of them to a lap of the forest, so that going right round brings the same ones back
 
-**forest.lua:133**
+the trees are built from parts in the sprite sheet (gen_cart.py's build_backdrop_parts, at 0..64, 88..127), drawn at their own size so that they stay crisp, with trunks and limbs as lines between them. the parts' darker colour, 2, is turned to black with the rest (pal(2,0)): the backdrop is silhouettes.
+
+**forest.lua:97**
 
 half are mossy swamp trees, a quarter dead ones, a quarter toadstools
 
-**forest.lua:141**
+**forest.lua:98**
+
+a toadstool the size of a tree: a stalk, and its cap (24,88, 41 by 16) stretched to a width of its own
+
+**forest.lua:102**
+
+a dead tree: a thin trunk, and four bare forks (0,107, 20 by 21) to either side in turn
+
+**forest.lua:109**
+
+a swamp tree: a leaning trunk that spreads at the foot, and two limbs, each with a clump of moss (0,88, 24 by 17) at its end and one on the crown
+
+**forest.lua:123**
 
 far bats, small and black against the sky
 
-**forest.lua:149**
+**forest.lua:131**
 
 where a bat is: bats fly through. each crossing is a new one, with a height, a way and a slant of its own, and a while out of sight before the next. `period` is the seconds from one crossing to the next.
 
-**forest.lua:157**
+**forest.lua:139**
 
 nearer than everything: leaves along the top of the screen with creepers hanging from them, sliding at one and a half times the camera's speed. they stay in the top 18 pixels, above anywhere the witch can reach, and there are 48 clumps to a lap of the forest.
 
-**forest.lua:168**
+**forest.lua:150**
 
 a leaf at its tip
 
-**forest.lua:172**
+**forest.lua:154**
 
 near bats, larger and quicker, with their eyes showing
 
-**forest.lua:178**
+**forest.lua:162**
 
 coming from the title, where the ground is flat, the forest takes its shape in a ripple that runs out from the witch: this is how far below its place the ground at x still is (above it, if less than 0). before the ripple reaches it, it is level with the clearing; then it goes to its own height and a little past, and settles. `intro` is the frames since she arrived from the title (start_run), and large otherwise. and while she is unsteady (witch.unsteady: a little from three doses, fully once she is confused at six), the world is never quite in place away from her: ground towards the edges of the screen is out of its shape and rippling, by as much as she is unsteady, and settles into place as she comes near it.
 
-**forest.lua:192**
+**forest.lua:173**
 
-a column at a time, each as far out of place as it still is
+a column at a time, each as far out of place as it still is, its column of the map wrapped round the forest's 128 (3840 keeps it positive)
 
-**forest.lua:196**
-
-the map twice over, for where the view crosses the join
-
-**forest.lua:201**
+**forest.lua:177**
 
 the pot is drawn in grey and shown as black iron
 
-**forest.lua:205**
+**forest.lua:181**
 
 the brew bubbles
 
-**forest.lua:211**
+**forest.lua:187**
 
 how high a dancing mushroom is off the ground: a little hop at the start of each beat, and the rest of the beat on its stem
 
-**forest.lua:215**
+**forest.lua:191**
 
 the mushrooms are drawn apart from the ground they grow on, after the trip's ripples, which go behind them
 
-**forest.lua:217**
+**forest.lua:193**
 
 they dance, each on its own beat: a hop, and a lean on every other one. kind k is sprite 63+k, and its leaning step is the sprite below. `dance` counts the beats, and counts faster while she is poisoned.
 
-**forest.lua:218**
+**forest.lua:194**
 
 from her sixth dose of poison, for as long as she feels it, a mushroom will not hold still to be looked at: on every beat it is the same form of the next family round, so that nothing growing can be told from anything else, and nothing she picks then is any good (pick_mushroom).
 
-**forest.lua:220**
+**forest.lua:196**
 
 round the six other families: never, while this lasts, its own
 
-**forest.lua:222**
+**forest.lua:198**
 
 in the ripple from the title a mushroom comes up with its ground, and is not there until the ripple is
 
@@ -215,111 +205,115 @@ Baba Yaga's hut, a giant in the backdrop that keeps up with the witch on chicken
 
 **hut.lua:11**
 
-It keeps the witch over its middle (`hut_offset`). It is lazy: it sets off only when she is `hut_lazy` pixels from where it would stand, and keeps going until it is there.
+It keeps the witch under its middle (after a brew, 14 to its right, so that its feet are clear of her). It is lazy: it sets off only when she is `hut_lazy` pixels from where it would stand, and keeps going until it is there.
 
-**hut.lua:21**
+**hut.lua:16**
 
 It is a giant, and heavy: slow to get up to speed unless it is being left behind, when it surges; it slows sooner, so as to stop where it means to; and it goes no faster than her own pace calls for (on a drunk broom she only walks, and so does it).
 
-**hut.lua:25**
+**hut.lua:20**
 
 It moves in heaves: as each foot comes down it all but stops, settling its weight, then pushes on. Turning about, it hardly moves: it turns on the spot. It turns about only once it is truly walking the other way (0.7 a frame), and then slowly, over a second and a half.
 
-**hut.lua:29**
+**hut.lua:24**
 
 The lantern is a weight on a chain: it trails behind by as much as the hut is moving and is pulled back like a spring, swinging past and back when the hut changes speed.
 
-**hut.lua:31**
+**hut.lua:26**
 
 How much of a run it is in, 0 at a walk to 1 flat out: running, its steps are quicker (`hut_step_frames` at a walk, 14 flat out).
 
-**hut.lua:35**
+**hut.lua:30**
 
 Where a foot belongs when the hut stands: its own place, or better, as far the other side of the middle as the other foot is, so its weight is between them, if that is not too close or too far. Where she is has nothing to do with it: a planted foot never moves because she comes near it, or it would seem to weigh nothing.
 
-**hut.lua:37**
+**hut.lua:32**
 
 A swinging foot moves on with the hut and hurries if the hut has picked up its pace; where it lands was chosen when it lifted. Every footfall jolts the lantern forward and the hut settles onto it (less at a run, not at all flat out).
 
-**hut.lua:46**
+**hut.lua:41**
 
 A foot lifts only while the other is planted and holding the hut up, never both at once, and not until its weight has settled.
 
-**hut.lua:47**
+**hut.lua:42**
 
 Walking, the feet take turns, even as it turns about (the foot that has just come down is not lifted again, which looked like a foot put down wrong and moved), and the other waits until the middle is over it or past it. It swings slowly through and comes down as far ahead of where the middle will be (if it keeps up half its pace: it may be slowing to turn) as the other is behind it, its weight between them, no less than 12 and no more than 24 ahead (48 flat out); coming to a stop, it comes down where it will stand, so that it does not have to be moved again; and never within 12 of the other foot.
 
-**hut.lua:53**
+**hut.lua:49**
 
 Stopped, it brings its feet back under itself, taking turns, or the same foot again after a pause; and once she has stood still at a mushroom for two seconds, a foot behind the mushroom, hiding it, steps calmly off it.
 
-**hut.lua:61**
+**hut.lua:58**
 
 Over ground higher than the clearing's it lifts its body by as much and keeps its legs their length; it does not crouch. Over lower ground it stays put.
 
-**hut.lua:64**
+**hut.lua:60**
 
 A puff of smoke every third of a second, let go into the world at the chimney's top, rising slowly and drifting lazily on the air whatever the hut does.
 
-**hut.lua:77**
+**hut.lua:69**
 
 A limb from one joint to another, solid: a row of filled circles close enough to run together, shrinking from one radius to the other, drawn first in `edge` and then a pixel smaller in `colour`, which leaves it a dark outline. Solid, so nothing shows through and nothing shimmers as it moves.
 
-**hut.lua:87**
+**hut.lua:79**
 
-A hen's leg from hip to ankle, at `size` (1 for the hut): a thick brown thigh and a pink shank, each `hut_bone` long, meeting at a knee worked out from the hip and ankle, standing off the line between them by what the bones have to spare and bending backwards as a hen's does, by as much as `bend` (the hut's turn, so the knees swing through straight as it comes round); feathers at the knee; and the foot, its toes spread (`toes` 0), half curled (8) or clenched (16), the three pictures one under another, the ankle 13 pixels in from the heel. Also for the potions' appendages.
+A hen's leg from hip to ankle, at `size` (1 for the hut): a thick brown thigh and a pink shank, each `hut_bone` long, meeting at a knee worked out from the hip and ankle, standing off the line between them by what the bones have to spare and bending backwards as a hen's does, by as much as `bend` (the hut's turn, so the knees swing through straight as it comes round); feathers at the knee; and the foot, its toes spread (`toes` 0), half curled (8) or clenched (16), the three pictures one under another, the ankle 13 pixels in from the heel; with `toes` nil, no foot at all (a goat's leg). Also for the potions' appendages.
 
-**hut.lua:101**
+**hut.lua:93**
 
 A hen's tail: a fan of three brown feathers rising from x,y, swaying, at `size`. Also for the potions.
 
-**hut.lua:108**
+**hut.lua:100**
 
 A place for a foot that is not behind the mushroom the witch is standing at, where a pink foot would make it hard to read: within `hut_clearance` of it is moved out to that distance, towards `from`. Only the mushroom she is at counts, and only once she has stood there a while (`hut.still`): feet come down on mushrooms freely as it walks, or a forest thick with them would have it striding far out to find room. Not on the title, where there are none.
 
-**hut.lua:120**
+**hut.lua:112**
 
 In a forest the hut stands on the forest's ground; on the title `ground_y` is a level line for its feet.
 
-**hut.lua:122**
+**hut.lua:114**
 
 It does not float: it hangs off its planted legs, which cannot stretch (each, bearing weight, taken as 44 long, its hip 30 above its ankle). Over a planted foot its body is at its height; as it goes on past the foot the leg slants and the body comes down with it, up to 8, and rises again over the next.
 
-**hut.lua:130**
+**hut.lua:122**
 
 The floor of the hut lifts as it turns and settles onto each footfall.
 
-**hut.lua:131**
+**hut.lua:126**
 
 Each leg: from the side one hip is just behind the other; from the front they are apart, and then the leg of the foot further left is the left one, so the legs never cross as it turns. A stepping foot is lifted, low, in an arc.
 
-**hut.lua:138**
+**hut.lua:130**
 
 The body is a box seen from three quarters: its side, 42 long with one window, as wide as the turn leaves it, and its front, 48 across, narrow at three quarters and full width face on, at the end it is walking towards. Each wall's picture has three columns at its ends that are empty on some row; the ends that meet are left off, so the walls join with no gap.
 
-**hut.lua:144**
+**hut.lua:138**
 
-The roof: one low, broad thatch of straw, wider as it comes down, overhanging and covering the walls' tops, down to just over the windows (a hut of one storey: above the windows only roof and chimney); a long ridge with rounded shoulders; strands from ridge to eave, fanning out, dark and pale, ending raggedly. No orange or yellow in it: on the title only those, and white, show through the black. Behind it all, at its back, the hen's tail.
+Behind it all, at its back, the hen's tail.
 
-**hut.lua:147**
+**hut.lua:139**
 
 A crooked stone chimney over the back: four courses of stones, each set further over than the one below, leaning back. On the far slope of the roof when the hut faces left, drawn before the roof so only its top shows over the ridge; facing right, on the near slope.
 
-**hut.lua:158**
+**hut.lua:152**
 
 Its smoke, drawn where it is in the world.
 
-**hut.lua:174**
+**hut.lua:157**
+
+The roof: one low, broad thatch of straw, wider as it comes down, overhanging and covering the walls' tops, down to just over the windows (a hut of one storey: above the windows only roof and chimney); a long ridge with rounded shoulders; strands from ridge to eave, fanning out, dark and pale, ending raggedly. No orange or yellow in it: on the title only those, and white, show through the black.
+
+**hut.lua:166**
 
 Its lantern, carried out in front as an angler fish carries its light: a wooden prow juts from the front wall with a brace under it, like the bracket of a tavern sign, and an iron lantern hangs from its tip on a chain. At three quarters the prow sticks out ahead; as the front comes round to the camera it draws in until the lantern hangs over the door.
 
-**hut.lua:182**
+**hut.lua:174**
 
 Its light is the amber of the hut's windows: a halo of every other pixel that breathes, and a flame that flickers between white and yellow.
 
-**hut.lua:188**
+**hut.lua:180**
 
-The lantern is the hen's head: only the pane on the side it faces is lit, an eye; the other is iron. Face on, mid-turn, both are dark, and the other opens as it comes round. A little beak juts from the side it faces.
+The lantern is the hen's head: only the pane on the side it faces is lit, an eye; the other is iron. Face on, mid-turn, both are dark, and the other opens as it comes round.
 
 ## main.lua
 
@@ -331,91 +325,99 @@ mode is "title", "play", "brewed" (the recipe was delivered in time) or "cold" (
 
 there are nine levels. `level` is the one being played and `unlocked` the highest that may be: brewing a level unlocks the next. every level has level_seconds on the clock and a par to beat (level_par). cartdata slot 1 keeps `unlocked`, and slot 10+level the fastest brew of each level, in frames, 0 when it has not been brewed.
 
-**main.lua:4**
-
-the tune keeps the first three channels and leaves one for sounds
-
-**main.lua:11**
+**main.lua:9**
 
 `intro` counts the frames of a run that began at the title, where the forest takes its shape as she arrives (unsettled, in forest.lua). `from` is the mode the run was started in, or nothing for a run from scratch.
 
-**main.lua:16**
+**main.lua:14**
 
 the hut is not put back: it is where it was beside her, on the title or in the last forest, in the middle of whatever step it was taking, and does not have to stride in from off the screen (keeping its place on the screen: the title's view is title_view pixels to the left of the place it follows, the game's 64)
 
-**main.lua:21**
+**main.lua:19**
 
 and where a foot in the air is coming down
 
-**main.lua:23**
+**main.lua:21**
 
 and its smoke, and where it last saw her
 
-**main.lua:34**
+**main.lua:32**
+
+the music: a pattern is started only when it is not the one already playing, so the play loop can ask for one every frame. it keeps the first three channels and leaves the fourth for the sound effects. the patterns (gen_cart.py's MUSIC): 0 the forest's tune, 4 the title's lullaby, 6 the brew's fanfare going on into the glow, 8 the pot gone cold, 9, 11 and 13 the trip's three stages, 15 the sit, 16 wearing off.
+
+**main.lua:41**
 
 on the title and after a failure, up and down choose a level from those unlocked. not left and right, which are for moving.
 
-**main.lua:39**
+**main.lua:45**
 
 the level, with pico-8's down arrow (131) before it when there is a lower one to choose and its up arrow (148) after it when a higher
 
-**main.lua:79**
+**main.lua:80**
+
+the music follows the trip: the forest's tune with no poison in her; the sit's while she sits; wearing off once the trip is past (witch.trip 0) while the poison lasts; otherwise a stage for her dose, one for one or two, two for three to five, three from six.
+
+**main.lua:86**
 
 time is up, unless what she has delivered is still in the air on its way to the pot: then the potion is brewed when it lands
 
-**main.lua:88**
+**main.lua:96**
 
 a press does not count until the screen has been seen
 
-**main.lua:89**
+**main.lua:98**
 
-from a brewed potion, on to the next level
+from a brewed potion, X goes on to the next level, O brews the same one again and down goes back to the title
 
-**main.lua:96**
+**main.lua:111**
 
 pico-8's hourglass (147) stands for seconds wherever a time is shown
 
-**main.lua:103**
+**main.lua:125**
 
 the recipe runs along the bottom of the screen, over the earth, and leaves the sky to the hut and the moon
 
-**main.lua:108**
+**main.lua:130**
 
 yellow once it is in the basket, green once it is in the pot
 
-**main.lua:112**
+**main.lua:134**
 
 which way the pot is: the cauldron, small, in a green glow, with an arrow on the side it lies
 
-**main.lua:122**
+**main.lua:144**
 
 the level, between the pot and the broom
 
-**main.lua:123**
+**main.lua:145**
 
 the broom, and under it how rested it is (grey while it rests)
 
-**main.lua:145**
+**main.lua:167**
 
 try again, or pick another level that is unlocked
 
-**main.lua:157**
+**main.lua:179**
 
 from the back: stars, the moon, the trees and far bats; then the hut; then the world; then the leaves and bats nearest the eye
 
-**main.lua:159**
+**main.lua:180**
+
+after a brew the world is silhouettes (silhouette, in effects.lua): only the windows, the lantern and the potion's light show. it is set again after the trip's ripples, which change the palette.
+
+**main.lua:182**
 
 the world is drawn `view_drop` pixels down the screen, which also leaves room below it for the view to be shaken
 
-**main.lua:162**
+**main.lua:186**
 
 what poison does to all of that: its ripples go over the sky, the hut and the ground, and behind the mushrooms and the witch
 
-**main.lua:168**
+**main.lua:193**
 
 what she says, over her head, in the world with her
 
-**main.lua:173**
+**main.lua:198**
 
 each letter rising, drifting off with the breeze and wavering, a little out of step with the one before it
 
@@ -449,13 +451,13 @@ while the mushrooms are shape-shifting she cannot pick a right one: it is eaten 
 
 **potion.lua:48**
 
-a good one goes off in gold
+a good one goes off in gold, with a few white sparks
 
-**potion.lua:52**
+**potion.lua:51**
 
 a bad one poisons her: it bursts in a sick green cloud and jolts the view. it costs her the time the poison lasts and nothing else; what she has gathered is safe. another within the eleven seconds it stays in her is a bigger dose, with no ceiling, and starts the eleven seconds again; left alone that long she is clean, and the next is a first dose
 
-**potion.lua:65**
+**potion.lua:63**
 
 at the cauldron the basket empties: each mushroom flies from her pocket to the pot, one after another. anywhere over the pot will do, in the air as well as on the ground, so that she cannot jump or fly past it by mistake: the broom covers 3.2 pixels a frame, and the pot is 24 across. true once every mushroom of the recipe has landed in it.
 
@@ -467,59 +469,63 @@ title.lua : the title screen. it is made of pieces, each with a function of its 
 
 the scene is the game's own hut, walking for ever after a place that moves steadily to the right, with the view following; so the swamp scrolls past as it walks. `witch` on the title is only that place.
 
-**title.lua:4**
+**title.lua:6**
 
 where it would be if it had been walking all along
 
-**title.lua:8**
+**title.lua:10**
 
 the family of mushrooms shown along the bottom this time
 
-**title.lua:9**
+**title.lua:11**
 
 two seconds of walking before it is ever seen, so that it opens in its stride and not shuffling into it
 
-**title.lua:15**
+**title.lua:17**
 
-o opens the cabinet of potions brewed, and shuts it
+o opens the cabinet of potions brewed, and shuts it; in it up and down turn a screen of shelves, left and right a level
 
-**title.lua:18**
+**title.lua:22**
 
-the hut as a black shape against the night, with only what glows let through: the yellow and orange of its windows and lantern, and what is bone white
+the doors (cabinet_door): 0 open, 1 shut. turning to another level (cabinet_next) shuts them, and the door then counts on past 1 while they stay shut: a fifth of a second still, then along to the next cabinet (draw_cabinet slides from 1.72 to 2.34), and at 2.4 the page turns, the door is 1 again and they open on it.
 
 **title.lua:27**
 
-the ground it walks on, which is also what the words below are on
+the hut as a black shape against the night, with only what glows let through: the yellow and orange of its windows and lantern, and what is bone white
 
-**title.lua:31**
+**title.lua:34**
 
 a taste of the game along the bottom: mushrooms as they are in the forest, in clusters of three that the walk scrolls past, under a warning. each is a black shape with only its markings let through, which is where the forms of a family differ. three clusters in four are of the one family picked for this visit to the title, running through its four forms; the fourth is of another.
 
-**title.lua:35**
+**title.lua:38**
 
 the colour most of this family is made of
 
-**title.lua:38**
+**title.lua:41**
 
 they dance as they do in the forest
 
-**title.lua:44**
+**title.lua:54**
 
-the warning, in red with a black edge so that it reads over the hut's legs and over the sky alike
+the ground it walks on, which is also what the words below are on
 
-**title.lua:60**
+**title.lua:58**
 
-the name, in letters twice the size with a purple shadow; a witch's hat on its first letter and a mushroom growing from its second, for the two things it is named after; and under it what there is to do pico-8's own w, three pixels wide, doubled reads as a u: the logo's w is drawn by hand, eight wide and ten tall like the doubled letters
+the fixed words, all in one print_all: the name in letters twice the size with a purple shadow (its w left as a space, drawn by draw_title_logo); under it what there is to do; the warning, in red with a black edge so that it reads over the hut's legs and over the sky alike; what the buttons do, with the buttons as pico-8 draws them (139 and 145 are left and right, 142 is o, 151 is x, 148 is up); and the cabinet's button
 
-**title.lua:79**
+**title.lua:61**
 
-what the buttons do, with the buttons as pico-8 draws them (139 and 145 are left and right, 142 is o, 151 is x, 148 is up) and a broom for the word; then the level, and the invitation to play
+pico-8's own w, three pixels wide, doubled reads as a u: the logo's w is drawn by hand from this string, eight wide and ten tall like the doubled letters, x for a pixel, in white over its purple shadow. then a witch's hat on the first letter and a mushroom growing from the second, for the two things it is named after
 
-**title.lua:82**
+**title.lua:76**
+
+a broom for the word in the buttons' line; then the level, and the invitation to play
+
+**title.lua:77**
 
 the level, chosen with up and down, and beside it the time to beat or, turn about, her own best
 
-**title.lua:86**
+**title.lua:81**
 
 flashing, like "insert coin"
 
@@ -537,15 +543,15 @@ Settles the potion from the recipe: `potion_kinds`, the sum of its mushrooms' ki
 
 The victory, by mode_frames: the pot boils over in the potion's colour for boil_frames, then goes up in a burst and the bottle rises out of it, and then the words come; the buttons answer after again_frame.
 
-**victory.lua:46**
+**victory.lua:44**
 
 The five bottles: half the body's width, half its height, the neck's length.
 
-**victory.lua:48**
+**victory.lua:46**
 
 The potion, its cork's top middle at x,y, at `size` (1 on the victory screen, smaller in the cabinet). Its kind settles its bottle (kind mod 5), its strangeness (kind mod 4: a hen's tail, hen's legs stepping in place, an eye that looks about and blinks, or a mushroom floating in it) and how thick it is (thin, its bubbles race and its swirls turn quickly; thick, they crawl). How fast it was brewed settles its mood: under par it is lively, full to the shoulder, bobbing, frothing at the top, its bubbles quick; over, drowsy, half full, swaying, slow. Each potion keeps its own time, offset by where it is drawn, so that a shelf of them is not in step.
 
-**victory.lua:57**
+**victory.lua:54**
 
 Its appendages are the hut's own: the tail (draw_feathers) and the legs (draw_leg), at a size to suit the bottle.
 
@@ -553,21 +559,33 @@ Its appendages are the hut's own: the tail (draw_feathers) and the legs (draw_le
 
 The liquid fills the glass from its surface down, wavering; two slow swirls run through it in the colours of the first and last mushrooms that went in, and its bubbles are the mushrooms' own colours.
 
-**victory.lua:105**
+**victory.lua:106**
 
-The victory screen leaves the witch and the pot in view: the potion rises from the pot to the top of the screen, with glints going round it; its name on a ribbon across the top, a black band with purple tails notched like a ribbon's; and in place of the status bar, X to gather on (the next level), O to brew this one again, down for the title, and the time, par and best, green under par and yellow for a new best.
+The victory screen, the world in silhouette behind it: the potion rises from the pot to the middle of the screen, high enough to leave the witch's silhouette in view under it, with the moon behind it at its phase when the brew went in (the time that was left), and from level 5 a glowing aura in its glint colour.
 
-**victory.lua:133**
+**victory.lua:120**
+
+Its name, three words (lively or drowsy, its colour, its kind), on a plate across the top (draw_banner, shared with the pot gone cold) in the potion's colour, bordered in its glint. Behind the plate, a ribbon's tails: sprites at (96,88), a swallowtail or a slant cut by its kind, the left one and the right mirrored, tinted the first mushroom's colour with a fold in the glint. On the band above the status bar, X to gather on (the next level), O to brew this one again, down for the title, and the time, par and best, green under par and yellow for a new best.
+
+**victory.lua:134**
 
 The cabinet remembers every potion brewed: cartdata 30+slot has a bit for each kind of that colour brewed, and 40+slot a bit for each brewed lively.
 
-**victory.lua:139**
+**victory.lua:140**
 
-The cabinet: a shelf for each colour, its name over it, three potions to a plank, scrolled a row at a time with up and down (cabinet_row, eased into cabinet_y); a potion found is drawn as it would be, with its kind's name under it, and one not yet found is a question mark. Its back is dark wood, its frame and plank lighter.
+Whether the potion this recipe would brew is one not yet found: make_forest tries recipes until it finds one that is.
 
-**victory.lua:164**
+**victory.lua:145**
 
-Its two doors swing open and shut (cabinet_door, 1 shut to 0 open, title.lua), each with a panel and a brass knob.
+A level's star: every potion the level can brew has been found. Which those are, gen_cart.py works out and stores in the map from 0x2800: for each level nine masks of two bytes, one for each colour, a bit for each kind.
+
+**victory.lua:156**
+
+The cabinet: a page for each level (cabinet_page), holding only the potions that level can brew, three to a shelf and two shelves to a screen, up and down turning a screen at a time (cabinet_row, eased into cabinet_y). A potion found is drawn as it would be, with its three-word name under it, lively in green and drowsy in grey; one not yet found is a question mark in its colour. The heading counts those found, with the level's star.
+
+**victory.lua:188**
+
+Its two doors swing open and shut (cabinet_door, title.lua), each with a panel and a brass knob. Each level has a cabinet of its own, side by side: turning a page, the shut doors slide along to the next one (`near`, 0 to 1, from the door's count past 1). Each cabinet carries the moon in wood colours across its doors' seam, split as they open and waxing from level 1 to 9, and a band in its level's potion colour.
 
 ## witch.lua
 
@@ -577,82 +595,86 @@ witch.lua : the player. x is her middle and y her feet, in pixels.
 
 the ground is solid all the way down, so a single point at her feet is enough to stop her at a step; branches never block, they only catch her when she comes down onto them from above.
 
-**witch.lua:6**
+**witch.lua:2**
 
-poison counts down from poison_full; dose is how many wrong mushrooms deep she is
+her starting numbers, read by parse_record. poison counts down from poison_frames; dose is how many wrong mushrooms deep she is
 
-**witch.lua:13**
+**witch.lua:9**
 
 the poison is in her for eleven seconds, and another wrong mushroom in that time is a bigger dose; but what it does to her trails off and is gone in the last quarter of it. trip is how strongly she feels it, from 1 down to 0.
 
-**witch.lua:14**
+**witch.lua:11**
 
 it slows her, a little at one dose and to a third at eight
 
-**witch.lua:15**
+**witch.lua:12**
 
 and at nine doses she has had too much: she sits down where she is, and can not walk, jump, fly or pick for five seconds
 
-**witch.lua:16**
+**witch.lua:13**
 
 from six doses, for as long as she feels it, she cannot tell one mushroom from another (draw_mushrooms, pick_mushroom); but once she has sat out nine, her head has cleared enough to tell them again
 
-**witch.lua:17**
+**witch.lua:14**
+
+idle, she takes no orders: while she sits, and once the run is over (brewed or gone cold) while she lands and comes to rest
+
+**witch.lua:15**
 
 and how unsteady the world about her is (unsettled, in forest.lua): a little from three doses, wholly when she is confused
 
-**witch.lua:19**
+**witch.lua:17**
 
 down: a cackle, for the joy of it
 
-**witch.lua:24**
+**witch.lua:23**
 
 up: the broom. it carries her a screen's width the way she faces, skimming the ground, and then has to rest.
 
-**witch.lua:27**
+**witch.lua:24**
 
 it flies level, at the height she was at when she called it
 
-**witch.lua:32**
+**witch.lua:30**
 
 poisoned, she flies drunk: the broom goes no faster than she walks unpoisoned, and wobbles up and down over the ground, more with the dose, before it sets her down. it keeps the way she was facing and still clears what is ahead.
 
-**witch.lua:35**
+**witch.lua:32**
 
 two smooth swells in a flight, with no corner at the bottom
 
-**witch.lua:38**
+**witch.lua:35**
 
 it lifts only for ground that is in its way, just enough to skim it, and does not come down again until the flight is over. it looks two tiles and more ahead, and she is eased towards the height it wants, so that she swoops over a step and does not jump.
 
-**witch.lua:50**
+**witch.lua:44**
 
 to a stop: left to itself a leftward speed shrinks to the smallest number below zero and stays there, and she creeps for ever
 
-**witch.lua:63**
+**witch.lua:57**
 
 a jump pressed just before landing, or just after walking off an edge, still counts
 
-**witch.lua:71**
+**witch.lua:63**
 
 letting go early makes a short hop
 
-**witch.lua:91**
+**witch.lua:82**
 
 frame 0 stands, 1..4 walk, 5 rises and 6 falls
 
-**witch.lua:97**
+**witch.lua:88**
 
 on the broom she sits as she falls, and the broom is drawn under her: a brown stick with a yellow brush at its tail
 
-**witch.lua:105**
+**witch.lua:96**
 
 while she feels a third dose or more her face is green, and her hat and dress and their shadow pulse through the bright colours, out of step
 
-**witch.lua:110**
+**witch.lua:101**
 
 sat down, she has a picture of her own
 
-**witch.lua:114**
+**witch.lua:103**
 
 and a ring of little mushrooms goes round her head, one of each family, each changing from form to form of its family as it goes: the confusion has gone to her head
