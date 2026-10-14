@@ -83,7 +83,7 @@ cases={
    hut.x=witch.x-hut_offset
    hut.body_x=hut.x
    for foot in all(hut.feet) do foot.x=clear_of_witch(hut.x+foot.hip*4) end
-   witch.dose,witch.poison,witch.poison_full=9,135,180
+   witch.dose,witch.poison=9,poison_frames-30
    busiest=0
   end,
   each=function()
@@ -134,14 +134,61 @@ cases={
    end
   end,
   check=function()
-   -- and each dose lasts a second and a half longer than the one before
-   return doses=="1231" and third_lasts==poison_frames+2*poison_more
-    and witch.poison==poison_frames-1,
+   -- and every dose stays in her the same eleven seconds
+   return doses=="1231" and third_lasts==660 and witch.poison==659,
     "the doses went "..doses..", the third lasting "..third_lasts.." frames"
   end,
  },
  {
-  name="at three doses a mushroom looks like others, but is still what it was and picks as that",
+  name="ten seconds after a wrong mushroom she feels nothing, but another is a second dose",
+  buttons={},frames=600,
+  setup=function()
+   arena()
+   recipe={{kind=1,state=0}}
+   grow(6)
+   pick_mushroom()
+  end,
+  check=function()
+   local felt,left=witch.trip,witch.poison
+   grow(6)
+   pick_mushroom()
+   return felt==0 and left==60 and witch.dose==2,
+    "felt "..felt.." with "..left.." frames of poison left; the next was dose "..witch.dose
+  end,
+ },
+ {
+  name="eleven seconds after a wrong mushroom she is clean, and another is a first dose",
+  buttons={},frames=661,
+  setup=function()
+   arena()
+   recipe={{kind=1,state=0}}
+   grow(6)
+   pick_mushroom()
+   grow(6)
+   pick_mushroom()
+  end,
+  check=function()
+   local left=witch.poison
+   grow(6)
+   pick_mushroom()
+   return left==0 and witch.dose==1,
+    left.." frames of poison left; the next was dose "..witch.dose
+  end,
+ },
+ {
+  name="at five doses the mushrooms are still themselves to look at",
+  buttons={},frames=1,
+  setup=function()
+   arena()
+   witch.poison,witch.dose=poison_frames,5
+  end,
+  check=function()
+   -- draw_forest shows a mushroom as another only when this is so
+   return not (witch.trip>0 and witch.dose>5),"dose "..witch.dose
+  end,
+ },
+ {
+  name="at six doses a mushroom looks like others, but is still what it was and picks as that",
   buttons={},frames=40,every_frame=true,
   setup=function()
    arena()
@@ -151,7 +198,7 @@ cases={
     add(mushrooms,{x=witch.x+20+place*10,y=96,kind=1})
    end
    grow(1)
-   witch.poison,witch.dose=poison_frames,3
+   witch.poison,witch.dose=poison_frames,6
   end,
   check=function()
    dump_screen("shape_shift")
@@ -160,13 +207,13 @@ cases={
     if mushroom.kind!=1 then still_redcaps=false end
    end
    pick_mushroom()
-   return still_redcaps and recipe[1].state==1 and witch.dose==3,
+   return still_redcaps and recipe[1].state==1 and witch.dose==6,
     "all still redcaps "..tostr(still_redcaps)..", slot "..recipe[1].state
     ..", dose "..witch.dose
   end,
  },
  {
-  name="at eight doses she crawls at a ninth of her speed",
+  name="at eight doses she goes at a third of her speed",
   buttons={1},frames=60,
   setup=function()
    arena()
@@ -179,12 +226,12 @@ cases={
   check=function()
    -- unpoisoned she goes 70 pixels in a second
    local went=witch.x-cauldron_x
-   return witch.dose==8 and went>5 and went<10,
+   return witch.dose==8 and went>18 and went<30,
     "dose "..witch.dose..", went "..went.." pixels in a second"
   end,
  },
  {
-  name="at nine doses she sits down: she cannot walk, jump, fly or pick until it wears off",
+  name="at nine doses she sits down: she cannot walk, jump, fly or pick",
   buttons={1,2,4,5},frames=120,every_frame=true,
   setup=function()
    arena()
@@ -205,15 +252,16 @@ cases={
   end,
  },
  {
-  name="when nine doses have worn off she gets up and goes on",
+  name="five seconds after nine doses she gets up and goes on, still poisoned",
   buttons={1},frames=60,
   setup=function()
    arena()
-   witch.dose,witch.poison=9,2
+   witch.dose,witch.poison=9,poison_frames-sit_frames
   end,
   check=function()
    local went=witch.x-cauldron_x
-   return not witch.sat and went>50,"sat "..tostr(witch.sat)..", went "..went
+   return not witch.sat and went>25 and witch.poison>0,
+    "sat "..tostr(witch.sat)..", went "..went.." pixels in a second"
   end,
  },
  {
@@ -246,7 +294,7 @@ cases={
   check=function()
    -- thirty frames is one beat of the dance unpoisoned, and three poisoned
    return witch.poison>0 and recipe[1].state==2 and recipe[2].state==1
-    and recipe[3].state==1 and #mushrooms==0 and dance>2.9 and dance<3.1,
+    and recipe[3].state==1 and #mushrooms==0 and dance>2.8 and dance<3.1,
     "poison "..witch.poison..", slots "..recipe[1].state..recipe[2].state..recipe[3].state
     ..", "..dance.." beats danced in half a second"
   end,

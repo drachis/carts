@@ -32,7 +32,7 @@ function update_effects()
  -- the mushrooms' dance: two beats a second, and six while she is
  -- poisoned, when they are that much harder to tell apart
  -- (no faster for more doses: faster than this it stops looking like a dance)
- dance+=witch.poison>0 and dance_poisoned or dance_pace
+ dance+=dance_pace+(dance_poisoned-dance_pace)*witch.trip
  for spark in all(sparks) do
   spark.x+=spark.vx
   spark.y+=spark.vy
@@ -97,21 +97,17 @@ function turn_colours(steps)
  end
 end
 
--- how the trip grows with the dose, one entry for each of nine doses
--- (past nine it only lasts longer). the first mushroom is mild: one
--- small band, turning slowly. by the third there are two wide ones and
--- the wheel is quick. by the sixth there are four, reaching to the edges
--- of the screen, and the ripple through them is deep. from there to the
--- ninth the bands are as big as they get and the wheel goes faster,
--- while she slows almost to a stop (witch.lua), and at the ninth she
--- sits down. the view is never shaken by the trip: bands of turning
+-- how the trip grows with the dose, up to nine. it is an aura about
+-- her and not the whole screen: three times her own size across at one
+-- dose, with one band turning slowly, and five times at nine, with four
+-- and a quick wheel. a circle wider than the screen shows only as a
+-- flat arc across the top, which reads as a stripe going by rows and
+-- not as a ring. the view is never shaken by the trip: bands of turning
 -- colour and a shaking screen together were too much.
-trip_bands=split"1,1,2,3,3,4,4,4,4"
-trip_reach=split"30,44,64,80,88,92,86,84,82"
-
 function draw_trip()
- -- none at either end of the poison, all of it in the middle
- local swell,dose=-sin(witch.poison/witch.poison_full/2),min(witch.dose,9)
+ -- it opens in half a second and then trails away with what she feels
+ local swell,dose=min(witch.trip,(witch.poison_full-witch.poison)/30),
+  min(witch.dose,9)
  if swell<=0 then return end
  -- the bands. the screen is used as the sprite sheet (manual: 0x5f54),
  -- and each circle is drawn onto itself a row at a time through the
@@ -121,7 +117,7 @@ function draw_trip()
  -- which is what the trip costs.
  poke(0x5f54,0x60)
  palt(0,false)
- local bands,middle_y=trip_bands[dose],witch.y+view_drop-8
+ local bands,middle_y=(dose+2)\3+dose\9,witch.y+view_drop-8
  -- (fifteen seconds is a whole number of times round, so it never jumps)
  turn_colours(t()%15*dose*2)
  for band=bands,1,-1 do
@@ -129,7 +125,7 @@ function draw_trip()
   -- little after the one inside it, so that a ripple runs outward
   -- through them, deeper with the dose. they stay circles: nothing
   -- about them goes by rows.
-  local radius=swell*trip_reach[dose]
+  local radius=swell*(22+dose*2)
    *(band+sin(t()*1.5-band/bands)*trip_wobble*min(dose,6))/bands
   for y=max(middle_y-radius,0)\1,min(middle_y+radius,116) do
    -- whole pixels, so that a row is copied exactly onto itself

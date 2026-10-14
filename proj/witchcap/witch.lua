@@ -11,18 +11,23 @@ function reset_witch()
   flying=0,broom_wait=0,
   -- poison counts down from poison_full; dose is how many wrong
   -- mushrooms deep she is
-  dose=1,poison_full=poison_frames,
+  dose=1,poison_full=poison_frames,trip=0,
  }
 end
 
 function update_witch()
  local w=witch
- -- poison slows her: to a half at one dose, a third at two, and so on
- local top_speed=w.poison>0 and run_speed/(1+min(w.dose,9)) or run_speed
  w.poison=max(w.poison-1)
+ -- the poison is in her for eleven seconds, and another wrong mushroom
+ -- in that time is a bigger dose; but what it does to her trails off
+ -- and is gone in the last quarter of it. trip is how strongly she
+ -- feels it, from 1 down to 0.
+ w.trip=max(w.poison/w.poison_full*4-1)/3
+ -- it slows her, a little at one dose and to a third at eight
+ local top_speed=run_speed/(1+w.trip*min(w.dose,9)/4)
  -- and at nine doses she has had too much: she sits down where she is,
- -- and can not walk, jump, fly or pick until it has worn off
- w.sat=w.poison>0 and w.dose>=9
+ -- and can not walk, jump, fly or pick for five seconds
+ w.sat=w.dose>=9 and w.poison>w.poison_full-sit_frames
 
  -- down: a cackle, for the joy of it
  if btnp(3) then
@@ -46,7 +51,7 @@ function update_witch()
   -- dose, before it sets her down. it keeps the way she was facing and
   -- still clears what is ahead.
   local pace,weave=broom_speed,0
-  if w.poison>0 then
+  if w.trip>0 then
    pace=run_speed
    -- two smooth swells in a flight, with no corner at the bottom
    weave=(1-cos(w.flying/20))*(3+min(w.dose,9)*1.5)
@@ -131,9 +136,9 @@ function draw_witch()
    line(tail,w.y-1,tail-w.facing*5,w.y-1+bristle,10)
   end
  end
- -- while the poison lasts her face is green, and her hat and dress and
- -- their shadow pulse through the bright colours, out of step
- if w.poison>0 then
+ -- while she feels the poison her face is green, and her hat and dress
+ -- and their shadow pulse through the bright colours, out of step
+ if w.trip>0 then
   pal(15,11)
   pal(13,8+(t()*8)\1%7)
   pal(2,8+(t()*8+3)\1%7)

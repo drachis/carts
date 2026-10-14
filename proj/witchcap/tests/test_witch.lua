@@ -91,14 +91,16 @@ cases={
   end,
  },
  {
-  name="runs at half speed when poisoned",
+  name="one dose of poison slows her by about a fifth",
   buttons={1},frames=60,
   setup=function()
    arena()
    witch.poison=poison_frames
   end,
   check=function()
-   return witch.x-cauldron_x<45,"went "..witch.x-cauldron_x.." pixels in a second"
+   -- unpoisoned she goes 70 pixels in a second
+   local went=witch.x-cauldron_x
+   return went>50 and went<62,"went "..went.." pixels in a second"
   end,
  },
  {
@@ -143,7 +145,7 @@ cases={
   buttons={2},frames=90,
   setup=function()
    arena()
-   witch.poison,witch.dose=poison_frames*2,4
+   witch.poison,witch.dose=poison_frames,4
   end,
   check=function()
    -- sober it flies 133 pixels, 14 above the ground. at a walk, 40

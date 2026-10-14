@@ -90,29 +90,31 @@ Yaga's hut lumbering along behind for company.
   in a green cloud that jolts the view. Poison costs time and nothing
   else: what she has gathered is never spoiled, and picking a right
   mushroom does not clear it.
-- **Doses.** A wrong mushroom on top of one that has not worn off is a
-  bigger dose, with no ceiling. The first lasts three seconds and each
-  after it a second and a half longer. She is slowed to a half of her
-  speed at one dose, a third at two, and so on. At nine she sits down
-  where she is, with a ring of little mushrooms going round her head,
-  and can do nothing until it wears off, which is 15 seconds. Once it
-  has worn off the next wrong mushroom is a single dose again.
-- **Poison is a short trip**, and it grows with the dose: mild at one,
-  building by three, wild by six.
+- **Doses.** Poison stays in her for eleven seconds. A wrong mushroom in
+  that time is a bigger dose, with no ceiling, and starts the eleven
+  seconds again; left alone for eleven seconds she is clean and the
+  next is a first dose. What she feels trails off and is gone in the
+  last quarter, so a mistake at ten seconds, feeling nothing, still
+  counts as the next dose. She is slowed by a fifth at one dose and to
+  a third at eight, less as it trails off. At nine she sits down where
+  she is for five seconds, with a ring of little mushrooms going round
+  her head, and can do nothing.
+- **Poison is a short trip**, and it grows with the dose.
   - She pulses through colours herself.
-  - The world's colours turn in bands about her: everything inside a
-    circle is moved a step round a wheel of colours, everything inside
-    a smaller circle a step further, so the hut, moon, trees, sky and
-    ground are all in bands of shifted colour, and the wheel turns with
-    time. One small band at one dose; four reaching the screen's edges
-    at six. A ripple runs out through the bands along their radius.
+  - An aura of turning colour about her: everything inside a circle is
+    moved a step round a wheel of colours, everything inside a smaller
+    circle a step further, and the wheel turns with time. It is three
+    times her size across with one band at one dose, five times with
+    four bands at nine, and shrinks as the feeling trails off. A ripple
+    runs out through the bands along their radius.
   - Nothing is moved and nothing goes by rows: no pixel leaves its
     place, the view is not shaken, and the status bar is not touched.
-    (A sideways ripple of the screen's rows, and a shake at high doses,
-    were both tried and taken out.)
-  - The mushrooms dance three times as fast, at any dose. From three
-    doses each is drawn as the same form of the next family on every
-    beat, so nothing growing can be told from anything else.
+    (A sideways ripple of the screen's rows, a shake at high doses, and
+    bands wider than the screen, which showed as flat stripes, were all
+    tried and taken out.)
+  - The mushrooms dance up to three times as fast. From six doses each
+    is drawn as the same form of the next family on every beat, so
+    nothing growing can be told from anything else.
 - **The cauldron:** when she stands at it her basket empties, each
   mushroom flying from her to the pot in an arc. The potion is brewed
   when the last one lands.
@@ -216,10 +218,11 @@ frames of the game for each frame PICO-8 shows.
   over her head.
 - `test_potion`: poison and the recipe, one case each: the trip moving
   no pixel, turning the world's colours in bands and leaving the status
-  bar alone, its cost in a real forest at nine doses, doses stacking and
-  lasting longer, a right mushroom not clearing them, mushrooms
-  shape-shifting from three doses, crawling at eight, sitting down at
-  nine and getting up after; then picking, the flight to the pot,
+  bar alone, its cost in a real forest at nine doses, doses stacking,
+  a mistake at ten seconds being the next dose and at eleven a first
+  one, a right mushroom not clearing them, mushrooms shape-shifting
+  from six doses, a third of her speed at eight, sitting down at nine
+  and getting up after five seconds; then picking, the flight to the pot,
   brewing, unlocking, the level picker and running out of time. (These
   were in `test_witch` until that cart, the whole game and its tests
   together, passed 8192 tokens and would not load. The game is one cart
@@ -233,8 +236,10 @@ frames of the game for each frame PICO-8 shows.
   and 60 frames a second with it on the screen.
 - `test_greed`: whole runs against the real clock by the bot in
   `tests/bot.lua`. A bot that eats every mushroom must run out of time,
-  on levels 1, 5 and 9 (it reaches nine doses and sits for 15 seconds);
-  a careful one on level 5 must brew (15 seconds).
+  on levels 1, 5 and 9 (past nine doses every wrong mushroom sits her
+  down for five seconds, about 35 seconds in all); a careful one on
+  level 5 must brew (15 seconds). The bot picks by what a mushroom is,
+  not what it looks like, so shape-shifting does not hinder it.
 - `pace.p8` is not a test. The same bot, never picking wrongly, plays
   every level and the times are printed. It takes over a minute, at
   sixteen frames of the game to each one PICO-8 shows.
@@ -253,5 +258,5 @@ frames of the game for each frame PICO-8 shows.
   colour are too much, are for a player to say.
 - The title has been looked at in two still frames, not watched.
 - With the hut on screen a frame costs about 0.3 of what `stat(1)` calls
-  1.0. At the height of a nine-dose trip in a real forest it costs 0.81,
+  1.0. At the height of a nine-dose trip in a real forest it costs 0.66,
   and `stat(7)` reports 60 for both.
