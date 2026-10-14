@@ -2,13 +2,16 @@ function reset_effects()
  sparks,flights,shake,dance,aura={},{},0,0,0
 end
 
-function burst(x,y,count,colour,speed)
- for i=1,count do
-  local angle,pace=rnd(),rnd(speed)
-  add(sparks,{
-   x=x,y=y,vx=cos(angle)*pace,vy=sin(angle)*pace-0.5,
-   life=20+rnd(20),colour=colour,
-  })
+function burst(x,y,sets,tint)
+ sets=split(sets)
+ for set=1,#sets,3 do
+  for i=1,sets[set] do
+   local angle,pace=rnd(),rnd(sets[set+2])
+   add(sparks,{
+    x=x,y=y,vx=cos(angle)*pace,vy=sin(angle)*pace-0.5,
+    life=20+rnd(20),colour=sets[set+1]<0 and tint or sets[set+1],
+   })
+  end
  end
 end
 
@@ -33,7 +36,7 @@ function update_effects()
    del(flights,flight)
    flight.slot.state=2
    local x,y=pot_mouth()
-   burst(x,y,8,11,0.9)
+   burst(x,y,"8,11,0.9")
    sfx(2)
   end
  end

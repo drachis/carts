@@ -45,14 +45,12 @@ function pick_mushroom()
    del(mushrooms,mushroom)
    if wanted then
     wanted.state=1
-    burst(witch.x,witch.y-6,12,10,1.2)
-    burst(witch.x,witch.y-6,5,7,0.7)
+    burst(witch.x,witch.y-6,"12,10,1.2,5,7,0.7")
     sfx(1)
    else
     witch.dose=witch.poison>0 and witch.dose+1 or 1
     witch.poison=poison_frames
-    burst(witch.x,witch.y-6,18,11,1.6)
-    burst(witch.x,witch.y-6,10,2,1)
+    burst(witch.x,witch.y-6,"18,11,1.6,10,2,1")
     shake=14
     say("a changeling!",8)
     sfx(3)

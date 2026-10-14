@@ -33,19 +33,18 @@ boil_frames,words_frame,again_frame=70,115,150
 function update_victory()
  local x,y=pot_mouth()
  if mode_frames<boil_frames and mode_frames%3==0 then
-  burst(x,y,3,potion_colour,1.4)
+  burst(x,y,"3,-1,1.4",potion_colour)
  elseif mode_frames==boil_frames then
-  burst(x,y,40,potion_colour,2.5)
-  burst(x,y,15,7,1.5)
+  burst(x,y,"40,-1,2.5,15,7,1.5",potion_colour)
   shake=16
   sfx(4)
  end
 end
 
-potion_shapes={{12,11,6},{7,12,9},{15,8,5},{10,11,10},{12,9,7}}
+potion_shapes=split("12,11,6|7,12,9|15,8,5|10,11,10|12,9,7","|")
 
 function draw_potion(x,y,size)
- local half,tall,neck=unpack(potion_shapes[potion_kinds%5+1])
+ local half,tall,neck=unpack(split(potion_shapes[potion_kinds%5+1]))
  half,tall,neck=half*size,tall*size,neck*size
  local odd,quick,thin,now=potion_kinds%4,potion_quick,1+potion_kinds%3,t()+x/37+y/53
  x+=quick and 0 or sin(now/5)*3

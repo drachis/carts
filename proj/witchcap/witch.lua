@@ -35,7 +35,7 @@ function update_witch()
   w.fly_y=min(w.fly_y,min(ground_top(w.x),ground_top(w.x+w.facing*28))-broom_height)
   w.y+=(w.fly_y-weave-w.y)/4
   w.vx,w.vy,w.grounded,w.air_frames=w.facing*run_speed,0,false,coyote_frames
-  if w.flying%2==0 then burst(w.x-w.facing*8,w.y-3,1,10,0.4) end
+  if w.flying%2==0 then burst(w.x-w.facing*8,w.y-3,"1,10,0.4") end
   return
  end
 
