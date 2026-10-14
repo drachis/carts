@@ -104,7 +104,7 @@ end
 
 function clear_of_mushrooms(x,from)
  if mode!="title" then
-  for mushroom in all(mushrooms) do
+  for mushroom in all(mode=="brewed" and {witch} or mushrooms) do
    local place=near(mushroom.x)
    if abs(place-witch.x)<8 and abs(x-place)<hut_clearance then
     x=place+sgn((from or x)-place)*hut_clearance
