@@ -191,7 +191,10 @@ Yaga's hut lumbering along behind for company.
     sinks, settling its weight, then heaves on (less at a run, not at
     all flat out). Turning about, it hardly moves: it turns on the spot.
     Seen face on, the leg of the foot further left is the left one, so
-    the legs never cross. A step that would come down on her goes on
+    the legs never cross. A planted foot never moves because she comes
+    near it: she is kept clear only of where a foot is about to land. A
+    swinging foot moves on with the hut, and hurries if the hut has
+    picked up its pace. A step that would come down on her goes on
     past her. Stopped, it brings its feet back under itself, either side
     of its middle. Its toes curl as a
     foot lifts and clench in the air.

@@ -106,14 +106,21 @@ function update_hut()
   -- behind the middle, and the other foot, the way the hut is going
   -- (its own place, or, better, as far the other side of the middle as
   -- the other foot is, so that its weight is between them, if that is
-  -- clear of her and not too close or too far)
-  local standing_x,mirror=clear_of_witch(hut.x+foot.hip*4,foot.x),2*hut.x-other.x
-  if clear_of_witch(mirror)==mirror and abs(mirror-hut.x)<40
-   and abs(mirror-other.x)>16 then standing_x=mirror end
+  -- not too close or too far. where she is has nothing to do with it: a
+  -- planted foot never moves because she has come near it, or it would
+  -- seem to weigh nothing. she is kept clear only of where a foot is
+  -- about to be put down.)
+  local standing_x,mirror=hut.x+foot.hip*4,2*hut.x-other.x
+  if abs(mirror-hut.x)<40 and abs(mirror-other.x)>16 then standing_x=mirror end
   local behind=(hut.x-foot.x)*way
   if foot.step>0 then
-   foot.x+=(foot.to_x-foot.x)/foot.step
-   foot.step=max(foot.step-1)
+   -- a swinging foot goes where the hut goes, and hurries if the hut has
+   -- picked up its pace since it lifted
+   -- (and still not onto her)
+   foot.to_x=clear_of_witch(foot.to_x+walk,foot.to_x)
+   local steps_left=1+running*2
+   foot.x+=(foot.to_x-foot.x)*min(steps_left/foot.step,1)
+   foot.step=max(foot.step-steps_left)
    -- every footfall jolts the lantern forward on its chain, and the hut
    -- settles onto the foot
    if foot.step==0 then
@@ -141,10 +148,12 @@ function update_hut()
    -- other foot was left far behind by a change of pace)
    local to_x=middle+way*mid(12,(middle-other.x)*way,24+24*running)
    foot.to_x=clear_of_witch(to_x,to_x+way*99)
-  elseif not hut.going and abs(hut.walk)<0.2 and abs(foot.x-standing_x)>8 then
-   -- once it has stopped it brings its feet back under itself
+  elseif not hut.going and abs(hut.walk)<0.2 and abs(foot.x-standing_x)>8
+   and abs(foot.x-clear_of_witch(standing_x,foot.x))>8 then
+   -- once it has stopped it brings its feet back under itself, but not
+   -- onto her
    foot.step,foot.frames=24,24
-   foot.to_x=standing_x
+   foot.to_x=clear_of_witch(standing_x,foot.x)
   end
  end
  -- the body goes steadily on where the hut is going, driven by the legs

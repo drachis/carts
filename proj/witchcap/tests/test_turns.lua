@@ -103,8 +103,10 @@ cases={
    -- her, so it may be just behind its middle)
    local feet=hut.feet
    return abs(witch.x-hut_offset-hut.x)<8
-    and feet[1].x<hut.body_x and feet[2].x>hut.body_x-8
-    and feet[2].x-feet[1].x>16 and feet[2].x-feet[1].x<80,
+    -- (either foot may be the left one: the legs are drawn by which foot
+    -- is further left)
+    and min(feet[1].x,feet[2].x)<hut.body_x and max(feet[1].x,feet[2].x)>hut.body_x-8
+    and abs(feet[2].x-feet[1].x)>16 and abs(feet[2].x-feet[1].x)<80,
     "hut "..witch.x-hut.x.." pixels from her, feet at "..feet[1].x-hut.body_x
     .." and "..feet[2].x-hut.body_x.." from its body"
   end,
