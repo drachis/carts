@@ -85,9 +85,16 @@ function _update60()
   else
    choose_level()
   end
-  if mode_frames>(mode=="brewed" and again_frame or 30) and btnp(5) then
-   if mode=="brewed" then level=min(level+1,unlocked) end
-   start_run(mode)
+  if mode_frames>(mode=="brewed" and again_frame or 30) then
+   if btnp(5) then
+    if mode=="brewed" then level=min(level+1,unlocked) end
+    start_run(mode)
+   elseif mode=="brewed" and btnp(4) then
+    start_run(mode)
+   elseif mode=="brewed" and btnp(3) then
+    mode="title"
+    reset_title()
+   end
   end
  end
 end

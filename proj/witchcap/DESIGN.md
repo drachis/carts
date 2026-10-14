@@ -159,6 +159,14 @@ Yaga's hut lumbering along behind for company.
   its bubbles quick; over par, drowsy: half full, swaying, its bubbles
   slow, and it says so in its name. `test_potions` draws them all
   (potions.png).
+- **The victory screen** leaves the witch and the pot in view: the
+  potion's name on a ribbon across the top, the potion under it, and in
+  place of the status bar: X to gather on (the next level), O to brew
+  this one again, down for the title; the time, the par and the best,
+  green under par and yellow for a new best.
+- **The cabinet**, opened with O on the title: nine slots, one for each
+  colour of potion, each showing the last brewed of that colour as it
+  was, or a question mark until it is found (cartdata 21 to 29).
 - **Failure:** "the pot went cold", how many were in the pot, the level
   picker, and X to try.
 - **The clock** is the moon, top right, waning like the moon with the

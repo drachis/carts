@@ -1,8 +1,7 @@
 potion_wheel=split"8,9,10,11,11,12,12,13,2,14"
 family_hues=split"0,0.6,0.16,-1,0.72,0.33,0.08"
-potion_names={[8]="crimson draught",[9]="amber tonic",[10]="golden elixir",
- [11]="green brew",[12]="blue philtre",[13]="violet tincture",[2]="plum syrup",
- [14]="rose cordial",[7]="moonlight essence"}
+potion_order=split"8,9,10,11,12,13,2,14,7"
+potion_names=split"crimson draught,amber tonic,golden elixir,green brew,blue philtre,violet tincture,plum syrup,rose cordial,moonlight essence"
 
 function settle_potion()
  local x,y=0,0
@@ -19,6 +18,9 @@ function settle_potion()
  if abs(x)+abs(y)>0.1 then
   local spoke=flr(atan2(x,y)*10+0.5)
   potion_colour,potion_glint=potion_wheel[spoke%10+1],potion_wheel[(spoke+5)%10+1]
+ end
+ for slot,colour in ipairs(potion_order) do
+  if colour==potion_colour then potion_slot=slot end
  end
 end
 
@@ -105,33 +107,24 @@ function draw_victory(pot_x)
   end
  end
  if mode_frames>=words_frame then
-  rectfill(10,60,117,110,0)
-  rect(10,60,117,110,colour)
-  print_centred("you brewed a",64,7)
-  print_centred((potion_quick and "lively " or "drowsy ")..potion_names[potion_colour],72,colour)
-  print_centred("in "..seconds_text(run_frames).." par "..level_par[level].."\147",82,
-   run_frames<=level_par[level]*60 and 11 or 7)
-  if new_best then
-   print_centred("your fastest brew",90,10)
-  else
-   print_centred("best "..seconds_text(best_frames),90,6)
+  for row=0,10 do
+   local notch=abs(row-5)
+   line(3+notch,row+2,16,row+2,2)
+   line(111,row+2,124-notch,row+2,2)
   end
-  if mode_frames>again_frame then
-   print(level<unlocked and "\151 on to level "..level+1
-    or "\151 brew another",30,101,6)
-  end
+  rectfill(12,0,115,10,0)
+  rect(12,-1,115,10,2)
+  print_centred((potion_quick and "lively " or "drowsy ")..potion_names[potion_slot],3,colour)
+  rectfill(0,117,127,127,0)
+  print("\151 gather on \142 again \131 title",2,117,mode_frames>again_frame and 7 or 5)
+  print(seconds_text(run_frames).." par "..level_par[level].."\147 best "..seconds_text(best_frames),
+   2,123,new_best and 10 or run_frames<=level_par[level]*60 and 11 or 6)
  end
 end
 
-potion_order=split"8,9,10,11,12,13,2,14,7"
-
 function keep_potion()
- for slot,colour in ipairs(potion_order) do
-  if colour==potion_colour then
-   dset(20+slot,1+potion_kinds%20+(potion_quick and 20 or 0)
-    +(recipe[1].kind-1)\4*40+(recipe[#recipe].kind-1)\4*280)
-  end
- end
+ dset(20+potion_slot,1+potion_kinds%20+(potion_quick and 20 or 0)
+  +(recipe[1].kind-1)\4*40+(recipe[#recipe].kind-1)\4*280)
 end
 
 function draw_cabinet()
