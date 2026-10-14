@@ -37,6 +37,8 @@ function reset_hut()
  hut.sway,hut.sway_speed=0,0
  -- how far its body is lifted for the ground it stands on: 0 or less
  hut.rise=0
+ -- how fast it is going, and whether it has set off after her
+ hut.walk,hut.going=0
  -- it stands with one foot ahead of the other, and the two take their
  -- steps half a stride apart
  for number=1,2 do
@@ -54,7 +56,18 @@ function update_hut()
  -- broom, so it is never off the screen for long
  -- (a little to her left of the middle, which leaves the moon clear of
  -- its wall when it stands)
- local walk=mid(-hut_run,(witch.x-hut_offset-hut.x)/hut_keenness,hut_run)
+ -- it is lazy about it. it does not stir for a small move of hers: it
+ -- sets off only when she is hut_lazy pixels from where it would stand,
+ -- and then keeps going until it is there. and it gathers and loses its
+ -- speed over a few frames, so its feet are not for ever shuffling.
+ local away=witch.x-hut_offset-hut.x
+ if abs(away)>hut_lazy then
+  hut.going=true
+ elseif abs(away)<3 then
+  hut.going=false
+ end
+ hut.walk+=((hut.going and mid(-hut_run,away/hut_keenness,hut_run) or 0)-hut.walk)/6
+ local walk=hut.walk
  hut.x+=walk
  hut.travel+=abs(walk)
  if abs(walk)>0.3 then hut.facing=sgn(walk) end
@@ -71,7 +84,7 @@ function update_hut()
  local step_frames=flr(hut_step_frames-running*6)
  for number,foot in ipairs(hut.feet) do
   -- where this foot belongs when the hut is standing
-  local standing_x=clear_of_witch(hut.x+foot.hip*4)
+  local standing_x=clear_of_witch(hut.x+foot.hip*4,foot.x)
   if foot.step>0 then
    foot.x+=(foot.to_x-foot.x)/foot.step
    foot.step=max(foot.step-1)
@@ -87,7 +100,7 @@ function update_hut()
    hut.feet[3-number].lift_at=hut.travel+stride/2
    foot.step,foot.frames=step_frames,step_frames
    foot.to_x=clear_of_witch(hut.x+sgn(walk)*(stride+abs(walk)*step_frames)/2)
-  elseif abs(walk)<0.2 and abs(foot.x-standing_x)>10
+  elseif abs(walk)<0.2 and abs(foot.x-standing_x)>hut_lazy
    and hut.feet[3-number].step==0 then
    -- once it has stopped it brings its feet back under itself
    foot.step,foot.frames=hut_step_frames,hut_step_frames
@@ -131,10 +144,12 @@ end
 -- a place within hut_clearance of her is moved out to that distance, on
 -- the side it was already on. (not on the title, where there is no witch,
 -- only the place the hut walks after.)
-function clear_of_witch(x)
- local her=witch.x+(witch.vx or 0)*hut_step_frames
- if mode!="title" and abs(x-her)<hut_clearance then
-  x=her+sgn(x-her)*hut_clearance
+-- `from`, when given, is where the foot is now: a foot that is only
+-- shifting its stance stays on the side of her it is already on, and
+-- does not hop over her when she steps past where it would have gone.
+function clear_of_witch(x,from)
+ if mode!="title" and abs(x-witch.x)<hut_clearance then
+  x=witch.x+sgn((from or x)-witch.x)*hut_clearance
  end
  return x
 end

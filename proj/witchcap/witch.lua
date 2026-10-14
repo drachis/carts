@@ -48,13 +48,16 @@ function update_witch()
   local pace,weave=broom_speed,0
   if w.poison>0 then
    pace=run_speed
-   weave=abs(sin(w.flying/14))*(6+min(w.dose,9)*3)
+   -- two smooth swells in a flight, with no corner at the bottom
+   weave=(1-cos(w.flying/20))*(3+min(w.dose,9)*1.5)
   end
   w.x+=w.facing*pace
   -- it lifts only for ground that is in its way, just enough to skim
-  -- it, and does not come down again until the flight is over
-  w.fly_y=min(w.fly_y,min(ground_top(w.x),ground_top(w.x+w.facing*12))-broom_height)
-  w.y=w.fly_y-weave
+  -- it, and does not come down again until the flight is over. it
+  -- looks two tiles and more ahead, and she is eased towards the height
+  -- it wants, so that she swoops over a step and does not jump.
+  w.fly_y=min(w.fly_y,min(ground_top(w.x),ground_top(w.x+w.facing*28))-broom_height)
+  w.y+=(w.fly_y-weave-w.y)/4
   w.vx,w.vy,w.grounded,w.air_frames=w.facing*run_speed,0,false,coyote_frames
   if w.flying%2==0 then burst(w.x-w.facing*8,w.y-3,1,10,0.4) end
   return

@@ -39,6 +39,7 @@ hut_speed=0.9
 hut_run=3.6
 hut_keenness=20
 hut_offset=20
+hut_lazy=16
 title_pace=0.6
 title_view=88
 title_ground=106

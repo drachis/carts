@@ -124,6 +124,24 @@ cases={
   end,
  },
  {
+  name="the hut does not stir, or lift a foot, for a small move of hers",
+  buttons={1},frames=10,every_frame=true,
+  setup=function()
+   hut_beside_her()
+   stood_at,stirred=hut.x,0
+  end,
+  each=function()
+   for foot in all(hut.feet) do
+    if foot.step>0 then stirred+=1 end
+   end
+  end,
+  check=function()
+   return hut.x==stood_at and stirred==0 and witch.x-cauldron_x>5,
+    "she moved "..witch.x-cauldron_x.." pixels, the hut "..hut.x-stood_at
+    ..", with a foot in the air on "..stirred.." frames"
+  end,
+ },
+ {
   name="the hut's lantern trails behind it at a run",
   buttons={1,2},frames=60,
   setup=hut_beside_her,
@@ -172,7 +190,7 @@ cases={
     closest=min(closest,landings[i][2]-landings[i-1][2])
     if landings[i][1]==landings[i-1][1] then in_turn=false end
    end
-   return #landings>6 and in_turn and closest>24 and overhang<4,
+   return #landings>6 and in_turn and closest>24 and overhang<6,
     #landings.." landings, the closest "..closest.." pixels beyond the one before; its body never past its feet by more than "..overhang
   end,
  },

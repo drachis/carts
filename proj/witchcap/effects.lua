@@ -100,12 +100,12 @@ end
 -- how the trip grows with the dose, one entry for each of nine doses
 -- (past nine it only lasts longer). the first mushroom is mild: one
 -- small band, turning slowly. by the third there are two wide ones and
--- the wheel is quick. by the sixth there are four, reaching past the
--- edges of the screen, the ripple through them is deep, and the view
--- shakes. from there to the ninth the bands are as big as they get, and
--- what grows is the shake, the speed of the wheel and the depth of the
--- ripple, while she slows to a tenth of her speed (witch.lua): by nine
--- the game can hardly be played.
+-- the wheel is quick. by the sixth there are four, reaching to the edges
+-- of the screen, and the ripple through them is deep. from there to the
+-- ninth the bands are as big as they get and the wheel goes faster,
+-- while she slows almost to a stop (witch.lua), and at the ninth she
+-- sits down. the view is never shaken by the trip: bands of turning
+-- colour and a shaking screen together were too much.
 trip_bands=split"1,1,2,3,3,4,4,4,4"
 trip_reach=split"30,44,64,80,88,92,86,84,82"
 
@@ -141,6 +141,4 @@ function draw_trip()
  pal()
  palt()
  poke(0x5f54,0)
- -- from the fifth dose the view shakes as well
- if dose>4 then shake=max(shake,(dose-4)*3) end
 end

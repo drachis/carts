@@ -108,7 +108,7 @@ cases={
   check=function()
    local flown=witch.x-cauldron_x
    -- from the ground it skims the ground, two pixels up
-   return flown>120 and flown<136 and witch.y==96 and highest==94,
+   return flown>120 and flown<136 and witch.y==96 and highest<95 and highest>=94,
     "flew "..flown.." pixels, "..96-highest.." above the ground at most"
   end,
  },
