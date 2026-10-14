@@ -156,7 +156,7 @@ Yaga's hut lumbering along behind for company.
   with up and down, and its par or best; and a flashing "X to play".
   Times everywhere end in PICO-8's hourglass.
 - **Baba Yaga's hut** is the big picture of the game: a giant in the
-  backdrop, a nearly square hut of one storey (56 along the side, 48 across the front) under a low, broad thatch of straw strands with moss on it, and a crooked stone chimney with white smoke, that keeps up with
+  backdrop, a nearly square hut of one storey (56 along the side, 48 across the front) under a low, broad thatch of straw strands, and a crooked stone chimney with white smoke, that keeps up with
   the witch on chicken legs. It will not put a foot down within 22
   pixels of her, so a foot never hides the mushroom she is reading. The
   further ahead she gets the faster it goes, from a walk to a run that

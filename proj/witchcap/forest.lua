@@ -264,6 +264,12 @@ function draw_forest(camera_x)
  end
 end
 
+-- how high a dancing mushroom is off the ground: a little hop at the
+-- start of each beat, and the rest of the beat on its stem
+function hop(beat)
+ return beat%1<0.4 and -sin(beat%1*1.25)*2 or 0
+end
+
 -- the mushrooms are drawn apart from the ground they grow on, after the
 -- trip's ripples, which go behind them
 function draw_mushrooms()
@@ -288,7 +294,7 @@ function draw_mushrooms()
   local x,sunk=near(mushroom.x),0
   if intro<90 then sunk=unsettled(x) end
   if intro>abs(x-witch.x)/2 then
-   spr(63+shown+beat%2\1*32,x-4,mushroom.y-8-abs(sin(beat/2))*2+sunk)
+   spr(63+shown+beat%2\1*32,x-4,mushroom.y-8-hop(beat)+sunk)
   end
  end
 end

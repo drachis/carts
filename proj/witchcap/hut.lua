@@ -213,7 +213,7 @@ function draw_hut(camera_x,ground_y)
  -- over them its roof: one great thatch of straw, wider as it comes
  -- down and overhanging the walls, that covers their tops. its strands
  -- run the whole way from the ridge to the eave, fanning out, dark and
- -- pale, and end raggedly; moss lies on it in flat green cushions. (no
+ -- pale, and end raggedly. (no
  -- orange or yellow in it: on the title only those, and white, show
  -- through the black.)
  -- it is a hut of one storey: the eave comes down to just over the
@@ -228,16 +228,13 @@ function draw_hut(camera_x,ground_y)
   line(x+strand*reach*0.6/14,top_y,x+strand*reach/14,eave_y+strand*7%4,
    strand*7%5==0 and 15 or strand%2==0 and 2 or 5)
  end
- for patch=-2,2 do
-  local moss_x,moss_y=x+(patch*0.36+0.05)*reach,eave_y-12+abs(patch)*3
-  ovalfill(moss_x-reach/6,moss_y-1,moss_x+reach/6,moss_y+2,3)
-  line(moss_x-reach/9,moss_y-1,moss_x+reach/10,moss_y-1,11)
- end
  -- and a crooked stone chimney at the end away from the front, standing
  -- out of the thatch: four courses of stones, each set a little further
  -- over than the one below, leaning back, with white smoke curling up
  -- and back from its top
- local chimney_x=x-turn*(reach-14)
+ -- (it stands over the far end of the side wall, and goes where that
+ -- wall goes as the hut turns)
+ local chimney_x=flipped and side_x+side_width-8*square or side_x+8*square
  for course=0,3 do
   local over,bottom=-turn*course*course*0.5,eave_y-10-course*5
   rectfill(chimney_x+over-3,bottom-5,chimney_x+over+3,bottom,5)

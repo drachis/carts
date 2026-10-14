@@ -61,7 +61,7 @@ function draw_title_mushrooms(camera_x)
    -- they dance as they do in the forest
    local beat=t()*2+cluster+place/3
    spr(64+family*4+(cluster*3+place)%4+beat%2\1*32,
-    cluster*44+place*10-camera_x,title_ground-8-abs(sin(beat/2))*2)
+    cluster*44+place*10-camera_x,title_ground-8-hop(beat))
   end
   pal(dark,dark)
  end
