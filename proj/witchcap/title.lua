@@ -25,9 +25,6 @@ function draw_title_hut(camera_x)
  pal()
 end
 
-function draw_title_ground()
- rectfill(0,title_ground,127,127,0)
-end
 
 function draw_title_mushrooms(camera_x)
  for cluster=camera_x\44,camera_x\44+3 do
@@ -40,7 +37,7 @@ function draw_title_mushrooms(camera_x)
    spr(64+family*4+(cluster*3+place)%4+beat%2\1*32,
     cluster*44+place*10-camera_x,title_ground-8-hop(beat))
   end
-  pal(dark,dark)
+  pal()
  end
  for edge=1,0,-1 do
   print("beware the changelings",20+edge,88+edge,edge*-8+8)
@@ -52,7 +49,7 @@ function draw_title()
  cls(1)
  draw_backdrop(camera_x,1)
  draw_title_hut(camera_x)
- draw_title_ground()
+ rectfill(0,title_ground,127,127,0)
  draw_title_mushrooms(camera_x)
  draw_title_logo()
  draw_title_controls()

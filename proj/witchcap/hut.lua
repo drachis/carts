@@ -95,7 +95,7 @@ function draw_leg(hip_x,hip_y,foot_x,ankle_y,bend,size,toes,flipped)
  for feather=-1,1 do
   line(knee_x+feather*4*size,knee_y,knee_x+feather*6*size,knee_y+7*size,4)
  end
- sspr(96,64+toes,16,8,foot_x-(flipped and 19 or 13)*size,ankle_y,32*size,16*size,flipped)
+ if toes then sspr(96,64+toes,16,8,foot_x-(flipped and 19 or 13)*size,ankle_y,32*size,16*size,flipped) end
 end
 
 function draw_feathers(x,y,turn,size)

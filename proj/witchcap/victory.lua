@@ -55,19 +55,20 @@ function draw_potion(x,y,size)
  local body_y=y+neck+3
  local bottom=body_y+tall*2
  local leg=size*0.45
+ local skin=split(split("14,4,2|11,3,1|6,5,13","|")[potion_kinds\4+1])
+ pal(14,skin[1])
+ pal(4,skin[2])
+ pal(2,skin[3])
  if odd==0 then
   draw_feathers(x+half*0.6,body_y+tall,-1,leg*1.2)
  elseif odd==1 then
-  local skin=split(split("14,4|11,3|6,5","|")[potion_kinds\4+1])
-  pal(14,skin[1])
-  pal(4,skin[2])
   for side=-1,1,2 do
    local lift=max(sin(now*2+side/4))*2
    draw_leg(x+side*half*0.4,bottom-3,x+side*half*0.6,bottom+18*leg-lift,1,leg,
-    lift>0 and 8 or 0,side<0)
+    potion_kinds\4<2 and (lift>0 and 8 or 0),side<0)
   end
-  pal()
  end
+ pal()
  ovalfill(x-half-2,body_y-2,x+half+2,bottom+2,0)
  ovalfill(x-half-1,body_y-1,x+half+1,bottom+1,7)
  ovalfill(x-half,body_y,x+half,bottom,1)

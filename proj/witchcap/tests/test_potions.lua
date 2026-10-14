@@ -32,13 +32,13 @@ function gallery()
    printh((potion_colour==kinds[3] and "pass: " or "error: ").."kinds "..kinds[1]
     .." and "..kinds[2].." brew colour "..potion_colour..", wanted "..kinds[3])
   end
-  potion_kinds,potion_quick=shape*4,true
+  potion_kinds,potion_quick=shape,true
   draw_potion(12+shape*26,4)
  end
  recipe={{kind=1},{kind=9}}
  settle_potion()
  for odd=0,3 do
-  potion_kinds,potion_quick=odd*5,false
+  potion_kinds,potion_quick=split"1,5,9,8"[odd+1],false
   draw_potion(16+odd*32,66)
  end
  if frame==30 then dump_screen("potions") end

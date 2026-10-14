@@ -123,7 +123,7 @@ function draw_hud()
   circ(68,122,5+t()*2%2,11)
   pal(5,0)
   sspr(112,16,16,16,64,118,8,8)
-  pal(5,5)
+  pal()
   print(away>0 and ">" or "<",away>0 and 76 or 57,120,11)
  end
  print(ceil(frames_left/60),114,121,frames_left<600 and 8 or 7)
