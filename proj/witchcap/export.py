@@ -21,6 +21,9 @@ from run_tests import PICO8, stripped
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 INCLUDE = re.compile(r"^#include (\S+)$")
+# PICO-8 prints a cart's first two comment lines on the cartridge as its
+# name and author; the build is otherwise without comments
+CART_NAME = ["-- witchcap", "-- by toli carter"]
 
 
 def label():
@@ -45,6 +48,8 @@ def build():
         include = INCLUDE.match(line.strip())
         if include:
             lines.append(stripped(os.path.join(HERE, include.group(1))).rstrip("\n"))
+        elif line == "__lua__":
+            lines += [line] + CART_NAME
         elif line == "__gff__":
             lines += label() + [line]
         elif not line.strip().startswith("--") or line.startswith("__"):
@@ -62,7 +67,9 @@ def main(argv):
     print("wrote " + os.path.relpath(cart, HERE))
     target = os.path.join(HERE, name + ".html")
     before = os.path.getmtime(target) if os.path.exists(target) else 0
-    result = subprocess.run([PICO8, cart, "-export", target], cwd=HERE,
+    # relative: pico-8 writes the name it is given into the page as the
+    # script's src, and an absolute path would not load once uploaded
+    result = subprocess.run([PICO8, cart, "-export", name + ".html"], cwd=HERE,
                             capture_output=True, text=True, timeout=60)
     if result.stdout.strip():
         print(result.stdout.strip())
