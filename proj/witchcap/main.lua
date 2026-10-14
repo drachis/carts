@@ -2,8 +2,7 @@ cartdata("witchcap_1")
 
 function _init()
  music(0,0,7)
- mode,mode_frames="title",0
- unlocked=mid(1,dget(1),9)
+ mode,mode_frames,unlocked="title",0,mid(1,dget(1),9)
  level=unlocked
  reset_title()
 end
@@ -31,10 +30,12 @@ function start_run(from)
  mode="play"
 end
 
+function axis(less,more)
+ return (btnp(more) and 1 or 0)-(btnp(less) and 1 or 0)
+end
+
 function choose_level()
- if cabinet_open then return end
- if btnp(3) then level=max(level-1,1) end
- if btnp(2) then level=min(level+1,unlocked) end
+ if not cabinet_open then level=mid(1,level+axis(3,2),unlocked) end
 end
 
 function level_text()
