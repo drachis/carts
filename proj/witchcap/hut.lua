@@ -238,20 +238,26 @@ end
 function draw_hut(camera_x,ground_y)
  local x,turn=hut.body_x-camera_x,hut.turn
  local flipped,square=turn<0,abs(turn)
- -- the floor of the hut, which rides up and down a little as it goes
- -- and lifts as it turns
- -- and that the legs work to hold up: the planted leg heaves it up as
- -- the other swings through, and it sinks onto each foot as it lands
- local heave=0
+ -- the floor of the hut, which lifts as it turns and settles onto each
+ -- footfall. it does not float: it hangs off its planted legs, which cannot
+ -- stretch. over a planted foot its body is at its height; as it goes on
+ -- past the foot, the leg slants and the body comes down with it, as
+ -- far as the leg makes it, and rises again over the next. (each leg,
+ -- bearing weight, is taken as 44 long, its hip 30 above its ankle.)
+ local sink=0
  for foot in all(hut.feet) do
-  if foot.step>0 then heave=sin(foot.step/foot.frames/2)*2 end
+  if foot.step==0 then
+   local spread=abs(foot.x-hut.body_x)
+   sink=max(sink,mid(0,30-sqrt(max(1936-spread*spread)),8))
+  end
  end
- local floor_y=hut_floor+hut.rise+sin(t()/2)*1.5+square*3+hut.settle/3+heave
+ hut.sink=(hut.sink or 0)+(sink-(hut.sink or 0))/4
+ local floor_y=hut_floor+hut.rise+square*3+hut.settle/3+hut.sink
  for number,foot in ipairs(hut.feet) do
   local other,foot_x=hut.feet[3-number],foot.x-camera_x
-  -- a stepping foot is lifted in an arc
+  -- a stepping foot is lifted, low, in an arc
   local ankle_y=(ground_y or ground_top(foot.x)+view_drop)-16
-   +sin(foot.step/foot.frames/2)*14
+   +sin(foot.step/foot.frames/2)*8
   -- from the side one hip is just behind the other; from the front
   -- they are apart, and then the leg of the foot further left is the
   -- left one, so that the legs never cross as it turns

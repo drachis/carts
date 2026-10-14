@@ -208,8 +208,12 @@ Yaga's hut lumbering along behind for company.
     pace), and comes down as far ahead of where the middle will be as
     the other foot is behind it, so its weight is between its feet, and
     no more than 24 ahead (48 flat out). The body goes steadily on over the
-    feet, driven by the leg behind, heaved up a little by the planted
-    leg as the other swings, and at each footfall it all but stops and
+    feet, driven by the leg behind. It does not float: it hangs off its
+    planted legs, which cannot stretch, so it is at its height over a
+    planted foot and comes down as it goes on past it and the leg slants
+    (up to 8 pixels; low at a run, when its feet are far apart), rising
+    again over the next. A swinging foot lifts only 8 pixels. At each
+    footfall it all but stops and
     sinks, settling its weight, then heaves on (less at a run, not at
     all flat out). Turning about, it hardly moves: it turns on the spot.
     Seen face on, the leg of the foot further left is the left one, so
