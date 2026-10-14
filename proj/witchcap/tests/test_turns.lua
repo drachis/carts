@@ -6,7 +6,7 @@
 -- stands the hut beside the witch, as it is when it has caught her up
 local function hut_beside_her()
  arena()
- hut.x=witch.x-hut_offset
+ hut.x=witch.x
  hut.body_x=hut.x
  for foot in all(hut.feet) do foot.x=clear_of_mushrooms(hut.x+foot.hip*4) end
 end
@@ -93,7 +93,7 @@ cases={
    -- (its front foot would stand where she is, and is kept clear of
    -- her, so it may be just behind its middle)
    local feet=hut.feet
-   return abs(witch.x-hut_offset-hut.x)<8
+   return abs(witch.x-hut.x)<8
     -- (either foot may be the left one: the legs are drawn by which foot
     -- is further left)
     and min(feet[1].x,feet[2].x)<hut.body_x and max(feet[1].x,feet[2].x)>hut.body_x-8

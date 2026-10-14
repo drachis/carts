@@ -5,7 +5,7 @@
 -- stands the hut beside the witch, as it is when it has caught her up
 local function hut_beside_her()
  arena()
- hut.x=witch.x-hut_offset
+ hut.x=witch.x
  hut.body_x=hut.x
  for foot in all(hut.feet) do foot.x=clear_of_mushrooms(hut.x+foot.hip*4) end
 end
@@ -62,7 +62,7 @@ cases={
   check=function()
    -- and it stops beside her: it does not stride off or turn about
    local now=hut.body_x-(witch.x-64)
-   return abs(on_title-in_forest)<0.01 and abs(now-(64-hut_offset))<hut_lazy+4
+   return abs(on_title-in_forest)<0.01 and abs(now-64)<hut_lazy+4
     and hut.facing==1 and uneven
     and level_at_first==clearing_row*8 and unsettled(uneven)==0,
     "the hut at "..on_title.." on the title, "..in_forest

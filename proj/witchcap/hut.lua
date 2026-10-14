@@ -8,12 +8,8 @@ function reset_hut()
 end
 
 function update_hut()
- local away=witch.x-(mode=="brewed" and 14 or hut_offset)-hut.x
- if abs(away)>hut_lazy then
-  hut.going=true
- elseif abs(away)<3 then
-  hut.going=false
- end
+ local away=witch.x-(mode=="brewed" and 14 or 0)-hut.x
+ hut.going=abs(away)>hut_lazy or abs(away)>=3 and hut.going
  hut.her_pace+=(abs(witch.x-hut.seen_x)-hut.her_pace)/10
  hut.still=witch.x==hut.seen_x and hut.still+1 or 0
  hut.seen_x=witch.x
@@ -141,6 +137,7 @@ function draw_hut(camera_x,ground_y)
  local back_x=flipped and side_x+side_width or side_x
  draw_feathers(back_x,eave_y,turn,1)
  local chimney_x=back_x+turn*8*square
+ local cap_x=chimney_x-turn*4.5
  local function chimney()
   for course=0,3 do
    local over,bottom=-turn*course*course*0.5,eave_y-10-course*5
@@ -148,10 +145,10 @@ function draw_hut(camera_x,ground_y)
    line(chimney_x+over-3,bottom,chimney_x+over+3,bottom,2)
    pset(chimney_x+over+course%2*2-1,bottom-3,6)
   end
-  rectfill(chimney_x-turn*4.5-4,top_y-10,chimney_x-turn*4.5+4,top_y-8,6)
+  rectfill(cap_x-4,top_y-10,cap_x+4,top_y-8,6)
  end
  if flipped then chimney() end
- hut.chimney_x,hut.chimney_y=chimney_x-turn*4.5+camera_x,top_y-12
+ hut.chimney_x,hut.chimney_y=cap_x+camera_x,top_y-12
  for puff in all(hut.smoke) do
   circfill(puff.x-camera_x,puff.y,3+puff.age/60,puff.age<150 and 7 or 6)
  end

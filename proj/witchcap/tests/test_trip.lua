@@ -84,7 +84,7 @@ cases={
    -- hut beside her, and the trip at its height at nine doses
    level,unlocked=5,5
    start_run()
-   hut.x=witch.x-hut_offset
+   hut.x=witch.x
    hut.body_x=hut.x
    for foot in all(hut.feet) do foot.x=clear_of_mushrooms(hut.x+foot.hip*4) end
    witch.dose,witch.poison=9,poison_frames-30

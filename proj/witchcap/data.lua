@@ -34,7 +34,6 @@ lowest_row=13
 hut_speed=0.9
 hut_run=3.8
 hut_keenness=20
-hut_offset=0
 hut_lazy=28
 title_pace=0.6
 title_view=64

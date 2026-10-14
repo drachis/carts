@@ -5,7 +5,7 @@
 -- stands the hut beside the witch, as it is when it has caught her up
 local function hut_beside_her()
  arena()
- hut.x=witch.x-hut_offset
+ hut.x=witch.x
  hut.body_x=hut.x
  for foot in all(hut.feet) do foot.x=clear_of_mushrooms(hut.x+foot.hip*4) end
 end

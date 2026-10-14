@@ -3,3 +3,5 @@ __pycache__/
 run.log
 tests/*.p8l
 build/
+tests/hutcheck.base
+tests/hutcheck.p8l
