@@ -212,7 +212,7 @@ cases={
    witch.poison,witch.dose=poison_frames,5
   end,
   check=function()
-   -- draw_forest shows a mushroom as another only when this is so
+   -- draw_mushrooms shows a mushroom as another only when this is so
    return not (witch.trip>0 and witch.dose>5),"dose "..witch.dose
   end,
  },

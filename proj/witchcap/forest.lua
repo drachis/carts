@@ -262,6 +262,11 @@ function draw_forest(camera_x)
   local rise=(t()*8+bubble*5)%12
   pset(pot_x-5+bubble*4,cauldron_y+2-rise,11)
  end
+end
+
+-- the mushrooms are drawn apart from the ground they grow on, after the
+-- trip's ripples, which go behind them
+function draw_mushrooms()
  for mushroom in all(mushrooms) do
   -- they dance, each on its own beat: a hop, and a lean on every other
   -- one. kind k is sprite 95+k, and its leaning step is the sprite

@@ -254,8 +254,15 @@ function _draw()
  draw_hut(camera_x)
  -- the world is drawn `view_drop` pixels down the screen, which also
  -- leaves room below it for the view to be shaken
- camera(camera_x+rnd(shake/4)-shake/8,rnd(shake/4)-shake/8-view_drop)
+ local view_x,view_y=camera_x+rnd(shake/4)-shake/8,rnd(shake/4)-shake/8-view_drop
+ camera(view_x,view_y)
  draw_forest(camera_x)
+ -- what poison does to all of that: its ripples go over the sky, the
+ -- hut and the ground, and behind the mushrooms and the witch
+ camera()
+ draw_trip()
+ camera(view_x,view_y)
+ draw_mushrooms()
  draw_witch()
  draw_effects()
  -- what she says, over her head, in the world with her
@@ -264,8 +271,6 @@ function _draw()
  end
  camera()
  draw_foreground(camera_x)
- -- what poison does to all of that, before the status bar goes over it
- draw_trip()
  draw_hud()
  if mode=="brewed" then
   draw_victory(near(cauldron_x)-camera_x)

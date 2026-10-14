@@ -29,7 +29,7 @@ function update_witch()
  -- and can not walk, jump, fly or pick for five seconds
  w.sat=w.dose>=9 and w.poison>w.poison_full-sit_frames
  -- from six doses, for as long as she feels it, she cannot tell one
- -- mushroom from another (draw_forest, pick_mushroom)
+ -- mushroom from another (draw_mushrooms, pick_mushroom)
  w.confused=w.trip>0 and w.dose>5
 
  -- down: a cackle, for the joy of it
