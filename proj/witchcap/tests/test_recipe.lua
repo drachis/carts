@@ -103,6 +103,22 @@ cases={
   end,
  },
  {
+  name="flying over the pot on the broom empties her basket into it",
+  buttons={2},frames=40,
+  setup=function()
+   arena()
+   recipe={{kind=1,state=1},{kind=5,state=1}}
+   -- a little way short of the pot, facing it, high above the ground
+   witch.x,witch.y=cauldron_x-40,60
+   witch.grounded=false
+  end,
+  check=function()
+   return witch.x>cauldron_x+12 and recipe[1].state>1 and recipe[2].state>1,
+    "she is "..witch.x-cauldron_x.." past the pot, slots "
+    ..recipe[1].state..recipe[2].state
+  end,
+ },
+ {
   name="mushrooms delivered in the last second still brew when they land after the clock runs out",
   buttons={},frames=90,
   setup=function()

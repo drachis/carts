@@ -90,10 +90,12 @@ function pick_mushroom()
 end
 
 -- at the cauldron the basket empties: each mushroom flies from her
--- pocket to the pot, one after another. true once every mushroom of the
--- recipe has landed in it.
+-- pocket to the pot, one after another. anywhere over the pot will do,
+-- in the air as well as on the ground, so that she cannot jump or fly
+-- past it by mistake: the broom covers 3.2 pixels a frame, and the pot
+-- is 24 across. true once every mushroom of the recipe has landed in it.
 function deliver()
- if abs(witch.x-near(cauldron_x))<=12 and witch.grounded then
+ if abs(witch.x-near(cauldron_x))<=12 then
   local wait=#flights*8
   for slot in all(recipe) do
    if slot.state==1 then

@@ -125,7 +125,7 @@ Yaga's hut lumbering along behind for company.
   and the ground starts level and takes its shape in a ripple running
   out from her, the mushrooms coming up with it. Between runs, too, the
   hut is not put back: it stays beside her.
-- **The cauldron:** when she stands at it her basket empties, each
+- **The cauldron:** when she is over it, standing, jumping or flying, her basket empties, each
   mushroom flying from her to the pot in an arc. The potion is brewed
   when the last one lands.
 - **The broom** carries her a screen's width the way she faces, level at
