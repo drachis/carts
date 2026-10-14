@@ -87,9 +87,22 @@ end
 -- the name, in letters twice the size with a purple shadow; a witch's
 -- hat on its first letter and a mushroom growing from its second, for
 -- the two things it is named after; and under it what there is to do
+-- pico-8's own w, three pixels wide, doubled reads as a u: the logo's w
+-- is drawn by hand, eight wide and ten tall like the doubled letters
+title_w=split"xx....xx,xx....xx,xx....xx,xx....xx,xx.xx.xx,xx.xx.xx,xxxxxxxx,xxx..xxx,xx....xx,x......x"
+
 function draw_title_logo()
- print("\^w\^twitchcap",33,10,2)
- print("\^w\^twitchcap",32,9,7)
+ print("\^w\^t itchcap",33,10,2)
+ print("\^w\^t itchcap",32,9,7)
+ for pass=0,1 do
+  for row,pixels in ipairs(title_w) do
+   for column=1,8 do
+    if sub(pixels,column,column)=="x" then
+     pset(32+column-pass,9+row-pass,pass==0 and 2 or 7)
+    end
+   end
+  end
+ end
  sspr(0,16,16,8,24,1,16,8)
  spr(64,40,2)
  print_centred("harvest carefully and brew",22,6)
