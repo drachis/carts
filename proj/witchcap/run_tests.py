@@ -154,22 +154,30 @@ def strip_modules():
     folder = os.path.join(HERE, "tests", "game")
     os.makedirs(folder, exist_ok=True)
     for module in sorted(glob.glob(os.path.join(HERE, "*.lua"))):
-        kept, in_string = [], False
-        with open(module, encoding="utf-8") as handle:
-            for line in handle:
-                text = line.rstrip("\n")
-                if not in_string:
-                    text = text.strip()
-                    if not text or text.startswith("--"):
-                        continue
-                kept.append(text)
-                if "[[" in text:
-                    in_string = True
-                if "]]" in text:
-                    in_string = False
         with open(os.path.join(folder, os.path.basename(module)), "w", encoding="utf-8",
                   newline="\n") as handle:
-            handle.write("\n".join(kept) + "\n")
+            handle.write(stripped(module))
+
+
+def stripped(module):
+    """A module's Lua without whole-line comments, blank lines or leading spaces.
+
+    Nothing inside a [[ ]] string is touched. export.py uses this too.
+    """
+    kept, in_string = [], False
+    with open(module, encoding="utf-8") as handle:
+        for line in handle:
+            text = line.rstrip("\r\n")
+            if not in_string:
+                text = text.strip()
+                if not text or text.startswith("--"):
+                    continue
+            kept.append(text)
+            if "[[" in text:
+                in_string = True
+            if "]]" in text:
+                in_string = False
+    return "\n".join(kept) + "\n"
 
 
 def main(argv):
