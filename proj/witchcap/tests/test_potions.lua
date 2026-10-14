@@ -7,6 +7,11 @@
 
 function _draw() end
 
+-- the save, in memory: this cart must not write the player's
+local saved={}
+function dget(slot) return saved[slot] or 0 end
+function dset(slot,value) saved[slot]=value end
+
 function _update60()
  run_frame(gallery)
 end
@@ -36,8 +41,23 @@ function gallery()
   potion_kinds,potion_quick=odd*5,false
   draw_potion(16+odd*32,66)
  end
- if frame==30 then
-  dump_screen("potions")
+ if frame==30 then dump_screen("potions") end
+ -- then the cabinet, with some found: every kind of the first colour,
+ -- lively, and a few of the second, kept the way a brew keeps them
+ if frame==31 then
+  for kind=0,9 do
+   potion_slot,potion_kinds,potion_quick=1,kind,true
+   keep_potion()
+  end
+  for kind=2,6,2 do
+   potion_slot,potion_kinds,potion_quick=2,kind,false
+   keep_potion()
+  end
+  cabinet_row,cabinet_y,cabinet_door=0,0,0
+ end
+ if frame>31 then draw_cabinet() end
+ if frame==60 then
+  dump_screen("cabinet")
   printh("ok potions")
   extcmd("shutdown")
  end

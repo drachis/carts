@@ -1,5 +1,5 @@
 function reset_title()
- witch={x=cauldron_x}
+ witch,cabinet_open,cabinet_row,cabinet_y,cabinet_door={x=cauldron_x},false,0,0,1
  reset_hut()
  local start=witch.x-hut_offset-title_pace*hut_keenness
  for foot in all(hut.feet) do foot.x+=start-hut.x end
@@ -13,6 +13,10 @@ function update_title()
  witch.x+=title_pace
  update_hut()
  if btnp(4) then cabinet_open=not cabinet_open end
+ cabinet_door=mid(0,cabinet_door+(cabinet_open and -0.06 or 0.06),1)
+ if cabinet_open then
+  cabinet_row=mid(0,cabinet_row+(btnp(3) and 1 or btnp(2) and -1 or 0),35)
+ end
 end
 
 function draw_title_hut(camera_x)

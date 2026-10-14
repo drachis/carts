@@ -1,19 +1,23 @@
 potion_wheel=split"8,9,10,11,11,12,12,13,2,14"
 family_hues=split"0,0.6,0.16,-1,0.72,0.33,0.08"
 potion_order=split"8,9,10,11,12,13,2,14,7"
-potion_names=split"crimson draught,amber tonic,golden elixir,green brew,blue philtre,violet tincture,plum syrup,rose cordial,moonlight essence"
+potion_colour_words=split"crimson,amber,golden,green,blue,violet,plum,rose,moonlight"
+potion_types=split"draught,tonic,elixir,brew,philtre,tincture,syrup,cordial,essence,tea"
 
 function settle_potion()
  local x,y=0,0
- potion_kinds=0
+ potion_kinds,potion_mix,potion_mushroom=0,{},recipe[1].kind
  for slot in all(recipe) do
-  local hue=family_hues[(slot.kind-1)\4+1]
+  local family=(slot.kind-1)\4+1
+  local hue=family_hues[family]
   if hue>=0 then
    x+=cos(hue)
    y+=sin(hue)
   end
   potion_kinds+=slot.kind
+  add(potion_mix,family_colours[family])
  end
+ potion_kinds%=10
  potion_colour,potion_glint=7,13
  if abs(x)+abs(y)>0.1 then
   local spoke=flr(atan2(x,y)*10+0.5)
@@ -45,52 +49,53 @@ function draw_potion(x,y,size)
  size=size or 1
  local half,tall,neck=unpack(potion_shapes[potion_kinds%5+1])
  half,tall,neck=half*size,tall*size,neck*size
- local odd,quick,thin=potion_kinds%4,potion_quick,1+potion_kinds\5%3
- x+=quick and 0 or sin(t()/5)*3
- y+=quick and sin(t()*1.5)*2 or 0
+ local odd,quick,thin,now=potion_kinds%4,potion_quick,1+potion_kinds%3,t()+x/37+y/53
+ x+=quick and 0 or sin(now/5)*3
+ y+=quick and sin(now*1.5)*2 or 0
  local body_y=y+neck+3
  local bottom=body_y+tall*2
  if odd==1 then
   for side=-1,1,2 do
-   local lift=max(sin(t()*2+side/4))*3
-   line(x+side*4,bottom-2,x+side*6,bottom+7-lift,14)
-   line(x+side*6,bottom+7-lift,x+side*9,bottom+7-lift,14)
+   local lift=max(sin(now*2+side/4))*3
+   line(x+side*4*size,bottom-2,x+side*6*size,bottom+(7-lift)*size,14)
+   line(x+side*6*size,bottom+(7-lift)*size,x+side*9*size,bottom+(7-lift)*size,14)
   end
  end
  ovalfill(x-half-1,body_y-1,x+half+1,bottom+1,7)
  ovalfill(x-half,body_y,x+half,bottom,1)
- local surface=body_y+tall*(quick and 0.4 or 1)+sin(t()*thin/2)*1.5
+ local surface=body_y+tall*(quick and 0.4 or 1)+sin(now*thin/2)*1.5
  clip(0,surface,128,128)
  ovalfill(x-half,body_y,x+half,bottom,potion_colour)
  if quick then
   for froth=-half*0.6,half*0.6,3 do
-   circfill(x+froth,surface+1+sin(t()*thin+froth/7),1,7)
+   circfill(x+froth,surface+1+sin(now*thin+froth/7),1,7)
   end
  end
  for swirl=0,1 do
-  local colour=family_colours[(recipe[swirl==0 and 1 or #recipe].kind-1)\4+1]
+  local colour=potion_mix[swirl==0 and 1 or #potion_mix]
   for across=-half*0.7,half*0.7 do
-   pset(x+across,body_y+tall*(1.35+swirl*0.3)+sin(across/half/2+t()*thin/6+swirl/2)*tall*0.25,colour)
+   pset(x+across,body_y+tall*(1.35+swirl*0.3)+sin(across/half/2+now*thin/6+swirl/2)*tall*0.25,colour)
   end
  end
  clip()
- rectfill(x-4,y+2,x+4,body_y+1,7)
- rectfill(x-3,y+3,x+3,body_y+1,1)
- rectfill(x-4,y-1,x+4,y+2,4)
+ local width=4*size
+ rectfill(x-width,y+2,x+width,body_y+1,7)
+ rectfill(x-width+1,y+3,x+width-1,body_y+1,1)
+ rectfill(x-width,y-1,x+width,y+2,4)
  for bubble=0,2 do
-  circfill(x-half/2+bubble*half/2,bottom-2-(t()*thin*(quick and 7 or 2)+bubble*7)%(tall*1.5),1,
-   family_colours[(recipe[bubble%#recipe+1].kind-1)\4+1])
+  circfill(x-half/2+bubble*half/2,bottom-2-(now*thin*(quick and 7 or 2)+bubble*7)%(tall*1.5),1,
+   potion_mix[bubble%#potion_mix+1])
  end
  local middle=body_y+tall
  if odd==2 then
   circfill(x,middle,3,7)
-  if t()%3>0.15 then
-   pset(x+cos(t()/4)*1.5,middle+sin(t()/3),0)
+  if now%3>0.15 then
+   pset(x+cos(now/4)*1.5,middle+sin(now/3),0)
   else
    line(x-3,middle,x+3,middle,1)
   end
  elseif odd==3 then
-  spr(63+recipe[1].kind,x-4,middle-4+sin(t()/2)*2)
+  spr(63+potion_mushroom,x-4,middle-4+sin(now/2)*2)
  end
 end
 
@@ -114,7 +119,7 @@ function draw_victory(pot_x)
   end
   rectfill(12,0,115,10,0)
   rect(12,-1,115,10,2)
-  print_centred((potion_quick and "lively " or "drowsy ")..potion_names[potion_slot],3,colour)
+  print_centred((potion_quick and "lively " or "drowsy ")..potion_colour_words[potion_slot].." "..potion_types[potion_kinds+1],3,colour)
   rectfill(0,117,127,127,0)
   print("\151 gather on \142 again \131 title",2,117,mode_frames>again_frame and 7 or 5)
   print(seconds_text(run_frames).." par "..level_par[level].."\147 best "..seconds_text(best_frames),
@@ -123,27 +128,41 @@ function draw_victory(pot_x)
 end
 
 function keep_potion()
- dset(20+potion_slot,1+potion_kinds%20+(potion_quick and 20 or 0)
-  +(recipe[1].kind-1)\4*40+(recipe[#recipe].kind-1)\4*280)
+ local bit=shl(1,potion_kinds)
+ dset(30+potion_slot,bor(dget(30+potion_slot),bit))
+ if potion_quick then dset(40+potion_slot,bor(dget(40+potion_slot),bit)) end
 end
 
 function draw_cabinet()
- cls(0)
- rect(1,1,126,126,4)
- rect(3,3,124,124,2)
- print_centred("the potion cabinet",6,9)
+ cls(2)
+ cabinet_y+=(cabinet_row*34-cabinet_y)/4
  local found=0
- for slot,colour in ipairs(potion_order) do
-  local x,y,kept=24+(slot-1)%3*40,14+(slot-1)\3*35,dget(20+slot)-1
-  line(x-18,y+30,x+18,y+30,4)
-  if kept>=0 then
+ for potion=0,89 do
+  local slot,type=potion\10+1,potion%10
+  local x,y=22+type%3*42,18+(slot-1)*144+type\3*34-cabinet_y
+  if type==0 then print(potion_colour_words[slot],6,y-8,potion_order[slot]) end
+  rectfill(x-19,y+24,x+20,y+25,4)
+  line(x-19,y+26,x+20,y+26,0)
+  if band(dget(30+slot),shl(1,type))>0 then
    found+=1
-   potion_colour,potion_kinds,potion_quick=colour,kept%20,kept%40>=20
-   recipe={{kind=kept\40%7*4+1},{kind=kept\280*4+1}}
-   draw_potion(x,y+2,0.6)
+   potion_colour,potion_kinds,potion_quick,potion_mix,potion_mushroom=
+    potion_order[slot],type,band(dget(40+slot),shl(1,type))>0,{7},type*3+1
+   draw_potion(x,y,0.45)
+   print(potion_types[type+1],x-#potion_types[type+1]*2,y+28,6)
   else
-   print("?",x-1,y+16,5)
+   print("?",x-1,y+14,5)
   end
  end
- print_centred(found.." of 9 found  \142 shut",117,6)
+ rect(0,0,127,127,4)
+ rectfill(0,0,127,7,4)
+ print_centred("the potion cabinet "..found.."/90",1,10)
+ rectfill(0,121,127,127,4)
+ print("\148\131 browse \142 shut",2,122,9)
+ local door=cabinet_door*64
+ for side=0,1 do
+  local left=side*(128-door)
+  rectfill(left,0,left+door,127,4)
+  rect(left+3,4,left+door-3,123,2)
+  circfill(side==0 and left+door-6 or left+6,64,1,10)
+ end
 end

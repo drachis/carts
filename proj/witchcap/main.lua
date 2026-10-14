@@ -32,6 +32,7 @@ function start_run(from)
 end
 
 function choose_level()
+ if cabinet_open then return end
  if btnp(3) then level=max(level-1,1) end
  if btnp(2) then level=min(level+1,unlocked) end
 end
@@ -156,7 +157,7 @@ end
 function _draw()
  pal()
  if mode=="title" then
-  if cabinet_open then draw_cabinet() else draw_title() end
+  if cabinet_door<1 then draw_cabinet() else draw_title() end
   return
  end
  local camera_x=witch.x-64
