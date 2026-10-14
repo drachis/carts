@@ -32,7 +32,7 @@ function update_effects()
  -- the mushrooms' dance: two beats a second, and six while she is
  -- poisoned, when they are that much harder to tell apart
  -- (and faster again for each dose)
- dance+=witch.poison>0 and dance_poisoned*witch.dose or dance_pace
+ dance+=witch.poison>0 and dance_poisoned*min(witch.dose,4) or dance_pace
  for spark in all(sparks) do
   spark.x+=spark.vx
   spark.y+=spark.vy
@@ -69,37 +69,62 @@ function draw_effects()
 end
 
 -- poison is a short trip. for as long as it lasts, swelling in and dying
--- away again, rings of colour spread from the witch, the picture ripples,
--- and the sky and the grass change colour. the status bar is drawn after
+-- away again, the witch pulses through colours (draw_witch) and the
+-- colours of the world turn: everything inside a circle about her is
+-- moved a step round a wheel of colours, everything inside a smaller
+-- circle a step further, and so on inwards, so that the hut, the moon,
+-- the trees, the sky and the ground are all in bands of shifted colour,
+-- with edges that wobble, and the whole wheel turns with time. more
+-- doses bring more bands and a faster wheel. nothing is moved: no pixel
+-- leaves its place, only changes colour. the status bar is drawn after
 -- this and is left alone, so the recipe can still be read.
-trip_sky=split"2,3,13,3"
-trip_grass=split"12,14,10,11"
+--
+-- the wheel: each colour's place in this list is the colour it becomes.
+-- there are three rings in it, so that dark stays dark and bright stays
+-- bright and shapes keep their outlines: black, the blues, purple, grey
+-- and dark green go round one; brown, red, lavender, blue, green and
+-- orange another; and the pale colours a third.
+trip_wheel=split"2,5,0,8,3,15,6,13,4,14,9,11,12,7,10"
+trip_wheel[0]=1
+
+-- sets the draw palette to `steps` steps round the wheel
+function turn_colours(steps)
+ for colour=0,15 do
+  local turned=colour
+  for step=1,steps%30 do turned=trip_wheel[turned] end
+  pal(colour,turned)
+ end
+end
 
 function draw_trip()
- -- none at either end of the poison, all of it in the middle; and as
- -- many times over as the dose she has taken
- local strength=-sin(witch.poison/poison_frames/2)*witch.dose
- if strength<=0 then return end
- -- three rings for each dose, closer together
- for ring=1,witch.dose*3 do
-  circ(64,witch.y+view_drop-8,(t()+ring/witch.dose/2)%1.5*50,
-   8+(t()*4+ring*3)\1%7)
+ -- none at either end of the poison, all of it in the middle
+ -- (past four doses the trip gets no stronger, only longer)
+ local swell,dose=-sin(witch.poison/witch.poison_full/2),min(witch.dose,4)
+ if swell<=0 then return end
+ -- the bands. the screen is used as the sprite sheet (manual: 0x5f54),
+ -- and each circle is drawn onto itself a row at a time through the
+ -- turned palette, black included. the widest goes first, turned by as
+ -- many steps as the wheel has gone round; each one inside it is turned
+ -- one step more.
+ poke(0x5f54,0x60)
+ palt(0,false)
+ -- (no more than two bands for doses: each is a pass over the screen,
+ -- and six of them cost a whole frame)
+ local bands,middle_y=trip_bands+min(dose,2),witch.y+view_drop-8
+ -- (ten seconds is a whole number of times round, so it never jumps)
+ turn_colours(t()%10*dose*3)
+ for band=bands,1,-1 do
+  local radius=swell*trip_reach*band/bands
+  for y=max(middle_y-radius,0)\1,min(middle_y+radius,116) do
+   -- the edge of each band wobbles, a different way for each, so that
+   -- the bands are not clean circles but something more liquid
+   local half=sqrt(radius*radius-(y-middle_y)*(y-middle_y))
+    *(1+sin(t()+y/20+band/3)*trip_wobble)
+   sspr(64-half,y,half*2,1,64-half,y)
+  end
+  turn_colours(1)
  end
- -- the ripple: every row of the screen above the status bar is slid
- -- sideways, off one end and back on at the other, by a wave that runs
- -- down the screen. a byte of the screen is two pixels (manual, memory
- -- layout), so a row moves by twos; 0x4300 is spare memory to hold the
- -- row while it is put back.
- for y=0,116 do
-  local slide=((sin(t()+y/40)*strength*trip_wave)\1+64)%64
-  local row=0x6000+y*64
-  memcpy(0x4300,row,64)
-  memcpy(row+slide,0x4300,64-slide)
-  memcpy(row,0x4300+64-slide,slide)
- end
- -- the colours are changed on the way to the display, so everything
- -- drawn in the sky's blue or the grass's green changes with them
- local pace=t()*witch.dose
- pal(1,trip_sky[(pace*5)\1%#trip_sky+1],1)
- pal(3,trip_grass[(pace*7)\1%#trip_grass+1],1)
+ pal()
+ palt()
+ poke(0x5f54,0)
 end

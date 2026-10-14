@@ -25,7 +25,12 @@ function hold(buttons)
  for button in all(buttons) do held[button]=true end
 end
 
+-- a case may turn the trip's bands of colour off (trip_bands=-9) to look
+-- at the ripple alone; the next arena turns them back on
+local usual_bands=trip_bands
+
 function arena()
+ trip_bands=usual_bands
  -- the saved progress on this machine is the player's: tests name their
  -- own level
  level,unlocked=5,5
@@ -80,7 +85,9 @@ local function step()
   bare_frames+=1
  end
  highest=min(highest,witch.y)
- if case.each then case.each() end
+ -- not on a case's first frame: nothing of it has been drawn yet, and
+ -- the screen is still the last case's
+ if case.each and case_frame>0 then case.each() end
  hold(case.buttons)
  case_frame+=1
 end
@@ -91,6 +98,10 @@ local function work()
  for frame=1,speed do
   step()
   game_update()
+  -- a case that wants every frame drawn gets it from its first: without
+  -- this its first frames would run out the batch the last case began,
+  -- and look at that case's picture
+  if speed==1 then break end
  end
  game_draw()
  -- what the last update and the draw cost, for a case to report

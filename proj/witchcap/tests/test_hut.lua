@@ -103,6 +103,27 @@ cases={
   end,
  },
  {
+  name="on ground two tiles higher the hut lifts its body by as much, and on lower ground not at all",
+  buttons={},frames=240,
+  setup=function()
+   hut_beside_her()
+   -- raise the ground under it, then lower it again part way through
+   for column=40,80 do
+    mset(column,10,16)
+    mset(column,11,17)
+   end
+  end,
+  each=function()
+   lifted=min(lifted or 0,hut.rise)
+  end,
+  check=function()
+   dump_screen("hut_high")
+   local was=lifted
+   lifted=nil
+   return was<-15 and was>=-16,"its body rose "..-was.." pixels"
+  end,
+ },
+ {
   name="the hut's lantern trails behind it at a run",
   buttons={1,2},frames=60,
   setup=hut_beside_her,

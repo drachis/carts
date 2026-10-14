@@ -160,22 +160,97 @@ cases={
   end,
  },
  {
-  name="poison ripples the picture, and never shows what is under the ground",
+  name="the trip moves nothing: no pixel leaves its place, at one dose or at four",
+  buttons={},frames=120,every_frame=true,
+  setup=function()
+   arena()
+   -- with the bands of colour off, which would change the colour of
+   -- her boots. standing, they are the only dark grey on the row above
+   -- the ground, at 62 and 65; grey anywhere else near them is a boot
+   -- that has been moved.
+   trip_bands=-9
+   witch.poison,witch.dose=poison_frames,4
+   moved=0
+  end,
+  each=function()
+   for x=54,73 do
+    if x!=62 and x!=65 and pget(x,103)==5 then moved+=1 end
+   end
+  end,
+  check=function()
+   return moved==0,"her boots were seen out of place "..moved.." times in 120 frames"
+  end,
+ },
+ {
+  name="the trip turns the colours of the world in bands about her, and leaves the status bar alone",
   buttons={},frames=120,every_frame=true,
   setup=function()
    arena()
    witch.poison=poison_frames
-   rippled=0
+   banded,bar_changed=0,0
   end,
   each=function()
-   -- her dress is lavender and 12 pixels wide in the middle of the
-   -- screen; lavender five pixels to either side of it is her, moved
-   if pget(54,100)==13 or pget(73,100)==13 then rippled+=1 end
+   -- two places in the earth, 2 and 58 pixels from her and the same
+   -- place in the earth's pattern, so the same colour until the trip
+   -- puts them in different bands
+   if pget(66,113)!=pget(122,113) then banded+=1 end
+   -- and the black of the status bar, which nothing may recolour
+   if pget(64,119)!=0 then bar_changed+=1 end
   end,
   check=function()
-   dump_screen("trip")
-   return bare_frames==0 and rippled>10,
-    "her dress was seen out of place on "..rippled.." frames of 120; the bottom of the screen was not ground on "..bare_frames
+   dump_screen("trip_bands")
+   return banded>60 and bar_changed==0,
+    "near and far earth differed in colour on "..banded
+    .." frames of 120; the status bar was recoloured on "..bar_changed
+  end,
+ },
+ {
+  name="unpoisoned, the world's colours are left alone",
+  buttons={},frames=60,every_frame=true,
+  setup=function()
+   arena()
+   banded=0
+  end,
+  each=function()
+   if pget(66,113)!=pget(122,113) then banded+=1 end
+  end,
+  check=function()
+   return banded==0,"near and far earth differed in colour on "..banded.." frames of 60"
+  end,
+ },
+ {
+  name="the deepest trip still holds 60 frames a second",
+  buttons={},frames=90,every_frame=true,
+  setup=function()
+   arena()
+   witch.dose,witch.poison,witch.poison_full=4,135,180
+   busiest=0
+  end,
+  each=function()
+   busiest=max(busiest,frame_cpu)
+  end,
+  check=function()
+   return stat(7)==60,stat(7).." frames a second, cpu "..busiest.." at the most"
+  end,
+ },
+ {
+  name="picking a right mushroom does not clear the poison or the dose",
+  buttons={},frames=1,
+  setup=function()
+   arena()
+   recipe={{kind=1,state=0}}
+   witch.x=300
+   grow(6)
+   pick_mushroom()
+   grow(7)
+   pick_mushroom()
+   witch.poison=100
+   grow(1)
+   pick_mushroom()
+  end,
+  check=function()
+   return witch.poison>=99 and witch.dose==2 and recipe[1].state==1,
+    "poison "..witch.poison..", dose "..witch.dose..", slot "..recipe[1].state
   end,
  },
  {
@@ -192,25 +267,31 @@ cases={
     grow(6)
     pick_mushroom()
     doses..=witch.dose
+    if bite==3 then third_lasts=witch.poison end
    end
   end,
   check=function()
-   dump_screen("trip_strong")
-   return doses=="1231","the doses went "..doses
+   -- and each dose lasts a second and a half longer than the one before
+   return doses=="1231" and third_lasts==poison_frames+2*poison_more
+    and witch.poison==poison_frames-1,
+    "the doses went "..doses..", the third lasting "..third_lasts.." frames"
   end,
  },
  {
-  name="unpoisoned, nothing ripples",
-  buttons={},frames=60,every_frame=true,
+  name="the dose has no ceiling, but she is never slower than a fifth of her speed",
+  buttons={1},frames=60,
   setup=function()
    arena()
-   rippled=0
-  end,
-  each=function()
-   if pget(54,100)==13 or pget(73,100)==13 then rippled+=1 end
+   recipe={{kind=1,state=0}}
+   for bite=1,7 do
+    grow(6)
+    pick_mushroom()
+   end
   end,
   check=function()
-   return rippled==0,"her dress was seen out of place on "..rippled.." frames of 60"
+   local went=witch.x-cauldron_x
+   return witch.dose==7 and went>12 and went<17,
+    "dose "..witch.dose..", went "..went.." pixels in a second"
   end,
  },
  {

@@ -35,6 +35,8 @@ function reset_hut()
  -- how far its lantern hangs off plumb, in pixels, and how fast that
  -- is changing
  hut.sway,hut.sway_speed=0,0
+ -- how far its body is lifted for the ground it stands on: 0 or less
+ hut.rise=0
  -- it stands with one foot ahead of the other, and the two take their
  -- steps half a stride apart
  for number=1,2 do
@@ -103,6 +105,11 @@ function update_hut()
  if second.step>0 then balance=first.x end
  balance+=(hut.x-balance)*running
  hut.body_x+=(balance-hut.body_x)/4
+ -- where the ground under its feet is higher than the clearing's, it
+ -- lifts its body by as much and keeps its legs their length; it does
+ -- not crouch to stay on the screen. over lower ground it stays put.
+ local ground=(ground_top(first.x)+ground_top(second.x))/2
+ hut.rise+=(min(ground-clearing_row*8,0)-hut.rise)/16
 end
 
 -- a limb from one joint to another, solid: a row of filled circles close
@@ -139,7 +146,7 @@ function draw_hut(camera_x,ground_y)
  local flipped,square=turn<0,abs(turn)
  -- the floor of the hut, which rides up and down a little as it goes
  -- and lifts as it turns
- local floor_y=hut_floor+sin(t()/2)*1.5+square*3
+ local floor_y=hut_floor+hut.rise+sin(t()/2)*1.5+square*3
  for foot in all(hut.feet) do
   local foot_x=foot.x-camera_x
   -- a stepping foot is lifted in an arc

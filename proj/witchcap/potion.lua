@@ -58,10 +58,11 @@ function pick_mushroom()
     -- a bad one poisons her: it bursts in a sick green cloud and jolts
     -- the view. it costs her the time the poison lasts and nothing else;
     -- what she has gathered is safe.
-    -- another on top of one that has not worn off is a bigger dose, up
-    -- to four, and the trip is that many times as strong
-    witch.dose=witch.poison>0 and min(witch.dose+1,4) or 1
-    witch.poison=poison_frames
+    -- another on top of one that has not worn off is a bigger dose,
+    -- with no ceiling, and each dose lasts longer than the one before
+    witch.dose=witch.poison>0 and witch.dose+1 or 1
+    witch.poison=poison_frames+(witch.dose-1)*poison_more
+    witch.poison_full=witch.poison
     burst(witch.x,witch.y-6,18,11,1.6)
     burst(witch.x,witch.y-6,10,2,1)
     shake=14

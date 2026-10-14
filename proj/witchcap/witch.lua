@@ -8,13 +8,18 @@ function reset_witch()
  witch={
   x=cauldron_x,y=ground_top(cauldron_x),vx=0,vy=0,facing=1,
   grounded=true,air_frames=0,jump_buffer=0,poison=0,
-  flying=0,broom_wait=0,dose=1,
+  flying=0,broom_wait=0,
+  -- poison counts down from poison_full; dose is how many wrong
+  -- mushrooms deep she is
+  dose=1,poison_full=poison_frames,
  }
 end
 
 function update_witch()
  local w=witch
- local top_speed=w.poison>0 and run_speed/2 or run_speed
+ -- poison slows her: to a half at one dose, a third at two, and so on
+ -- down to a fifth, where it stays
+ local top_speed=w.poison>0 and run_speed/(1+min(w.dose,4)) or run_speed
  w.poison=max(w.poison-1)
 
  -- down: a cackle, for the joy of it
@@ -108,8 +113,15 @@ function draw_witch()
    line(tail,w.y-1,tail-w.facing*5,w.y-1+bristle,10)
   end
  end
- -- a green face while the poison lasts
- if w.poison>0 then pal(15,11) end
+ -- while the poison lasts her face is green, and her hat and dress and
+ -- their shadow pulse through the bright colours, out of step
+ if w.poison>0 then
+  pal(15,11)
+  pal(13,8+(t()*8)\1%7)
+  pal(2,8+(t()*8+3)\1%7)
+ end
  spr(32+frame*2,w.x-8,w.y-16,2,2,w.facing<0)
  pal(15,15)
+ pal(13,13)
+ pal(2,2)
 end
