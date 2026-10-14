@@ -373,27 +373,33 @@ HUT_FOOT_HALF = """
 .7eee.eeefee7...
 .7.....eee7.....
 """
-# 142: the lantern the hut carries on its prow, drawn at twice the size
-# like the rest of the hut. wrought iron after a tavern lantern: spikes
-# at the corners of its crown, a domed cap, a finial with a ring under
-# it. its panes are amber like the hut's windows, and it has a face: two
-# arched panes for eyes, each with a flame in it, over a grille of teeth.
+# 142: the lantern the hut carries on its prow, 11 by 19 and drawn at
+# its own size, which is about half the area it had at twice the size of
+# a smaller picture. wrought iron after a tavern lantern: spikes at the
+# corners and middle of its crown, a domed cap, a finial with a ring
+# under it. its panes are amber like the hut's windows, and it has a
+# face: two arched panes for eyes, each with a flame in it, over a
+# grille of teeth.
 HUT_LAMP = """
-5..55..5
-55.55.55
-.555555.
-55a55a55
-5aa55aa5
-5a755a75
-5aa55aa5
-55555555
-5a5aa5a5
-55555555
-.555555.
-..5555..
-...55...
-..5..5..
-...55...
+5....5....5
+5...555...5
+55.55555.55
+.555555555.
+55555555555
+555a555a555
+55aaa5aaa55
+55a7a5a7a55
+55aaa5aaa55
+55aaa5aaa55
+55555555555
+5a5a5a5a5a5
+55555555555
+.555555555.
+..5555555..
+...55555...
+....555....
+....5.5....
+....555....
 """
 HUT_FOOT_CLENCHED = """
 ......ee........
@@ -514,7 +520,7 @@ def build_gfx():
     stamp(sheet, rows_of(HUT_FOOT, 16), 140)
     stamp(sheet, rows_of(HUT_FOOT_HALF, 16), 156)
     stamp(sheet, rows_of(HUT_FOOT_CLENCHED, 16), 172)
-    stamp(sheet, rows_of(HUT_LAMP, 8), 142)
+    stamp(sheet, rows_of(HUT_LAMP, 11), 142)
     return ["".join(row) for row in sheet]
 
 

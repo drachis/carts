@@ -42,13 +42,13 @@ title_view=95
 title_ground=106
 hut_floor=62
 hut_clearance=22
-lantern_reach=18
+lantern_reach=24
 lantern_chain=5
 lantern_trail=3
 hut_hips=6
 hut_stride=64
 hut_step_frames=16
-hut_bone=32
+hut_bone=25
 hut_thigh=11
 ]],nil,_ENV)
 

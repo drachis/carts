@@ -221,9 +221,9 @@ function draw_hut(camera_x,ground_y)
  -- pixel that breathes, and behind the panes a flame that flickers
  -- between white and yellow
  fillp(0x5a5a.8)
- circfill(lamp_x,lamp_y+11,11+sin(t()*2),9)
+ circfill(lamp_x,lamp_y+8,8+sin(t()*2),9)
  fillp()
  if t()*10%4<1 then pal(7,10) end
- sspr(112,64,8,15,lamp_x-8,lamp_y,16,30)
+ sspr(112,64,11,19,lamp_x-5,lamp_y,11,19)
  pal(7,7)
 end
