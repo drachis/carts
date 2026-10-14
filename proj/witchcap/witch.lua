@@ -140,10 +140,10 @@ function draw_witch()
    line(tail,w.y-1,tail-w.facing*5,w.y-1+bristle,10)
   end
  end
- -- while she feels a second dose or more her face is green, and her hat
+ -- while she feels a third dose or more her face is green, and her hat
  -- and dress and their shadow pulse through the bright colours, out of
- -- step. (a first mistake changes no colours: only slows her.)
- if w.trip>0 and w.dose>1 then
+ -- step
+ if w.trip>0 and w.dose>2 then
   pal(15,11)
   pal(13,8+(t()*8)\1%7)
   pal(2,8+(t()*8+3)\1%7)

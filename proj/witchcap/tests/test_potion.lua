@@ -49,7 +49,7 @@ cases={
   end,
  },
  {
-  name="a first mistake changes no colours; a second starts the ripples, and a third deepens them",
+  name="a first mistake starts the ripples, and later ones deepen them and never start them again",
   buttons={},frames=360,
   setup=function()
    arena()
@@ -72,7 +72,7 @@ cases={
   check=function()
    local second=after_second
    after_second=nil
-   return first_aura==0 and second>0.7 and weakest>=second and aura>1.5,
+   return first_aura>0.5 and second>0.7 and weakest>=second and aura>1.5,
     "ripples at "..first_aura.." after the first, "..second
     .." before the third, never under "..weakest.." after it, and "..aura
   end,
