@@ -122,7 +122,7 @@ function update_hut()
    -- (a step that would come down on her goes on past her, not short)
    local to_x=hut.x+sgn(walk)*(stride/4+abs(walk)*step_frames)
    foot.to_x=clear_of_witch(to_x,to_x+sgn(walk)*99)
-  elseif abs(walk)<0.2 and abs(foot.x-standing_x)>16
+  elseif not hut.going and abs(hut.walk)<0.2 and abs(foot.x-standing_x)>16
    and hut.feet[3-number].step==0 then
    -- once it has stopped it brings its feet back under itself
    foot.step,foot.frames=hut_step_frames,hut_step_frames
