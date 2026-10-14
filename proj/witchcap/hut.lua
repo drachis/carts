@@ -45,9 +45,10 @@ function update_hut()
    end
   elseif other.step>0 or hut.settle>0 then
   elseif abs(hut.walk)>0.2 and number!=hut.last_foot and (hut.x-foot.x)*way>=-8 then
-   local middle=hut.x+walk*step_frames/2
-   local to_x=hut.going and middle+way*mid(12,(middle-other.x)*way,24+24*running) or standing_x
-   if abs(to_x-other.x)<12 then to_x=other.x+way*12 end
+   local carried=walk*step_frames
+   local to_x=hut.going and hut.x+way*mid(12,(hut.x-other.x)*way+abs(carried),24+24*running)
+    or standing_x-carried
+   if abs(to_x+carried-other.x)<12 then to_x=other.x+way*12-carried end
    foot.step,foot.frames,foot.to_x=step_frames,step_frames,to_x
   else
    local off_it=clear_of_mushrooms(foot.x,standing_x)
