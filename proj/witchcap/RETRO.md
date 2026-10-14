@@ -200,3 +200,111 @@ are recipes for this game, or one user's taste about one design.
 - **This user's eye.** Half the notes were about how things look, and
   colour clashes were called out three times. Expect art direction early
   and often, and show screenshots of anything new.
+
+# Second retro: days two and three
+
+Seventy-one commits on `witchcap` over 2026-10-13 and 14, taking the game
+from 5621 tokens to 8191 of 8192: the poison trip and its stages, the hut
+rebuilt three times (roof, hen's head and tail, gait), the potions (colour
+mixing, bottles, appendages, names), the cabinet, stars and the potion
+tables in the map, the victory and failure banners, and an export script.
+The notes came as fast as before, many arriving mid-turn, often two or
+three on top of the change in hand.
+
+## What went well
+
+- **Plotting before tuning.** The hut's walk took eight rounds of "it
+  still feels" notes while I adjusted numbers by eye. It came right only
+  once a test logged both feet every frame and `plot_legs.py` drew them:
+  the plot showed the reach, the crossing legs, and later the "1, 2, 3,
+  together" (a foot's motion counted twice, so every fourth step landed 7
+  pixels from the other). Each was a one-line fix once seen.
+- **Data in the cart, not code.** The user's suggestion to pre-generate
+  every level's possible potions in `gen_cart.py` and keep them in the map
+  from 0x2800 replaced a sampling loop with an exact table read, cost no
+  more tokens, and made the cabinet's pages and the stars possible.
+- **Sprites over drawing code.** The dead tree as one sprite saved 70
+  tokens; the user pointed the same way for the ribbon and smoke.
+- **Stand-ins for test carts.** `stub_title.lua` and `stub_victory.lua`
+  gave every test cart about 1000 tokens of room, which the growing game
+  would otherwise have taken.
+- **Reuse.** The hut's leg and tail as `draw_leg` and `draw_feathers`
+  gave the potions hen's, lizard's and goat's legs and tails for a few
+  tokens; one `silhouette()` serves the title and the victory.
+
+## What went badly
+
+- **Features before budget.** I built the potions, cabinet and victory
+  screen without counting first, and found the cart full afterwards, more
+  than once with the game over 8192 so that `witchcap.p8` itself would
+  not load while the stubbed test carts still passed. The user had to tell
+  me "we are likely to hit the token limit". From 7486 tokens on, every
+  feature cost a cut.
+- **Two limits, found late.** Test carts that "never started" were over
+  65535 characters, not tokens; the comment-heavy style hit that first.
+  Moving the comments to `CODE_NOTES.md` halved the characters, but its
+  line references go stale with every edit and are now behind in most
+  modules.
+- **Patch scripts again.** The rule was to edit Lua with Edit. I still
+  reached for `sed` and inline Python on lines with a backslash (`\4`,
+  `\151`), six times: `sed` failed outright ("invalid back reference") and
+  one heredoc wrote control characters into `effects.lua`.
+- **A guessed count.** One commit said 6497 tokens; the count was 6492. Amended.
+- **Restarting work that was in hand.** The user's notes often changed the
+  thing I was midway through (the cabinet went 9 slots, then 90, then
+  scrollable, then pages per level), and some work was built twice.
+
+## Token map
+
+What PICO-8 counts, function by function (from the padding probe; the
+total matches the cart's 8191).
+
+| Module | Tokens | Largest functions |
+|---|---:|---|
+| hut.lua | 1851 | draw_hut 730, update_hut 665, draw_leg 167, reset_hut 98 |
+| forest.lua | 1508 | make_forest 286, draw_backdrop 219, draw_foreground 167, draw_moon 136, draw_tree 108, draw_toadstool 82, draw_moss 55 |
+| victory.lua | 1487 | draw_potion 636, draw_cabinet 328, draw_victory 176, settle_potion 133 |
+| main.lua | 994 | _draw 216, draw_hud 199, _update60 148, start_run 106 |
+| witch.lua | 833 | update_witch 542, draw_witch 238 |
+| effects.lua | 546 | draw_trip 191, update_effects 123, draw_effects 81 |
+| title.lua | 508 | draw_title_mushrooms 130, update_title 91, draw_title_logo 83 |
+| potion.lua | 401 | pick_mushroom 172, new_recipe 85, deliver 78 |
+| data.lua | 63 | parse_record 45 |
+
+Eight functions hold half the cart: draw_hut, update_hut, draw_potion,
+update_witch, draw_cabinet, make_forest, draw_witch and draw_backdrop.
+
+## Refactor estimate
+
+Where the room is, roughly, by what each change would save. The
+estimates are mine, not measured; each wants measuring as it is done.
+
+| Change | Saves about | Risk |
+|---|---:|---|
+| Backdrop trees and toadstools as sprites, as the dead tree is (draw_tree, draw_moss, draw_toadstool, most of draw_backdrop) | 150-200 | low: looks may shift; sheet space at (36..79, 88..127) |
+| The hut's roof and chimney as sprites, stretched to the turn with sspr (the roof rows and strands, the chimney closure) | 100-130 | low to medium: the chimney's far-slope trick needs two draws |
+| Foreground creepers as a sprite strip | 60-80 | low |
+| draw_potion: neck and cork as one stretched sprite, the eye and froth simplified | 50-70 | low |
+| update_hut: fold the restand and step branches and the settle and turn-taking state into fewer cases | 60-100 | high: the walk was tuned over many rounds; needs the legs plot and walk tests after each step |
+| update_witch: the broom's flight and the jump into shared code | 30-50 | medium |
+| draw_cabinet and the HUD, small reuse | 30-40 | low |
+
+Taken together about 500-650 tokens, most of it from art that is code
+now becoming sprites. The hut's gait is the riskiest and should go last.
+Before starting: bring `CODE_NOTES.md` up to date, so that each change
+can move its notes with it.
+
+## Lessons
+
+For the skill, next game:
+
+- Count tokens before each feature and keep a running budget; reserve the
+  last ~500 for fixes.
+- Art that never changes shape belongs in sprites from the start.
+- Plan cart data (tables, precomputed sets) for the map or sprite sheet
+  early; it costs tokens only to read.
+- Start test carts with stand-ins for the modules a cart does not need.
+- No comments in the Lua from day one; notes in a markdown file.
+- When a motion "feels wrong", log it every frame and plot it before
+  changing any number.
+- Any line with a backslash is edited with Edit, never `sed` or a heredoc.
