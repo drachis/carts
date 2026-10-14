@@ -197,34 +197,60 @@ function draw_hut(camera_x,ground_y)
  -- the body: its side, as wide as the turn leaves it, and its front,
  -- which is narrow at three quarters and full width when it faces the
  -- camera. the front is at the end the hut is walking towards.
- local side_width,front_width=76*square,64-40*square
+ -- it is nearly square, a little longer than it is wide: 56 along the
+ -- side, 48 across the front
+ local side_width,front_width=56*square,48-20*square
  local left=x-(side_width+front_width)/2
  local side_x,front_x=left,left+side_width
  if flipped then
   side_x,front_x=left+front_width,left
  end
- -- its roof: a low pitch of grey thatch, as wide as the walls are just
- -- now, with a chimney on the side away from the front and smoke
- -- drifting back from it
- local eave_y,span=floor_y-52,(side_width+front_width)/100
- for row=0,13 do
-  local half=(4+row*3.4)*span
-  rectfill(x-half,eave_y-13+row,x+half,eave_y-13+row,row%4==1 and 6 or 5)
- end
- local chimney_x=x-turn*21
- rectfill(chimney_x-3,eave_y-16,chimney_x+3,eave_y,2)
- for puff=0,2 do
-  local age=(t()/3+puff/3)%1
-  circfill(chimney_x-turn*age*14,eave_y-18-age*12,1+age*3,5)
- end
- -- under it, the foot of the roof: the eave's own thatch drawn again.
- -- each wall's picture has three columns at its ends that are empty on
- -- some row; the ends that meet are left off, so that the walls join at
- -- the corner with no gap.
- sspr(0,64,45,3,side_x,floor_y-52,side_width,12,flipped)
+ -- the walls. each wall's picture has three columns at its ends that are
+ -- empty on some row; the ends that meet are left off, so that the walls
+ -- join at the corner with no gap.
  sspr(0,64,45,20,side_x,floor_y-40,side_width,40,flipped)
- sspr(51,64,29,3,front_x,floor_y-52,front_width,12,flipped)
  sspr(51,64,29,20,front_x,floor_y-40,front_width,40,flipped)
+ -- over them its roof: one great thatch of straw, wider as it comes
+ -- down and overhanging the walls, that covers their tops. its strands
+ -- run the whole way from the ridge to the eave, fanning out, dark and
+ -- pale, and end raggedly; moss lies on it in flat green cushions. (no
+ -- orange or yellow in it: on the title only those, and white, show
+ -- through the black.)
+ -- it is a hut of one storey: the eave comes down to just over the
+ -- windows, and above them there is only roof and chimney
+ -- it is low and broad, a long ridge with rounded shoulders
+ local top_y,eave_y,reach=floor_y-50,floor_y-28,(side_width+front_width)/2+4
+ for y=top_y,eave_y do
+  local half=reach*(0.6+0.4*sqrt((y-top_y)/22))
+  rectfill(x-half,y,x+half,y,4)
+ end
+ for strand=-14,14 do
+  line(x+strand*reach*0.6/14,top_y,x+strand*reach/14,eave_y+strand*7%4,
+   strand*7%5==0 and 15 or strand%2==0 and 2 or 5)
+ end
+ for patch=-2,2 do
+  local moss_x,moss_y=x+(patch*0.36+0.05)*reach,eave_y-12+abs(patch)*3
+  ovalfill(moss_x-reach/6,moss_y-1,moss_x+reach/6,moss_y+2,3)
+  line(moss_x-reach/9,moss_y-1,moss_x+reach/10,moss_y-1,11)
+ end
+ -- and a crooked stone chimney at the end away from the front, standing
+ -- out of the thatch: four courses of stones, each set a little further
+ -- over than the one below, leaning back, with white smoke curling up
+ -- and back from its top
+ local chimney_x=x-turn*(reach-14)
+ for course=0,3 do
+  local over,bottom=-turn*course*course*0.5,eave_y-10-course*5
+  rectfill(chimney_x+over-3,bottom-5,chimney_x+over+3,bottom,5)
+  line(chimney_x+over-3,bottom,chimney_x+over+3,bottom,2)
+  pset(chimney_x+over+course%2*2-1,bottom-3,6)
+ end
+ chimney_x-=turn*4.5
+ rectfill(chimney_x-4,top_y-10,chimney_x+4,top_y-8,6)
+ for puff=0,3 do
+  local age=(t()/3+puff/4)%1
+  circfill(chimney_x-turn*age*16+sin(age+puff/4)*2,top_y-14-age*16,1+age*4,
+   age<0.6 and 7 or 6)
+ end
  -- its lantern, carried out in front as an angler fish carries its
  -- light: a wooden prow juts from the front wall, with a brace under it
  -- like the bracket of a tavern sign, and an iron lantern hangs from its

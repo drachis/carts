@@ -602,11 +602,18 @@ def build_hut(width, details):
     `details` are (text, width, left, top) pictures laid over the wall.
     """
     body = [["0"] * width for _ in range(20)]
-    # the eave: four rows of thatch with a ragged lower edge
+    # the eave: the straw's ends, hanging in strands of grey, brown and
+    # pale, longer and shorter, so that its lower edge is ragged; moss on
+    # its top here and there. between the ends that hang down is the dark
+    # of the shade under the eave, not the sky.
     for y in range(4):
         for x in range(width):
-            if y < 3 or x % 3:
-                body[y][x] = "6" if (x * 3 + y * 5) % 7 == 0 else "5"
+            body[y][x] = "2"
+            if y < 2 or (x * 5) % 7 > y:
+                moss = y == 0 and (x * 7) % 13 < 4
+                shade = (x * 7 + x // 4) % 6
+                body[y][x] = ("3" if moss else "f" if shade == 0
+                              else "4" if shade < 3 else "5")
     # the wall: logs four rows deep with dark seams between, and their
     # pale sawn ends at the two corners
     for y in range(4, 17):

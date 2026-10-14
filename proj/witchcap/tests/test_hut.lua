@@ -279,14 +279,14 @@ cases={
    -- along a row of logs, from the middle of the side to the middle of
    -- the front, counting pixels of sky or of the black behind it
    local gaps,where=0,""
-   for x=hut.body_x-witch.x+64-20,hut.body_x-witch.x+64+44 do
+   for x=hut.body_x-witch.x+64-14,hut.body_x-witch.x+64+28 do
     if pget(x,46)<2 then
      gaps+=1
      where..=" "..flr(x)
     end
    end
    return gaps==0,gaps.." pixels of sky in the wall at x"..where
-    ..", the join being at "..flr(hut.body_x-witch.x+64+26)
+    ..", the join being at "..flr(hut.body_x-witch.x+64+14)
   end,
  },
 }
