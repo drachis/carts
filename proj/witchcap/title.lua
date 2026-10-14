@@ -42,9 +42,6 @@ function draw_title_mushrooms(camera_x)
   end
   pal()
  end
- for edge=1,0,-1 do
-  print("beware the changelings",20+edge,88+edge,edge*-8+8)
- end
 end
 
 function draw_title()
@@ -56,13 +53,12 @@ function draw_title()
  draw_title_mushrooms(camera_x)
  draw_title_logo()
  draw_title_controls()
+ print_all("\^w\^t itchcap|33|10|2;\^w\^t itchcap|32|9|7;harvest carefully and brew|12|22|6;beware the changelings|21|89|0;beware the changelings|20|88|8;\139\145run \142jump \151harvest \148|5|108|6;\142 cabinet|4|122|13")
 end
 
 title_w="xx....xxxx....xxxx....xxxx....xxxx.xx.xxxx.xx.xxxxxxxxxxxxx..xxxxx....xxx......x"
 
 function draw_title_logo()
- print("\^w\^t itchcap",33,10,2)
- print("\^w\^t itchcap",32,9,7)
  for pass=0,1 do
   for pixel=0,79 do
    if sub(title_w,pixel+1,pixel+1)=="x" then
@@ -72,16 +68,13 @@ function draw_title_logo()
  end
  sspr(0,16,16,8,24,1,16,8)
  spr(64,40,2)
- print_centred("harvest carefully and brew",22,6)
 end
 
 function draw_title_controls()
- print("\139\145run \142jump \151harvest \148",5,108,6)
  spr(21,113,107)
  print(level_text(),9,115,10)
  local best=dget(10+level)
  print(best>0 and t()%4<2 and "best "..seconds_text(best)
   or "par "..level_par[level].."\147",80,115,11)
  if t()%1<0.6 then print("\151 to play",44,122,7) end
- print("\142 cabinet",4,122,13)
 end

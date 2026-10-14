@@ -105,6 +105,13 @@ function seconds_text(frames)
  return flr(frames/6)/10 .."\147"
 end
 
+function print_all(lines)
+ for line in all(split(lines,";")) do
+  local text,x,y,colour=unpack(split(line,"|"))
+  print(text,x,y,colour)
+ end
+end
+
 function print_centred(text,y,colour)
  print(text,64-#text*2,y,colour)
 end
