@@ -1,6 +1,9 @@
 function make_forest(seed)
  srand(seed)
- new_recipe()
+ for try=1,20 do
+  new_recipe()
+  if potion_new() then break end
+ end
  memset(0x2000,0,0x800)
  mushrooms={}
  local kinds,wanted,wanted_family={},{},{}

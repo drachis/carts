@@ -9,6 +9,8 @@ run_tests.py runs this first.
 Sprites are rows of PICO-8 colour digits; "." is colour 0, transparent.
 """
 import glob
+import itertools
+import math
 import os
 import time
 
@@ -688,10 +690,75 @@ def build_sfx():
     return lines
 
 
+def lua_list(module, name):
+    """A split"..." list of numbers from one of the game's modules."""
+    with open(os.path.join(HERE, module), encoding="utf-8") as handle:
+        for line in handle:
+            if line.startswith(name + "="):
+                return [float(value) for value in line.split("=", 1)[1].strip().strip('split"').split(",")]
+    raise ValueError("no %s in %s" % (name, module))
+
+
+def potion_of(kinds, hues, wheel, order):
+    """The potion a recipe of these kinds brews, as victory.lua's settle_potion does.
+
+    Returns (slot, kind): the potion's colour's place in the cabinet's
+    order, from 0, and its kind, 0 to 9.
+    """
+    x = y = 0
+    for kind in kinds:
+        hue = hues[(kind - 1) // 4]
+        if hue >= 0:
+            x += math.cos(hue * 2 * math.pi)
+            y += math.sin(hue * 2 * math.pi)
+    colour = 7
+    if abs(x) + abs(y) > 0.1:
+        spoke = math.floor(math.atan2(y, x) / (2 * math.pi) % 1 * 10 + 0.5)
+        colour = wheel[spoke % 10]
+    return order.index(colour), sum(kinds) % 10
+
+
+def potion_masks():
+    """Every potion each level's recipes can brew.
+
+    For each level, every recipe the game could deal (level_wanted kinds,
+    all different, no more than two of a family), and the potion it brews.
+    The result is 9 levels by 9 colours, each a 10 bit mask of the kinds of
+    potion of that colour the level can brew: what victory.lua reads at
+    0x2800, two bytes each, to know when a level's potions are all found.
+    """
+    hues = lua_list("victory.lua", "family_hues")
+    wheel = [int(c) for c in lua_list("victory.lua", "potion_wheel")]
+    order = [int(c) for c in lua_list("victory.lua", "potion_order")]
+    wanted = [int(n) for n in lua_list("data.lua", "level_wanted")]
+    masks = []
+    for count in wanted:
+        level = [0] * 9
+        for kinds in itertools.combinations(range(1, 29), count):
+            families = [(kind - 1) // 4 for kind in kinds]
+            if max(families.count(family) for family in families) > 2:
+                continue
+            slot, kind = potion_of(kinds, hues, wheel, order)
+            level[slot] |= 1 << kind
+        masks += level
+    return masks
+
+
+def build_map():
+    """The map's 32 rows: the forest's 16 are made in the game; after them,
+    from 0x2800, the potion masks (potion_masks), two bytes each."""
+    data = bytearray(128 * 32)
+    for number, mask in enumerate(potion_masks()):
+        data[0x800 + number * 2] = mask & 0xff
+        data[0x800 + number * 2 + 1] = mask >> 8
+    return ["".join("%02x" % byte for byte in data[row * 128:row * 128 + 128])
+            for row in range(32)]
+
+
 def main():
     gfx = build_gfx()
     write_png(os.path.join(HERE, "sheet.png"), gfx[:96])
-    tail = "\n".join(["__gfx__"] + gfx + ["__gff__"] + build_flags()
+    tail = "\n".join(["__gfx__"] + gfx + ["__gff__"] + build_flags() + ["__map__"] + build_map()
                      + ["__sfx__"] + build_sfx() + ["__music__"] + MUSIC) + "\n"
     carts = ["witchcap.p8"] + sorted(glob.glob(os.path.join(HERE, "tests", "*.p8")))
     written = 0

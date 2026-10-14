@@ -6,3 +6,5 @@ function draw_victory() end
 function settle_potion() end
 function keep_potion() end
 function draw_cabinet() end
+function potion_new() return true end
+function count_stars() level_stars={} end

@@ -154,7 +154,7 @@ function draw_hut(camera_x,ground_y)
  if flipped then chimney() end
  hut.chimney_x,hut.chimney_y=chimney_x-turn*4.5+camera_x,top_y-12
  for puff in all(hut.smoke) do
-  circfill(puff.x-camera_x,puff.y,1+puff.age/75,puff.age<150 and 7 or 6)
+  circfill(puff.x-camera_x,puff.y,3+puff.age/60,puff.age<150 and 7 or 6)
  end
  sspr(0,64,33,20,side_x,floor_y-40,side_width,40,flipped)
  sspr(51,64,29,20,front_x,floor_y-40,front_width,40,flipped)

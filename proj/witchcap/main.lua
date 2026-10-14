@@ -38,7 +38,7 @@ function choose_level()
 end
 
 function level_text()
- return (level>1 and "\131" or "  ").."level "..level
+ return (level>1 and "\131" or "  ").."level "..level..(level_stars[level] and "\146" or "")
   ..(level<unlocked and "\148" or "  ")
 end
 

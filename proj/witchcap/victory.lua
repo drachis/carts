@@ -144,6 +144,22 @@ function keep_potion()
  if potion_quick then dset(40+potion_slot,bor(dget(40+potion_slot),bit)) end
 end
 
+function potion_new()
+ settle_potion()
+ return band(dget(30+potion_slot),shl(1,potion_kinds))==0
+end
+
+function count_stars()
+ level_stars={}
+ for each=1,9 do
+  level_stars[each]=true
+  for slot=1,9 do
+   local need=%(0x27ec+each*18+slot*2)
+   if band(dget(30+slot),need)!=need then level_stars[each]=false end
+  end
+ end
+end
+
 function draw_cabinet()
  cls(2)
  cabinet_y+=(cabinet_row*34-cabinet_y)/4
