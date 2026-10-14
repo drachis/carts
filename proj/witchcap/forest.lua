@@ -251,10 +251,10 @@ function draw_forest(camera_x)
   -- from her sixth dose of poison, for as long as she feels it, a
   -- mushroom will not hold still to be looked at: on every beat it is
   -- the same form of the next family round, so that nothing growing
-  -- can be told from anything else. what it really is has not changed,
-  -- and picking it shows.
+  -- can be told from anything else, and nothing she picks then is any
+  -- good (pick_mushroom).
   local shown=mushroom.kind
-  if witch.trip>0 and witch.dose>5 then
+  if witch.confused then
    shown=(shown-1+beat\1*4)%16+1
   end
   spr(95+shown+beat%2\1*16,near(mushroom.x)-4,mushroom.y-8-abs(sin(beat/2))*2)

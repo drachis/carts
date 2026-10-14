@@ -28,6 +28,9 @@ function update_witch()
  -- and at nine doses she has had too much: she sits down where she is,
  -- and can not walk, jump, fly or pick for five seconds
  w.sat=w.dose>=9 and w.poison>w.poison_full-sit_frames
+ -- from six doses, for as long as she feels it, she cannot tell one
+ -- mushroom from another (draw_forest, pick_mushroom)
+ w.confused=w.trip>0 and w.dose>5
 
  -- down: a cackle, for the joy of it
  if btnp(3) then
@@ -149,11 +152,12 @@ function draw_witch()
  pal(13,13)
  pal(2,2)
  -- and a ring of little mushrooms goes round her head, one of each
- -- family, dancing as they go
+ -- family, each changing from form to form of its family as it goes:
+ -- the confusion has gone to her head
  if w.sat then
   for family=0,3 do
    local turn=t()/2+family/4
-   spr(96+family*4+(t()*4+family)%2\1*16,
+   spr(96+family*4+(t()*3+family*1.3)\1%4,
     w.x-4+cos(turn)*13,w.y-27+sin(turn)*4)
   end
  end

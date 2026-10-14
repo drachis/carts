@@ -217,7 +217,7 @@ cases={
   end,
  },
  {
-  name="at six doses a mushroom looks like others, but is still what it was and picks as that",
+  name="at six doses a mushroom looks like others, and a right one picked then poisons her and is left growing",
   buttons={},frames=40,every_frame=true,
   setup=function()
    arena()
@@ -235,10 +235,12 @@ cases={
    for mushroom in all(mushrooms) do
     if mushroom.kind!=1 then still_redcaps=false end
    end
+   local growing=#mushrooms
    pick_mushroom()
-   return still_redcaps and recipe[1].state==1 and witch.dose==6,
+   return still_redcaps and recipe[1].state==0 and witch.dose==7
+    and #mushrooms==growing,
     "all still redcaps "..tostr(still_redcaps)..", slot "..recipe[1].state
-    ..", dose "..witch.dose
+    ..", dose "..witch.dose..", "..#mushrooms.." of "..growing.." still growing"
   end,
  },
  {
