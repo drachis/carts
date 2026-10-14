@@ -273,7 +273,17 @@ function _draw()
  draw_effects()
  -- what she says, over her head, in the world with her
  if message_frames>0 then
-  print(message,witch.x-#message*2,witch.y-24,message_colour)
+  local age=90-message_frames
+  for letter=1,#message do
+   local x,y=witch.x-#message*2,witch.y-24
+   if message_drifts then
+    -- each letter rising, drifting off with the breeze and wavering,
+    -- a little out of step with the one before it
+    x,y=message_x+age*0.35+sin(age/50+letter/7)*2,
+     message_y-age*0.2+cos(age/40+letter/5)*1.5
+   end
+   print(sub(message,letter,letter),x+letter*4-4,y,message_colour)
+  end
  end
  camera()
  draw_foreground(camera_x)

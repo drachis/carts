@@ -35,7 +35,7 @@ function update_witch()
 
  -- down: a cackle, for the joy of it
  if btnp(3) then
-  say("hee hee hee!",11)
+  say("hee hee hee!",11,true)
   sfx(13)
  end
 

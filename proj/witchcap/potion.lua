@@ -30,8 +30,12 @@ function new_recipe()
  message_frames=0
 end
 
-function say(text,colour)
- message,message_colour,message_frames=text,colour,90
+-- words over her head. with `drifts`, they are let go where she said
+-- them and waft away on the breeze like smoke, letter by letter;
+-- otherwise they stay over her as she goes.
+function say(text,colour,drifts)
+ message,message_colour,message_frames,message_drifts=text,colour,90,drifts
+ message_x,message_y=witch.x-#text*2,witch.y-24
 end
 
 -- the first slot in a state (or in any, given nil), of one kind or of any

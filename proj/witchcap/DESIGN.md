@@ -60,7 +60,7 @@ Yaga's hut lumbering along behind for company.
 ## The game
 
 - **Controls:** left and right run, O jumps (hold for height), X picks the
-  mushroom she is standing at, up flies the broom, down cackles.
+  mushroom she is standing at, up flies the broom, down cackles: a green "hee hee hee!" that is let go where she says it and drifts off on the breeze like smoke.
 - **The forest** is 128 tiles round, eight screens, with no edges. It is
   cut into cells five columns wide; the ground changes height only
   between cells, by two tiles at most, and sits low on the screen. Half
