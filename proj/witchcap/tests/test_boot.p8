@@ -10,7 +10,7 @@ log_name="log_boot"
 #include ../hut.lua
 #include ../potion.lua
 #include ../effects.lua
-#include ../title.lua
+#include stub_title.lua
 #include ../victory.lua
 #include ../main.lua
 #include dump.lua

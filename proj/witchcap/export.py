@@ -24,15 +24,15 @@ INCLUDE = re.compile(r"^#include (\S+)$")
 
 
 def label():
-    """The cart's label: the title screen as test_boot last dumped it.
+    """The cart's label: the title screen as test_title last dumped it.
 
     PICO-8 will not export without a label ("please capture a label
     first"), and one taken by hand would go stale; this is the title
     screen from the last test run.
     """
-    with open(os.path.join(HERE, "tests", "log_boot.p8l"), encoding="utf-8") as log:
-        rows = [line.split()[1] for line in log if line.startswith("boot_title ")]
-    assert len(rows) == 128, "no title screen in tests/log_boot.p8l: run py run_tests.py first"
+    with open(os.path.join(HERE, "tests", "log_title.p8l"), encoding="utf-8") as log:
+        rows = [line.split()[1] for line in log if line.startswith("title ")]
+    assert len(rows) == 128, "no title screen in tests/log_title.p8l: run py run_tests.py first"
     return ["__label__"] + rows
 
 

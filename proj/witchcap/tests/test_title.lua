@@ -33,6 +33,7 @@ cases={
    end
   end,
   check=function()
+   dump_screen("title")
    -- and it keeps its place on the screen as it walks, left of the middle
    local place=hut.body_x-witch.x+title_view
    return title_landings>4 and passed_by==title_landings and place>20 and place<60,

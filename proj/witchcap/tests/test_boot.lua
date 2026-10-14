@@ -1,6 +1,7 @@
 -- test_boot.lua : the real cart, with nothing stubbed but the buttons,
--- the sound and the save: the title, a press, some seconds of running and
--- jumping (poisoned for part of it), then both endings, all drawn.
+-- the sound, the save and the title (looked at in test_title): a press,
+-- some seconds of running and jumping (poisoned for part of it), then
+-- both endings, all drawn.
 
 local held={}
 function btn(i) return held[i] or false end
@@ -20,7 +21,7 @@ end
 
 function _draw() end
 
-boot_shots=split("5,title,boot_title|35,title,boot_title_later|45,play,boot_start|110,play,boot_broom|190,play,boot_play|440,brewed,boot_boiling|560,brewed,boot_brewed|630,cold,boot_cold","|")
+boot_shots=split("45,play,boot_start|110,play,boot_broom|190,play,boot_play|440,brewed,boot_boiling|560,brewed,boot_brewed|630,cold,boot_cold","|")
 
 function _update60()
  run_frame(boot_frame)
@@ -42,10 +43,10 @@ function boot_frame()
  if n==620 then frames_left=1 end
  game_update()
  game_draw()
- -- the screens, each on its frame and in the mode it must be in: the
- -- title twice, half a second apart (its scene moves; boot_title is also
- -- the cart's label, export.py), play, the broom, the pot boiling over,
- -- the potion shown, and the pot gone cold
+ -- the screens, each on its frame and in the mode it must be in: play,
+ -- the broom, the pot boiling over, the potion shown, and the pot gone
+ -- cold. (the title is stood in for here, and looked at in test_title,
+ -- whose title screen is also the cart's label, export.py.)
  for shot in all(boot_shots) do
   local frame,wanted,name=unpack(split(shot))
   if n==frame then

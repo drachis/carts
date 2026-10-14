@@ -211,193 +211,115 @@ in the ripple from the title a mushroom comes up with its ground, and is not the
 
 **hut.lua:1**
 
-hut.lua : baba yaga's hut, a giant in the backdrop that keeps up with the witch on chicken legs. it is taller than the screen: its roof is off the top, and what shows is its eave, its walls, its door and its legs. it touches nothing; it is only company.
+Baba Yaga's hut, a giant in the backdrop that keeps up with the witch on chicken legs. It touches nothing; it is only company. `hut.x` is its middle in world pixels and `hut.body_x` where its body is drawn, eased after it. The fields: `sway`, `sway_speed` the lantern off plumb; `rise` how far its body is lifted for higher ground (0 or less); `walk` its speed and `going` whether it has set off; `settle` frames left of settling onto a footfall, `since` frames since one, `last_foot` the foot that came down last; `her_pace` how fast she is going, eased, `seen_x` where she was, `still` frames she has stood still; `smoke` its puffs in the world, `chimney_x`, `chimney_y` where the chimney top was last drawn; `sink` how far its body hangs down off its legs. It stands with one foot ahead of the other.
 
-hut.x is its middle, in world pixels. it heads for the witch at a speed that grows with how far ahead she is: a walk of hut_speed when she is near, up to a run of hut_run, which is faster than her broom.
+**hut.lua:11**
 
-a foot stays planted while the hut goes over it. the foot behind lifts once the other is planted and the hut has settled onto it, swings through slowly (hut_step_frames at a walk, 14 flat out) and comes down as far ahead of where the middle will be as the other is behind it. so the feet go in turn, one always holding the hut up and a foot nearly always on its way. foot.step counts a step's frames down from foot.frames.
+It keeps the witch over its middle (`hut_offset`). It is lazy: it sets off only when she is `hut_lazy` pixels from where it would stand, and keeps going until it is there.
 
-hut.facing is 1 or -1, the way it last walked. hut.turn follows it from one to the other in two thirds of a second.
+**hut.lua:21**
 
-the hut is a box seen from three quarters on: its long side, and at the end it is walking towards, its front, with the door and the skull, narrowed by the angle. as it turns the front widens and the side narrows, until at the middle of the turn the front is flat to the camera; then the other side opens out behind it. the knees bend by as much as turn, so they swing through straight as it comes round.
+It is a giant, and heavy: slow to get up to speed unless it is being left behind, when it surges; it slows sooner, so as to stop where it means to; and it goes no faster than her own pace calls for (on a drunk broom she only walks, and so does it).
 
-a leg is a thigh and a shank, each `hut_bone` pixels long, meeting at a knee worked out from where the hip and the ankle are. they are drawn solid, as rows of filled circles (draw_limb), so that nothing can show through them and nothing shimmers when they move.
+**hut.lua:25**
 
-**hut.lua:4**
-
-how far its lantern hangs off plumb, in pixels, and how fast that is changing
-
-**hut.lua:5**
-
-how far its body is lifted for the ground it stands on: 0 or less
-
-**hut.lua:6**
-
-how fast it is going, and whether it has set off after her
-
-**hut.lua:7**
-
-the puffs of its chimney's smoke, each in the world where it was let go, and where the chimney's top was when last drawn
-
-**hut.lua:8**
-
-it stands with one foot ahead of the other
-
-**hut.lua:17**
-
-it keeps the witch in the middle of itself: the further she gets ahead the faster it goes, from a walk up to a run that outpaces her broom, so it is never off the screen for long (a little to her left of the middle, which leaves the moon clear of its wall when it stands) it is lazy about it. it does not stir for a small move of hers: it sets off only when she is hut_lazy pixels from where it would stand, and then keeps going until it is there. and it gathers and loses its speed over a few frames, so its feet are not for ever shuffling.
-
-**hut.lua:23**
-
-it is a giant, and heavy: it takes a good while to get up to speed, unless it is being left behind, when it surges after her; it slows sooner, so as to come to a stop where it means to. it turns about only once it is truly walking the other way, and then slowly, over a second and a half. and it goes no faster than it must to keep up with how fast she is going: when she dawdles, even on her broom, so does it
-
-**hut.lua:24**
-
-and how many frames she has stood still
+It moves in heaves: as each foot comes down it all but stops, settling its weight, then pushes on. Turning about, it hardly moves: it turns on the spot. It turns about only once it is truly walking the other way (0.7 a frame), and then slowly, over a second and a half.
 
 **hut.lua:29**
 
-and it moves in heaves: as each foot comes down it all but stops for a moment, settling its weight onto it, before it pushes on again. (it does not have to keep exactly in step with her for that; it makes the time up between footfalls.) and while it is turning about it hardly moves: it turns on the spot, shuffling its feet round, and then sets off the new way.
+The lantern is a weight on a chain: it trails behind by as much as the hut is moving and is pulled back like a spring, swinging past and back when the hut changes speed.
 
-**hut.lua:30**
+**hut.lua:31**
 
-(and how long since a foot came down)
+How much of a run it is in, 0 at a walk to 1 flat out: running, its steps are quicker (`hut_step_frames` at a walk, 14 flat out).
 
 **hut.lua:35**
 
-the lantern is a weight on a chain: it trails behind by as much as the hut is moving, and is pulled towards that place like a spring, so that it swings past and back whenever the hut changes speed
+Where a foot belongs when the hut stands: its own place, or better, as far the other side of the middle as the other foot is, so its weight is between them, if that is not too close or too far. Where she is has nothing to do with it: a planted foot never moves because she comes near it, or it would seem to weigh nothing.
 
 **hut.lua:37**
 
-how much of a run it is in, from 0 at a walk to 1 flat out. running, its strides are longer and its steps quicker.
+A swinging foot moves on with the hut and hurries if the hut has picked up its pace; where it lands was chosen when it lifted. Every footfall jolts the lantern forward and the hut settles onto it (less at a run, not at all flat out).
 
-**hut.lua:41**
+**hut.lua:46**
 
-where this foot belongs when the hut is standing, and how far it is behind the middle, and the other foot, the way the hut is going (its own place, or, better, as far the other side of the middle as the other foot is, so that its weight is between them, if that is not too close or too far. where she is has nothing to do with it: a planted foot never moves because she has come near it, or it would seem to weigh nothing. she is kept clear only of where a foot is about to be put down.)
+A foot lifts only while the other is planted and holding the hut up, never both at once, and not until its weight has settled.
 
-**hut.lua:45**
+**hut.lua:47**
 
-a swinging foot goes where the hut goes, and hurries if the hut has picked up its pace since it lifted. (but where it is to land was chosen when it lifted, and is never changed in the air but for that.)
+Walking, the feet take turns, even as it turns about (the foot that has just come down is not lifted again, which looked like a foot put down wrong and moved), and the other waits until the middle is over it or past it. It swings slowly through and comes down as far ahead of where the middle will be (if it keeps up half its pace: it may be slowing to turn) as the other is behind it, its weight between them, no less than 12 and no more than 24 ahead (48 flat out); coming to a stop, it comes down where it will stand, so that it does not have to be moved again; and never within 12 of the other foot.
 
-**hut.lua:49**
+**hut.lua:53**
 
-every footfall jolts the lantern forward on its chain, and the hut settles onto the foot
+Stopped, it brings its feet back under itself, taking turns, or the same foot again after a pause; and once she has stood still at a mushroom for two seconds, a foot behind the mushroom, hiding it, steps calmly off it.
 
-**hut.lua:51**
+**hut.lua:61**
 
-(less at a run, and not at all flat out)
+Over ground higher than the clearing's it lifts its body by as much and keeps its legs their length; it does not crouch. Over lower ground it stays put.
 
-**hut.lua:55**
+**hut.lua:64**
 
-a foot lifts only while the other is planted and holding the hut up, never both at once, and not until its weight has settled
+A puff of smoke every third of a second, let go into the world at the chimney's top, rising slowly and drifting lazily on the air whatever the hut does.
 
-**hut.lua:56**
+**hut.lua:77**
 
-(and walking, the feet take turns, even as it turns about: the foot that has just come down is not lifted again, which looked like a foot put down wrong and moved. the other waits until the middle is over it or past it.) the foot behind lifts as soon as the hut has settled onto the other, and swings slowly through, past it, to come down as far ahead of where the middle will be as the other is behind it then, its weight between them: one foot out in front, the hut moving on over it, the other drawn up from behind and on ahead to catch it, and so on, a foot always on its way. the slower it goes, the longer each swing, so its strides stay long. (a step that would come down on her goes on past her, not short.)
+A limb from one joint to another, solid: a row of filled circles close enough to run together, shrinking from one radius to the other, drawn first in `edge` and then a pixel smaller in `colour`, which leaves it a dark outline. Solid, so nothing shows through and nothing shimmers as it moves.
 
-**hut.lua:57**
+**hut.lua:87**
 
-(where the middle will be, if it keeps up half its pace: it may well be slowing to turn)
+A hen's leg from hip to ankle, at `size` (1 for the hut): a thick brown thigh and a pink shank, each `hut_bone` long, meeting at a knee worked out from the hip and ankle, standing off the line between them by what the bones have to spare and bending backwards as a hen's does, by as much as `bend` (the hut's turn, so the knees swing through straight as it comes round); feathers at the knee; and the foot, its toes spread (`toes` 0), half curled (8) or clenched (16), the three pictures one under another, the ankle 13 pixels in from the heel. Also for the potions' appendages.
 
-**hut.lua:58**
+**hut.lua:101**
 
-(and never more than 24 ahead, 48 flat out, as it may be when the other foot was left far behind by a change of pace)
+A hen's tail: a fan of three brown feathers rising from x,y, swaying, at `size`. Also for the potions.
 
-**hut.lua:59**
+**hut.lua:108**
 
-where it lands is worked out once, here, to be right: if the hut is coming to a stop, it is the foot's place to stand, so that it does not have to be moved again; and never within 12 of the other foot
+A place for a foot that is not behind the mushroom the witch is standing at, where a pink foot would make it hard to read: within `hut_clearance` of it is moved out to that distance, towards `from`. Only the mushroom she is at counts, and only once she has stood there a while (`hut.still`): feet come down on mushrooms freely as it walks, or a forest thick with them would have it striding far out to find room. Not on the title, where there are none.
 
-**hut.lua:63**
+**hut.lua:120**
 
-stopped, it brings its feet back under itself; and once she has stood still at a mushroom for two seconds, a foot that is behind the mushroom, hiding it, steps calmly off it
+In a forest the hut stands on the forest's ground; on the title `ground_y` is a level line for its feet.
 
-**hut.lua:72**
+**hut.lua:122**
 
-the body goes steadily on where the hut is going, driven by the legs behind it; it does not lurch from foot to foot
+It does not float: it hangs off its planted legs, which cannot stretch (each, bearing weight, taken as 44 long, its hip 30 above its ankle). Over a planted foot its body is at its height; as it goes on past the foot the leg slants and the body comes down with it, up to 8, and rises again over the next.
 
-**hut.lua:74**
+**hut.lua:130**
 
-where the ground under its feet is higher than the clearing's, it lifts its body by as much and keeps its legs their length; it does not crouch to stay on the screen. over lower ground it stays put.
-
-**hut.lua:76**
-
-a puff of smoke from the chimney every third of a second, which rises slowly and drifts lazily on the air, whatever the hut does
-
-**hut.lua:89**
-
-a limb from one joint to another, solid: a row of filled circles close enough to run together, shrinking from one radius to the other. it is drawn twice, first in `edge` and then a pixel smaller in `colour`, which leaves it a dark outline.
-
-**hut.lua:99**
-
-a place for a foot that is not behind the mushroom the witch is standing at: a pink foot behind it would make it hard to read. a place within hut_clearance of it is moved out to that distance, towards `from`. only the mushroom she is at counts, and only once she has stood there a while (update_hut): feet come down on mushrooms freely as the hut walks, or a forest thick with them would have it striding far out to find room. (not on the title, where there are none.)
-
-**hut.lua:111**
-
-in a forest the hut stands on the forest's ground. away from one (the title), `ground_y` is a level line for its feet.
-
-**hut.lua:114**
-
-the floor of the hut, which lifts as it turns and settles onto each footfall. it does not float: it hangs off its planted legs, which cannot stretch. over a planted foot its body is at its height; as it goes on past the foot, the leg slants and the body comes down with it, as far as the leg makes it, and rises again over the next. (each leg, bearing weight, is taken as 44 long, its hip 30 above its ankle.)
-
-**hut.lua:125**
-
-a stepping foot is lifted, low, in an arc
-
-**hut.lua:127**
-
-from the side one hip is just behind the other; from the front they are apart, and then the leg of the foot further left is the left one, so that the legs never cross as it turns
+The floor of the hut lifts as it turns and settles onto each footfall.
 
 **hut.lua:131**
 
-the knee stands off the line from hip to ankle by what the two bones have to spare, and bends backwards, as a hen's does
+Each leg: from the side one hip is just behind the other; from the front they are apart, and then the leg of the foot further left is the left one, so the legs never cross as it turns. A stepping foot is lifted, low, in an arc.
 
-**hut.lua:134**
+**hut.lua:138**
 
-a pink shank with a knob of a knee, and over it a thick brown thigh, feathered to a ragged hem at the knee
+The body is a box seen from three quarters: its side, 42 long with one window, as wide as the turn leaves it, and its front, 48 across, narrow at three quarters and full width face on, at the end it is walking towards. Each wall's picture has three columns at its ends that are empty on some row; the ends that meet are left off, so the walls join with no gap.
 
-**hut.lua:139**
+**hut.lua:144**
 
-its toes: spread on the ground, half curled as it lifts and as it comes down, clenched in the air between. the three pictures are one under another, and the ankle is 13 pixels in from the heel.
+The roof: one low, broad thatch of straw, wider as it comes down, overhanging and covering the walls' tops, down to just over the windows (a hut of one storey: above the windows only roof and chimney); a long ridge with rounded shoulders; strands from ridge to eave, fanning out, dark and pale, ending raggedly. No orange or yellow in it: on the title only those, and white, show through the black. Behind it all, at its back, the hen's tail.
 
-**hut.lua:146**
+**hut.lua:147**
 
-the body: its side, as wide as the turn leaves it, and its front, which is narrow at three quarters and full width when it faces the camera. the front is at the end the hut is walking towards. it is nearly square: 42 along the side, with one window, and 48 across the front
-
-**hut.lua:153**
-
-the far end of its side wall, its back
-
-**hut.lua:154**
-
-a hen's tail, behind it all: a fan of brown feathers rising from its back, swaying as it goes
+A crooked stone chimney over the back: four courses of stones, each set further over than the one below, leaning back. On the far slope of the roof when the hut faces left, drawn before the roof so only its top shows over the ridge; facing right, on the near slope.
 
 **hut.lua:158**
 
-a crooked stone chimney over the back: four courses of stones, each set a little further over than the one below, leaning back. it is on the far slope of the roof when the hut faces left, and drawn before it, so that only its top shows over the ridge; facing right, it is on the near slope.
-
-**hut.lua:169**
-
-its smoke leaves the chimney's top and is then in the world, not on the hut (update_hut): it hangs where it was let go and drifts
+Its smoke, drawn where it is in the world.
 
 **hut.lua:174**
 
-the walls. each wall's picture has three columns at its ends that are empty on some row; the ends that meet are left off, so that the walls join at the corner with no gap.
+Its lantern, carried out in front as an angler fish carries its light: a wooden prow juts from the front wall with a brace under it, like the bracket of a tavern sign, and an iron lantern hangs from its tip on a chain. At three quarters the prow sticks out ahead; as the front comes round to the camera it draws in until the lantern hangs over the door.
 
-**hut.lua:176**
+**hut.lua:182**
 
-over them its roof: one great thatch of straw, wider as it comes down and overhanging the walls, that covers their tops. its strands run the whole way from the ridge to the eave, fanning out, dark and pale, and end raggedly. (no orange or yellow in it: on the title only those, and white, show through the black.) it is a hut of one storey: the eave comes down to just over the windows, and above them there is only roof and chimney it is low and broad, a long ridge with rounded shoulders
+Its light is the amber of the hut's windows: a halo of every other pixel that breathes, and a flame that flickers between white and yellow.
 
-**hut.lua:185**
+**hut.lua:188**
 
-its lantern, carried out in front as an angler fish carries its light: a wooden prow juts from the front wall, with a brace under it like the bracket of a tavern sign, and an iron lantern hangs from its tip on a chain. forward is the way the front faces, so at three quarters the prow sticks out ahead of the hut, and as the front comes round to the camera it draws in until the lantern hangs over the door.
-
-**hut.lua:193**
-
-its light is the amber of the hut's windows: a halo of every other pixel that breathes, and behind the panes a flame that flickers between white and yellow
-
-**hut.lua:199**
-
-and the lantern is its head. of its two arched panes only the one on the side it faces is lit, an eye; the other is iron. face on, in the middle of a turn, both are dark, and the other eye opens as it comes round. a little beak juts from the side it faces.
+The lantern is the hen's head: only the pane on the side it faces is lit, an eye; the other is iron. Face on, mid-turn, both are dark, and the other opens as it comes round. A little beak juts from the side it faces.
 
 ## main.lua
 

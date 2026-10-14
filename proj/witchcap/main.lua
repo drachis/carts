@@ -129,15 +129,9 @@ function draw_hud()
  print(ceil(frames_left/60),114,121,frames_left<600 and 8 or 7)
  print("l"..level,83,121,6)
  local rested=1-witch.broom_wait/broom_rest
- if rested<1 then
-  pal(10,5)
-  pal(9,5)
-  pal(4,5)
- end
+ for colour in all(split"10,9,4") do pal(colour,rested<1 and 5 or colour) end
  spr(21,95,118)
- pal(10,10)
- pal(9,9)
- pal(4,4)
+ pal()
  line(95,127,95+rested*10,127,rested==1 and 11 or 6)
 end
 

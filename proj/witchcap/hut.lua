@@ -1,15 +1,10 @@
 function reset_hut()
- hut={x=cauldron_x-100,facing=1,turn=1,feet={},settle=0,her_pace=0,still=0}
+ hut={x=cauldron_x-100,facing=1,turn=1,feet={},settle=0,her_pace=0,still=0,
+  sway=0,sway_speed=0,rise=0,walk=0,smoke={},chimney_x=0,chimney_y=0,since=0,
+  sink=0,puff_wait=0,seen_x=witch.x}
  hut.body_x=hut.x
- hut.sway,hut.sway_speed=0,0
- hut.rise=0
- hut.walk,hut.going=0
- hut.smoke,hut.chimney_x,hut.chimney_y={},hut.x,0
- for number=1,2 do
-  local side=number*2-3
-  add(hut.feet,{
-   x=hut.x+side*hut_hips*4,hip=side*hut_hips,step=0,frames=hut_step_frames,
-  })
+ for side=-1,1,2 do
+  add(hut.feet,{x=hut.x+side*hut_hips*4,hip=side*hut_hips,step=0,frames=hut_step_frames})
  end
 end
 
@@ -20,14 +15,13 @@ function update_hut()
  elseif abs(away)<3 then
   hut.going=false
  end
- hut.her_pace+=(abs(witch.x-(hut.seen_x or witch.x))-hut.her_pace)/10
+ hut.her_pace+=(abs(witch.x-hut.seen_x)-hut.her_pace)/10
  hut.still=witch.x==hut.seen_x and hut.still+1 or 0
  hut.seen_x=witch.x
  local fastest=min(hut_run,max(hut_speed,hut.her_pace*1.3+0.4))
  local want=hut.going and mid(-fastest,away/hut_keenness,fastest) or 0
  hut.walk+=(want-hut.walk)/(abs(want)<abs(hut.walk) and 8 or max(16-abs(away)/4,3))
- hut.settle=max(hut.settle-1)
- hut.since=(hut.since or 0)+1
+ hut.settle,hut.since=max(hut.settle-1),hut.since+1
  local walk=hut.walk*(1-hut.settle/16)*(1-abs(hut.facing-hut.turn)*0.4)
  hut.x+=walk
  if abs(hut.walk)>0.7 then hut.facing=sgn(hut.walk) end
@@ -40,7 +34,6 @@ function update_hut()
   local other=hut.feet[3-number]
   local standing_x,mirror=hut.x+foot.hip*4,2*hut.x-other.x
   if abs(mirror-hut.x)<40 and abs(mirror-other.x)>16 then standing_x=mirror end
-  local behind=(hut.x-foot.x)*way
   if foot.step>0 then
    foot.to_x+=walk
    local steps_left=1+running*2
@@ -48,32 +41,27 @@ function update_hut()
    foot.step=max(foot.step-steps_left)
    if foot.step==0 then
     hut.sway_speed+=hut.facing*0.5
-    hut.settle=6*(1-running)
-    hut.last_foot,hut.since=number,0
+    hut.settle,hut.last_foot,hut.since=6*(1-running),number,0
    end
   elseif other.step>0 or hut.settle>0 then
-  elseif abs(hut.walk)>0.2 and number!=hut.last_foot and behind>=-8 then
-   foot.step,foot.frames=step_frames,step_frames
+  elseif abs(hut.walk)>0.2 and number!=hut.last_foot and (hut.x-foot.x)*way>=-8 then
    local middle=hut.x+walk*step_frames/2
-   local to_x=middle+way*mid(12,(middle-other.x)*way,24+24*running)
-   if not hut.going then to_x=standing_x end
+   local to_x=hut.going and middle+way*mid(12,(middle-other.x)*way,24+24*running) or standing_x
    if abs(to_x-other.x)<12 then to_x=other.x+way*12 end
-   foot.to_x=to_x
+   foot.step,foot.frames,foot.to_x=step_frames,step_frames,to_x
   else
    local off_it=clear_of_mushrooms(foot.x,standing_x)
    if hut.still>120 and off_it!=foot.x then standing_x=off_it end
    if not hut.going and abs(hut.walk)<0.2 and abs(foot.x-standing_x)>12
     and (number!=hut.last_foot or hut.since>40) then
-    foot.step,foot.frames=24,24
-    foot.to_x=standing_x
+    foot.step,foot.frames,foot.to_x=24,24,standing_x
    end
   end
  end
- local first,second=hut.feet[1],hut.feet[2]
  hut.body_x+=(hut.x-hut.body_x)/4
- local ground=(ground_top(first.x)+ground_top(second.x))/2
+ local ground=(ground_top(hut.feet[1].x)+ground_top(hut.feet[2].x))/2
  hut.rise+=(min(ground-clearing_row*8,0)-hut.rise)/16
- hut.puff_wait=(hut.puff_wait or 0)-1
+ hut.puff_wait-=1
  if hut.puff_wait<=0 then
   add(hut.smoke,{x=hut.chimney_x,y=hut.chimney_y,age=0})
   hut.puff_wait=20
@@ -96,6 +84,27 @@ function draw_limb(x0,y0,x1,y1,from_radius,to_radius,colour,edge)
  end
 end
 
+function draw_leg(hip_x,hip_y,foot_x,ankle_y,bend,size,toes,flipped)
+ local bone,dx,dy=hut_bone*size,foot_x-hip_x,ankle_y-hip_y
+ local distance=sqrt(dx*dx+dy*dy)
+ local half=min(distance/2,bone)
+ bend*=sqrt(bone*bone-half*half)/distance
+ local knee_x,knee_y=hip_x+dx/2-dy*bend,hip_y+dy/2+dx*bend
+ draw_limb(knee_x,knee_y,foot_x,ankle_y+2*size,4*size,3*size,14,2)
+ draw_limb(hip_x,hip_y,knee_x,knee_y,hut_thigh*size,6*size,4,2)
+ for feather=-1,1 do
+  line(knee_x+feather*4*size,knee_y,knee_x+feather*6*size,knee_y+7*size,4)
+ end
+ sspr(96,64+toes,16,8,foot_x-(flipped and 19 or 13)*size,ankle_y,32*size,16*size,flipped)
+end
+
+function draw_feathers(x,y,turn,size)
+ for feather=0,2 do
+  draw_limb(x,y,x+(-turn*(10+feather*5)+sin(t()/2+feather/5)*2)*size,
+   y+(feather*9-26)*size,4*size,1.5*size,feather==1 and 2 or 4,2)
+ end
+end
+
 function clear_of_mushrooms(x,from)
  if mode!="title" then
   for mushroom in all(mushrooms) do
@@ -110,38 +119,21 @@ end
 
 function draw_hut(camera_x,ground_y)
  local x,turn=hut.body_x-camera_x,hut.turn
- local flipped,square=turn<0,abs(turn)
- local sink=0
+ local flipped,square,sink=turn<0,abs(turn),0
  for foot in all(hut.feet) do
   if foot.step==0 then
    local spread=abs(foot.x-hut.body_x)
    sink=max(sink,mid(0,30-sqrt(max(1936-spread*spread)),8))
   end
  end
- hut.sink=(hut.sink or 0)+(sink-(hut.sink or 0))/4
+ hut.sink+=(sink-hut.sink)/4
  local floor_y=hut_floor+hut.rise+square*3+hut.settle/3+hut.sink
  for number,foot in ipairs(hut.feet) do
-  local other,foot_x=hut.feet[3-number],foot.x-camera_x
-  local ankle_y=(ground_y or ground_top(foot.x)+view_drop)-16
-   +sin(foot.step/foot.frames/2)*8
+  local other,through=hut.feet[3-number],foot.step/foot.frames
   local side=foot.x==other.x and number*2-3 or sgn(foot.x-other.x)
-  local hip_x,hip_y=x+foot.hip*square+side*15*(1-square),floor_y-4
-  local dx,dy=foot_x-hip_x,ankle_y-hip_y
-  local distance=sqrt(dx*dx+dy*dy)
-  local half=min(distance/2,hut_bone)
-  local bend=sqrt(hut_bone*hut_bone-half*half)*turn
-  local knee_x,knee_y=hip_x+dx/2-dy/distance*bend,hip_y+dy/2+dx/distance*bend
-  draw_limb(knee_x,knee_y,foot_x,ankle_y+2,4,3,14,2)
-  draw_limb(hip_x,hip_y,knee_x,knee_y,hut_thigh,6,4,2)
-  for feather=-1,1 do
-   line(knee_x+feather*4,knee_y,knee_x+feather*6,knee_y+7,4)
-  end
-  local through=foot.step/foot.frames
-  local toes=0
-  if through>0 then
-   toes=(through>0.25 and through<0.75) and 16 or 8
-  end
-  sspr(96,64+toes,16,8,foot_x-(flipped and 19 or 13),ankle_y,32,16,flipped)
+  draw_leg(x+foot.hip*square+side*15*(1-square),floor_y-4,foot.x-camera_x,
+   (ground_y or ground_top(foot.x)+view_drop)-16+sin(through/2)*8,turn,1,
+   through>0 and (abs(through-0.5)<0.25 and 16 or 8) or 0,flipped)
  end
  local side_width,front_width=42*square,48-20*square
  local left=x-(side_width+front_width)/2
@@ -151,10 +143,7 @@ function draw_hut(camera_x,ground_y)
  end
  local top_y,eave_y,reach=floor_y-50,floor_y-28,(side_width+front_width)/2+4
  local back_x=flipped and side_x+side_width or side_x
- for feather=0,2 do
-  draw_limb(back_x,eave_y,back_x-turn*(10+feather*5)+sin(t()/2+feather/5)*2,
-   top_y-4+feather*9,4,1.5,feather==1 and 2 or 4,2)
- end
+ draw_feathers(back_x,eave_y,turn,1)
  local chimney_x=back_x+turn*8*square
  local function chimney()
   for course=0,3 do

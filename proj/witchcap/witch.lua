@@ -108,9 +108,7 @@ function draw_witch()
   pal(2,8+(t()*8+3)\1%7)
  end
  spr(w.sat and 170 or 32+frame*2,w.x-8,w.y-16,2,2,w.facing<0)
- pal(15,15)
- pal(13,13)
- pal(2,2)
+ pal()
  if w.sat then
   for family=0,6 do
    local turn=t()/2+family/7
