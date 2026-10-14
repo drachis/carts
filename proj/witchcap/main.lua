@@ -157,6 +157,7 @@ function _draw()
  local camera_x=witch.x-64
  cls(1)
  draw_backdrop(camera_x,frames_left/60/level_seconds)
+ if mode=="brewed" then silhouette() end
  draw_hut(camera_x)
  local view_x,view_y=camera_x+rnd(shake/4)-shake/8,rnd(shake/4)-shake/8-view_drop
  camera(view_x,view_y)
@@ -166,6 +167,7 @@ function _draw()
  camera(view_x,view_y)
  draw_mushrooms()
  draw_witch()
+ pal()
  draw_effects()
  if message_frames>0 then
   local age=90-message_frames

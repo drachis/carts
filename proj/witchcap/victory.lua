@@ -109,13 +109,13 @@ function draw_victory(pot_x)
  if mode_frames>=boil_frames then
   local share=min((mode_frames-boil_frames)/40,1)
   local pot_y=clearing_row*8+view_drop-40
-  local x,y=pot_x+(64-pot_x)*share,pot_y+(20-pot_y)*share
+  local x,y=pot_x+(64-pot_x)*share,pot_y+(44-pot_y)*share
   if level>4 then
    fillp(0x5a5a.8)
-   circfill(x,y+20,26+sin(t())*2,potion_glint)
+   circfill(x,y+20,35+sin(t())*2,potion_glint)
    fillp()
   end
-  draw_moon(frames_left/60/level_seconds,x,y+20,22)
+  draw_moon(frames_left/60/level_seconds,x,y+20,31)
   draw_potion(x,y)
  end
  if mode_frames>=words_frame then

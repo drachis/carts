@@ -90,3 +90,7 @@ function draw_trip()
  palt()
  poke(0x5f54,0)
 end
+
+function silhouette()
+ for colour=1,15 do pal(colour,(colour==7 or colour==9 or colour==10) and colour or 0) end
+end

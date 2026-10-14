@@ -20,10 +20,7 @@ function update_title()
 end
 
 function draw_title_hut(camera_x)
- for colour=1,15 do pal(colour,0) end
- pal(7,7)
- pal(9,9)
- pal(10,10)
+ silhouette()
  draw_hut(camera_x,title_ground+1)
  pal()
 end
