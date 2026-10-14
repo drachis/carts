@@ -54,11 +54,14 @@ function draw_potion(x,y,size)
  y+=quick and sin(now*1.5)*2 or 0
  local body_y=y+neck+3
  local bottom=body_y+tall*2
- if odd==1 then
+ local leg=size*0.45
+ if odd==0 then
+  draw_feathers(x+half*0.6,body_y+tall,-1,leg*1.2)
+ elseif odd==1 then
   for side=-1,1,2 do
-   local lift=max(sin(now*2+side/4))*3
-   line(x+side*4*size,bottom-2,x+side*6*size,bottom+(7-lift)*size,14)
-   line(x+side*6*size,bottom+(7-lift)*size,x+side*9*size,bottom+(7-lift)*size,14)
+   local lift=max(sin(now*2+side/4))*2
+   draw_leg(x+side*half*0.4,bottom-3,x+side*half*0.6,bottom+18*leg-lift,1,leg,
+    lift>0 and 8 or 0,side<0)
   end
  end
  ovalfill(x-half-1,body_y-1,x+half+1,bottom+1,7)

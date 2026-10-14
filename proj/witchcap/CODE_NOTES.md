@@ -527,65 +527,47 @@ flashing, like "insert coin"
 
 **victory.lua:1**
 
-victory.lua : the potion brewed, and the sequence that shows it off. test carts that have no need of it include tests/stub_victory.lua in its place, which saves them its tokens.
+The potion brewed, the sequence that shows it off, and the cabinet. Test carts that have no need of it include `tests/stub_victory.lua` in its place. A potion's colour is the mushrooms' colours mixed as paints mix, round a wheel of hues (`potion_wheel`, ten spokes): each family has its hue (`family_hues`, in family order; the moonpuffs, white, have none, -1), and the potion is the hue between them, so red and blue brew plum, blue and gold green, red and gold amber, moss and violet blue. Its glints are the colour across the wheel. The nine colours there are, in the cabinet's order (`potion_order`), and their words (`potion_colour_words`); and ten kinds of potion (`potion_types`), which with the colour make its name, 90 in all.
 
-what a recipe brews is settled by what went into it. its colour is the mushrooms' colours mixed as paints mix, round a wheel of hues: each family has its hue (the moonpuffs, white, have none), and the potion is the hue between them, so red and blue brew purple, blue and gold green, red and gold amber. its glints are the colour across the wheel from it, and its bubbles are the mushrooms' own colours.
+**victory.lua:7**
 
-**victory.lua:18**
+Settles the potion from the recipe: `potion_kinds`, the sum of its mushrooms' kinds mod 10, is its kind (and so its name's second word, its bottle, its strangeness and its thickness); `potion_mix` the colours of the mushrooms that went in, for its bubbles and swirls; `potion_mushroom` the first of them, which may float in it; `potion_colour` and `potion_glint`; and `potion_slot`, its colour's place in the cabinet. Moonpuffs alone, or hues that cancel out, brew moonlight.
 
-moonpuffs alone, or hues that cancel out: moonlight
+**victory.lua:31**
 
-**victory.lua:25**
+The victory, by mode_frames: the pot boils over in the potion's colour for boil_frames, then goes up in a burst and the bottle rises out of it, and then the words come; the buttons answer after again_frame.
 
-the victory, by mode_frames: the pot boils over in the potion's colour for boil_frames, then goes up in a burst and the bottle rises out of it to the middle of the screen, and then the words come
+**victory.lua:46**
 
-**victory.lua:40**
+The five bottles: half the body's width, half its height, the neck's length.
 
-the potion, its cork's top middle at x,y. what went into it settles its colour (potion), the shape of its bottle (one of five: half the body's width, half its height, the neck's length) and a strangeness in it: the bottle walking on little hen's legs, an eye inside that looks about and blinks, or a mushroom of the recipe floating in it. how fast it was brewed settles its mood: under par it is lively, full to the shoulder, bobbing, its bubbles quick; over, it is drowsy, half full, leaning, its bubbles slow.
+**victory.lua:48**
 
-**victory.lua:42**
+The potion, its cork's top middle at x,y, at `size` (1 on the victory screen, smaller in the cabinet). Its kind settles its bottle (kind mod 5), its strangeness (kind mod 4: a hen's tail, hen's legs stepping in place, an eye that looks about and blinks, or a mushroom floating in it) and how thick it is (thin, its bubbles race and its swirls turn quickly; thick, they crawl). How fast it was brewed settles its mood: under par it is lively, full to the shoulder, bobbing, frothing at the top, its bubbles quick; over, drowsy, half full, swaying, slow. Each potion keeps its own time, offset by where it is drawn, so that a shelf of them is not in step.
 
-`size` shrinks it, for the cabinet. what went in also settles how thick it is: thin, its bubbles race and its swirls turn quickly; thick, they crawl. a lively potion froths at the top.
+**victory.lua:57**
 
-**victory.lua:52**
+Its appendages are the hut's own: the tail (draw_feathers) and the legs (draw_leg), at a size to suit the bottle.
 
-legs, stepping in place
+**victory.lua:69**
 
-**victory.lua:58**
+The liquid fills the glass from its surface down, wavering; two slow swirls run through it in the colours of the first and last mushrooms that went in, and its bubbles are the mushrooms' own colours.
 
-the glass, white edged, and the liquid in its lower part
+**victory.lua:105**
 
-**victory.lua:68**
+The victory screen leaves the witch and the pot in view: the potion rises from the pot to the top of the screen, with glints going round it; its name on a ribbon across the top, a black band with purple tails notched like a ribbon's; and in place of the status bar, X to gather on (the next level), O to brew this one again, down for the title, and the time, par and best, green under par and yellow for a new best.
 
-and through it two slow swirls, in the colours of the first and the last mushrooms that went in
+**victory.lua:133**
 
-**victory.lua:78**
+The cabinet remembers every potion brewed: cartdata 30+slot has a bit for each kind of that colour brewed, and 40+slot a bit for each brewed lively.
 
-bubbles rising, in the colours of the mushrooms that went in
+**victory.lua:139**
 
-**victory.lua:95**
+The cabinet: a shelf for each colour, its name over it, three potions to a plank, scrolled a row at a time with up and down (cabinet_row, eased into cabinet_y); a potion found is drawn as it would be, with its kind's name under it, and one not yet found is a question mark. Its back is dark wood, its frame and plank lighter.
 
-`pot_x` is where the pot is on the screen
+**victory.lua:164**
 
-**victory.lua:98**
-
-the bottle, drawn blue and shown in the potion's colour, rising from the pot to the middle of the screen at twice its size
-
-**victory.lua:102**
-
-and a ring of glints going round it
-
-**victory.lua:112**
-
-green when it beat the level's par
-
-**victory.lua:126**
-
-the cabinet: a slot for each of the nine potions there are to be found, one for each colour, and in it, once it has been brewed, the last one of that colour, as it was: its bottle, strangeness and mood, and the first and last mushrooms that went in. cartdata 20+slot keeps it, as 1 + its kinds' sum mod 20 + 20 if it was lively + 40 times the first mushroom's family + 280 times the last's; 0 until it is found.
-
-**victory.lua:145**
-
-a shelf for each row
+Its two doors swing open and shut (cabinet_door, 1 shut to 0 open, title.lua), each with a panel and a brass knob.
 
 ## witch.lua
 
