@@ -1,7 +1,6 @@
 cartdata("witchcap_1")
 
 function _init()
- music(0,0,7)
  mode,mode_frames,unlocked="title",0,mid(1,dget(1),9)
  level=unlocked
  reset_title()
@@ -28,6 +27,7 @@ function start_run(from)
  reset_effects()
  frames_left=level_seconds*60
  mode="play"
+ music(0,0,7)
 end
 
 function axis(less,more)
@@ -60,6 +60,7 @@ function end_run(brewed)
  potion_quick=run_frames<=level_par[level]*60
  if brewed then keep_potion() end
  sfx(brewed and 2 or 5)
+ music(brewed and 6 or 8,0,7)
 end
 
 function _update60()

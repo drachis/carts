@@ -534,14 +534,79 @@ SOUNDS += [
     (TUNE_SPEED, voice(GHOST, 5, 1, 2)),       # 12: organ with vibrato, faint
     CACKLE,
 ]
-# four patterns, looping: the tune, then the tune again with the ghost.
-# the first byte is 1 where the loop starts and 2 where it ends; a channel
-# of 0x40 and over is silent.
+
+# the title's lullaby: slower and sparser than the forest's tune, a music
+# box over a held organ drone (a, f, g, e and then a, f, d, e), with now
+# and then a high twinkle.
+LULLABY_SPEED = 24
+LULLABY_1 = [57, 0, 0, 52, 0, 0, 48, 0,  50, 0, 0, 0, 52, 0, 0, 0,
+             53, 0, 0, 52, 0, 0, 50, 0,  48, 0, 0, 0, 47, 0, 0, 0]
+LULLABY_2 = [45, 0, 0, 48, 0, 0, 52, 0,  57, 0, 0, 0, 56, 0, 0, 0,
+             53, 0, 0, 52, 0, 0, 50, 0,  52, 0, 0, 0, 0, 0, 0, 0]
+DRONE_1 = [33] * 8 + [29] * 8 + [31] * 8 + [28] * 8
+DRONE_2 = [33] * 8 + [29] * 8 + [26] * 8 + [28] * 8
+TWINKLE_1 = [0] * 14 + [62, 0] + [0] * 14 + [59, 0]
+TWINKLE_2 = [0] * 6 + [60, 0] + [0] * 14 + [63, 0] + [0] * 8
+
+# the brew's fanfare, at twice the tune's pace so that its first half,
+# sixteen steps, lasts the 70 frames before the pot boils over: an a minor
+# arpeggio bubbling up with pops under it, then on the boil a major chord,
+# the minor's third raised (c to c sharp), ringing out.
+FANFARE_SPEED = 9
+RISE = [33, 36, 40, 45, 36, 40, 45, 48, 40, 45, 48, 52, 45, 48, 52, 57]
+FANFARE_LEAD = ([(pitch, 0, 2 + step // 6, 0) for step, pitch in enumerate(RISE)]
+                + [(57, 0, 5, 0), (57, 0, 5, 0), REST, (52, 0, 4, 0), (57, 0, 5, 0), REST]
+                + [(61, 0, 5, 0)] * 6 + [(61, 0, 3, 5), REST, REST, REST])
+FANFARE_POPS = ([(36 + step * 5 % 11, 6, 2, 3) if step % 2 == 0 else REST for step in range(16)]
+                + [(49, 5, 3, 0)] * 12 + [(49, 5, 2, 5), REST, REST, REST])
+FANFARE_BASS = ([(21, 1, 1 + step // 6, 0) for step in range(16)]
+                + [(33, 1, 4, 0)] * 2 + [(21, 1, 4, 0)] * 10 + [(21, 1, 2, 5), REST, REST, REST])
+
+# then, while the potion glows, a warm music box in a major: the same
+# tiptoe as the forest's tune, but brighter.
+GLOW_MELODY = [57, 0, 52, 0, 49, 0, 52, 0,  54, 0, 50, 0, 47, 0, 50, 0,
+               57, 0, 52, 0, 49, 0, 52, 0,  56, 0, 52, 0, 57, 0, 0, 0]
+GLOW_BASS = [21, 0, 28, 0, 21, 0, 28, 0,  26, 0, 33, 0, 26, 0, 33, 0,
+             21, 0, 28, 0, 21, 0, 28, 0,  28, 0, 32, 0, 21, 0, 0, 0]
+
+# the pot gone cold: the melody's a sliding down a step at a time over a
+# held low a, once, then quiet.
+COLD_SPEED = 24
+COLD_MELODY = [45, 0, 0, 44, 0, 0, 43, 0,  0, 42, 0, 0, 41, 0, 0, 0,
+               40, 0, 0, 0, 0, 0, 0, 0,  33, 0, 0, 0, 0, 0, 0, 0]
+COLD_BASS = [21] * 16 + [16] * 8 + [0] * 8
+
+SOUNDS += [
+    (LULLABY_SPEED, voice(LULLABY_1, 0, 3, 5)),    # 14: the title, a music box
+    (LULLABY_SPEED, voice(LULLABY_2, 0, 3, 5)),    # 15
+    (LULLABY_SPEED, voice(DRONE_1, 5, 1, 2)),      # 16: the drone, organ wavering
+    (LULLABY_SPEED, voice(DRONE_2, 5, 1, 2)),      # 17
+    (LULLABY_SPEED, voice(TWINKLE_1, 0, 2, 5)),    # 18: twinkles
+    (LULLABY_SPEED, voice(TWINKLE_2, 0, 2, 5)),    # 19
+    (FANFARE_SPEED, FANFARE_LEAD),                 # 20: the fanfare
+    (FANFARE_SPEED, FANFARE_POPS),                 # 21
+    (FANFARE_SPEED, FANFARE_BASS),                 # 22
+    (TUNE_SPEED, voice(GLOW_MELODY, 0, 4, 5)),     # 23: the potion's glow
+    (TUNE_SPEED, voice(GLOW_BASS, 1, 2, 5)),       # 24
+    (COLD_SPEED, voice(COLD_MELODY, 1, 3, 2)),     # 25: gone cold
+    (COLD_SPEED, voice(COLD_BASS, 5, 2, 0)),       # 26
+]
+# the patterns. the first byte is 1 where a loop starts, 2 where it ends
+# and 4 where the music stops; a channel of 0x40 and over is silent, and
+# none uses the fourth channel, which is kept for the sound effects.
+# 0-3, in play: the tune, then the tune again with the ghost, looping.
+# 4-5, the title's lullaby, looping. 6, the fanfare, going on into 7, the
+# glow, looping. 8, gone cold, once.
 MUSIC = [
     "01 080a4344",
     "00 090b4344",
     "00 080a0c44",
     "02 090b0c44",
+    "01 0e101244",
+    "02 0f111344",
+    "00 14151644",
+    "03 17184344",
+    "04 191a4344",
 ]
 
 

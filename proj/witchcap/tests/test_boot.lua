@@ -8,7 +8,9 @@ function btn(i) return held[i] or false end
 btnp=btn
 function sfx() end
 dset=sfx
-music=sfx
+-- the music each screen starts: the forest's tune in play, the fanfare
+-- on a brew and the dirge when the pot goes cold
+function music(pattern) playing=pattern end
 
 local n=0
 local game_update,game_draw=_update60,_draw
@@ -51,6 +53,9 @@ function boot_frame()
   local frame,wanted,name=unpack(split(shot))
   if n==frame then
    expect_mode(wanted)
+   if playing!=({play=0,brewed=6,cold=8})[wanted] then
+    printh("error: frame "..n.." in "..wanted.." plays music "..tostr(playing))
+   end
    dump_screen(name)
   end
  end

@@ -1,6 +1,7 @@
 function reset_title()
  witch,cabinet_open,cabinet_row,cabinet_y,cabinet_door,cabinet_page,cabinet_next={x=cauldron_x},false,0,0,1,level,level
  count_stars()
+ music(4,0,7)
  reset_hut()
  local start=witch.x-title_pace*hut_keenness
  for foot in all(hut.feet) do foot.x+=start-hut.x end
