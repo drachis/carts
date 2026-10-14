@@ -3,16 +3,17 @@ function reset_witch()
   x=cauldron_x,y=ground_top(cauldron_x),vx=0,vy=0,facing=1,
   grounded=true,air_frames=0,jump_buffer=0,poison=0,
   flying=0,broom_wait=0,
-  dose=1,poison_full=poison_frames,trip=0,unsteady=0,
+  dose=1,trip=0,unsteady=0,
  }
 end
 
 function update_witch()
  local w=witch
  w.poison=max(w.poison-1)
- w.trip=max(w.poison/w.poison_full*4-1)/3
- local top_speed=run_speed/(1+w.trip*min(w.dose,9)/4)
- w.sat=w.dose>=9 and w.poison>w.poison_full-sit_frames
+ w.trip=max(w.poison/poison_frames*4-1)/3
+ local deep=min(w.dose,9)
+ local top_speed=run_speed/(1+w.trip*deep/4)
+ w.sat=w.dose>=9 and w.poison>poison_frames-sit_frames
  w.confused=w.trip>0 and w.dose>5 and (w.dose<9 or w.sat)
  local idle=w.sat or mode!="play"
  w.unsteady=w.confused and 1 or w.trip>0 and w.dose>2 and 0.4 or 0
@@ -32,7 +33,7 @@ function update_witch()
   local pace,weave=broom_speed,0
   if w.trip>0 then
    pace=run_speed
-   weave=(1-cos(w.flying/20))*(3+min(w.dose,9)*1.5)
+   weave=(1-cos(w.flying/20))*(3+deep*1.5)
   end
   w.x+=w.facing*pace
   w.fly_y=min(w.fly_y,min(ground_top(w.x),ground_top(w.x+w.facing*28))-broom_height)
