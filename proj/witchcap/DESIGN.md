@@ -170,7 +170,9 @@ Yaga's hut lumbering along behind for company.
   and its weight between them. It is a giant, heavy and unhurried: it does
   not stir or lift a foot until she is 28 pixels from where it would
   stand; it is slow to get up to speed unless it is being left behind,
-  when it surges after her; and it turns about only once it is truly
+  when it surges after her, though never faster than her own pace calls
+  for (on a drunk broom she only walks, and so does it); and it turns
+  about only once it is truly
   walking the other way, over a second and a half. Over ground higher
   than the clearing's it lifts its body by as much, and does not
   crouch. It touches nothing.

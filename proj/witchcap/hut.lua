@@ -31,7 +31,7 @@
 -- through them and nothing shimmers when they move.
 
 function reset_hut()
- hut={x=cauldron_x-100,facing=1,turn=1,feet={},settle=0}
+ hut={x=cauldron_x-100,facing=1,turn=1,feet={},settle=0,her_pace=0}
  hut.body_x=hut.x
  -- how far its lantern hangs off plumb, in pixels, and how fast that
  -- is changing
@@ -73,7 +73,12 @@ function update_hut()
  -- sooner, so as to come to a stop where it means to. it turns about
  -- only once it is truly walking the other way, and then slowly, over
  -- a second and a half.
- local want=hut.going and mid(-hut_run,away/hut_keenness,hut_run) or 0
+ -- and it goes no faster than it must to keep up with how fast she is
+ -- going: when she dawdles, even on her broom, so does it
+ hut.her_pace+=(abs(witch.x-(hut.seen_x or witch.x))-hut.her_pace)/10
+ hut.seen_x=witch.x
+ local fastest=min(hut_run,max(hut_speed,hut.her_pace*1.3+0.4))
+ local want=hut.going and mid(-fastest,away/hut_keenness,fastest) or 0
  hut.walk+=(want-hut.walk)/(abs(want)<abs(hut.walk) and 8 or max(16-abs(away)/4,3))
  -- and it moves in heaves: as each foot comes down it all but stops for
  -- a moment, settling its weight onto it, before it pushes on again.

@@ -54,6 +54,21 @@ cases={
   end,
  },
  {
+  name="when she flies drunk, at a walk, the hut walks after her and does not run",
+  buttons={2},frames=120,
+  setup=function()
+   hut_beside_her()
+   witch.poison,witch.dose=poison_frames,4
+   fastest=0
+  end,
+  each=function()
+   fastest=max(fastest,abs(hut.walk))
+  end,
+  check=function()
+   return fastest<1.8,"its top speed "..fastest.." pixels a frame"
+  end,
+ },
+ {
   name="at a run the hut's feet come down in turn and are never left behind",
   buttons={1,2},frames=90,
   setup=function()

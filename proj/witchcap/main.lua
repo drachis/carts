@@ -42,8 +42,9 @@ function start_run(from)
    -- and where a foot in the air is coming down
    foot.to_x=(foot.to_x or 0)+shift
   end
-  -- and its smoke
+  -- and its smoke, and where it last saw her
   for puff in all(hut.smoke) do puff.x+=shift end
+  hut.seen_x=witch.x
  else
   reset_hut()
  end
