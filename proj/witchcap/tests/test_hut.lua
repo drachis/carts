@@ -7,7 +7,7 @@ local function hut_beside_her()
  arena()
  hut.x=witch.x-hut_offset
  hut.body_x=hut.x
- for foot in all(hut.feet) do foot.x=clear_of_witch(hut.x+foot.hip*4) end
+ for foot in all(hut.feet) do foot.x=clear_of_mushrooms(hut.x+foot.hip*4) end
 end
 
 cases={
@@ -97,24 +97,25 @@ cases={
   end,
  },
  {
-  name="coming up to her where she stands, the hut never puts a foot down behind her",
+  name="coming up to her where she stands at a mushroom, the hut never puts a foot down behind it",
   buttons={},frames=420,
   setup=function()
    arena()
+   grow(1)
    frames_left,nearest,was_stepping=3600,999,{}
   end,
   each=function()
    for number,foot in ipairs(hut.feet) do
-    -- where each foot is at the moment it lands
-    if was_stepping[number] and foot.step==0 then
-     nearest=min(nearest,abs(foot.x-witch.x))
+    -- where each foot is at the moment it lands, and wherever it stands
+    if was_stepping[number] and foot.step==0 or foot.step==0 then
+     nearest=min(nearest,abs(foot.x-mushrooms[1].x))
     end
     was_stepping[number]=foot.step>0
    end
   end,
   check=function()
    dump_screen("hut_astride")
-   return nearest>=hut_clearance-1,"the nearest footfall was "..nearest.." pixels from her"
+   return nearest>=hut_clearance-1,"the nearest foot down was "..nearest.." pixels from the mushroom"
   end,
  },
  {

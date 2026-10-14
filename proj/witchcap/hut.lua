@@ -117,7 +117,7 @@ function update_hut()
    -- a swinging foot goes where the hut goes, and hurries if the hut has
    -- picked up its pace since it lifted
    -- (and still not onto her)
-   foot.to_x=clear_of_witch(foot.to_x+walk,foot.to_x)
+   foot.to_x=clear_of_mushrooms(foot.to_x+walk,foot.to_x)
    local steps_left=1+running*2
    foot.x+=(foot.to_x-foot.x)*min(steps_left/foot.step,1)
    foot.step=max(foot.step-steps_left)
@@ -147,13 +147,13 @@ function update_hut()
    -- (and never more than 24 ahead, 48 flat out, as it may be when the
    -- other foot was left far behind by a change of pace)
    local to_x=middle+way*mid(12,(middle-other.x)*way,24+24*running)
-   foot.to_x=clear_of_witch(to_x,to_x+way*99)
+   foot.to_x=clear_of_mushrooms(to_x,to_x+way*99)
   elseif not hut.going and abs(hut.walk)<0.2 and abs(foot.x-standing_x)>8
-   and abs(foot.x-clear_of_witch(standing_x,foot.x))>8 then
+   and abs(foot.x-clear_of_mushrooms(standing_x,foot.x))>8 then
    -- once it has stopped it brings its feet back under itself, but not
    -- onto her
    foot.step,foot.frames=24,24
-   foot.to_x=clear_of_witch(standing_x,foot.x)
+   foot.to_x=clear_of_mushrooms(standing_x,foot.x)
   end
  end
  -- the body goes steadily on where the hut is going, driven by the legs
@@ -194,17 +194,23 @@ function draw_limb(x0,y0,x1,y1,from_radius,to_radius,colour,edge)
  end
 end
 
--- a place to put a foot down that is not where the witch is, or is about
--- to be: a foot right behind her would hide the mushroom she is reading.
--- a place within hut_clearance of her is moved out to that distance, on
--- the side it was already on. (not on the title, where there is no witch,
--- only the place the hut walks after.)
+-- a place to put a foot down that is not behind a mushroom near the
+-- witch: a pink foot behind the mushroom she is at, or about to come to,
+-- would make it hard to read. a place within hut_clearance of any
+-- mushroom within 40 pixels of her is moved out to that distance, on the
+-- side it was already on. she herself does not matter: she is drawn in
+-- front. (not on the title, where there are no mushrooms to read.)
 -- `from`, when given, is where the foot is now: a foot that is only
--- shifting its stance stays on the side of her it is already on, and
--- does not hop over her when she steps past where it would have gone.
-function clear_of_witch(x,from)
- if mode!="title" and abs(x-witch.x)<hut_clearance then
-  x=witch.x+sgn((from or x)-witch.x)*hut_clearance
+-- shifting its stance stays on the side it is already on, and does not
+-- hop over the mushroom.
+function clear_of_mushrooms(x,from)
+ if mode!="title" then
+  for mushroom in all(mushrooms) do
+   local place=near(mushroom.x)
+   if abs(place-witch.x)<40 and abs(x-place)<hut_clearance then
+    x=place+sgn((from or x)-place)*hut_clearance
+   end
+  end
  end
  return x
 end

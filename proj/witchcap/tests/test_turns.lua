@@ -8,7 +8,7 @@ local function hut_beside_her()
  arena()
  hut.x=witch.x-hut_offset
  hut.body_x=hut.x
- for foot in all(hut.feet) do foot.x=clear_of_witch(hut.x+foot.hip*4) end
+ for foot in all(hut.feet) do foot.x=clear_of_mushrooms(hut.x+foot.hip*4) end
 end
 
 -- the buttons of the back and forth case, changed as it goes, and the

@@ -86,7 +86,7 @@ cases={
    start_run()
    hut.x=witch.x-hut_offset
    hut.body_x=hut.x
-   for foot in all(hut.feet) do foot.x=clear_of_witch(hut.x+foot.hip*4) end
+   for foot in all(hut.feet) do foot.x=clear_of_mushrooms(hut.x+foot.hip*4) end
    witch.dose,witch.poison=9,poison_frames-30
    busiest=0
   end,

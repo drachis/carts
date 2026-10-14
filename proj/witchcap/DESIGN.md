@@ -162,7 +162,9 @@ Yaga's hut lumbering along behind for company.
 - **Baba Yaga's hut** is the big picture of the game: a giant in the
   backdrop, a nearly square hut of one storey (42 along the side, with one window, 48 across the front) under a low, broad thatch of straw strands, and a crooked stone chimney with white smoke, that keeps up with
   the witch on chicken legs. It will not put a foot down within 22
-  pixels of her, so a foot never hides the mushroom she is reading. The
+  pixels of a mushroom near her (within 40), so its pink feet are never
+  behind the mushroom she is reading; she herself is drawn in front and
+  does not matter. The
   further ahead she gets the faster it goes, from a walk to a run that
   outpaces her broom, with longer strides and quicker steps: she is
   about 44 pixels ahead of its middle when she runs and 79 at the most
@@ -181,21 +183,23 @@ Yaga's hut lumbering along behind for company.
     it turns the front widens to face the camera and the other side
     opens out.
   - Its feet go in turn, one always planted and holding it up. The foot
-    further behind lifts once it is 18 pixels behind the middle (36 flat
-    out), and only after the hut has settled onto the last footfall; it
-    comes down as far ahead of where the middle will be as the other
-    foot is behind it, so its weight is between its feet, and no more
-    than 30 ahead (60 flat out). The body goes steadily on over the
+    behind lifts as soon as the hut has settled onto the other, swings
+    slowly through past it (40 frames at a walk, 14 flat out, so a foot
+    is nearly always on its way and the strides stay long at a slow
+    pace), and comes down as far ahead of where the middle will be as
+    the other foot is behind it, so its weight is between its feet, and
+    no more than 24 ahead (48 flat out). The body goes steadily on over the
     feet, driven by the leg behind, heaved up a little by the planted
     leg as the other swings, and at each footfall it all but stops and
     sinks, settling its weight, then heaves on (less at a run, not at
     all flat out). Turning about, it hardly moves: it turns on the spot.
     Seen face on, the leg of the foot further left is the left one, so
-    the legs never cross. A planted foot never moves because she comes
-    near it: she is kept clear only of where a foot is about to land. A
-    swinging foot moves on with the hut, and hurries if the hut has
-    picked up its pace. A step that would come down on her goes on
-    past her. Stopped, it brings its feet back under itself, either side
+    the legs never cross. A planted foot never moves because she or a
+    mushroom comes near it: mushrooms are kept clear only of where a
+    foot is about to land. A swinging foot moves on with the hut, and
+    hurries if the hut has picked up its pace. A step that would come
+    down behind a mushroom goes on past it. Stopped, it brings its feet
+    back under itself, either side
     of its middle. Its toes curl as a
     foot lifts and clench in the air.
   - Its legs are drawn solid, as rows of circles: a thick brown thigh and
