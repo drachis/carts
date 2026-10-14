@@ -11,7 +11,7 @@ function reset_witch()
   flying=0,broom_wait=0,
   -- poison counts down from poison_full; dose is how many wrong
   -- mushrooms deep she is
-  dose=1,poison_full=poison_frames,trip=0,
+  dose=1,poison_full=poison_frames,trip=0,unsteady=0,
  }
 end
 
@@ -32,6 +32,9 @@ function update_witch()
  -- mushroom from another (draw_mushrooms, pick_mushroom); but once she
  -- has sat out nine, her head has cleared enough to tell them again
  w.confused=w.trip>0 and w.dose>5 and (w.dose<9 or w.sat)
+ -- and how unsteady the world about her is (unsettled, in forest.lua):
+ -- a little from three doses, wholly when she is confused
+ w.unsteady=w.confused and 1 or w.trip>0 and w.dose>2 and 0.4 or 0
 
  -- down: a cackle, for the joy of it
  if btnp(3) then

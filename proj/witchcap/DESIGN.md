@@ -129,6 +129,7 @@ Yaga's hut lumbering along behind for company.
     place away from her: the ground towards the edges of the screen is
     out of its shape and rippling, and settles into place as she comes
     near it, as the forest does when she first arrives from the title.
+    From three doses it does so too, but softly, at two fifths.
 - **From the title** the hut stays where it was on the screen, mid-step,
   and the ground starts level and takes its shape in a ripple running
   out from her, the mushrooms coming up with it. Between runs, too, the
