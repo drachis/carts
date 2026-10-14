@@ -127,10 +127,11 @@ function draw_victory(pot_x)
   local edge=#name*2+5
   for row=0,10 do
    local notch=abs(row-5)
-   line(55-edge+notch,row+5,68-edge,row+5,2)
-   line(59+edge,row+5,72+edge-notch,row+5,2)
+   line(55-edge+notch,row+5,68-edge,row+5,potion_mix[1])
+   line(59+edge,row+5,72+edge-notch,row+5,potion_mix[1])
   end
   rectfill(64-edge,3,64+edge,13,0)
+  rect(64-edge,3,64+edge,13,potion_glint)
   print_centred(name,6,potion_colour)
   print("\151 gather on \142 again \131 title",2,105,mode_frames>again_frame and 7 or 5)
   print(seconds_text(run_frames).." par "..level_par[level].."\147 best "..seconds_text(best_frames),

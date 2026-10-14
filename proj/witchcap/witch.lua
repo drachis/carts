@@ -24,8 +24,7 @@ function update_witch()
 
  w.broom_wait=max(w.broom_wait-1)
  if btnp(2) and w.broom_wait==0 and not idle then
-  w.flying,w.broom_wait=broom_frames,broom_rest
-  w.fly_y=w.y
+  w.flying,w.broom_wait,w.fly_y=broom_frames,broom_rest,w.y
   sfx(7)
  end
  if w.flying>0 then
@@ -43,10 +42,7 @@ function update_witch()
   return
  end
 
- local direction=0
- if btn(0) then direction=-1 end
- if btn(1) then direction=1 end
- if idle then direction=0 end
+ local direction=idle and 0 or btn(1) and 1 or btn(0) and -1 or 0
  if direction==0 then
   w.vx*=0.8
   if abs(w.vx)<0.05 then w.vx=0 end
@@ -63,9 +59,7 @@ function update_witch()
 
  if btnp(4) and not idle then w.jump_buffer=6 end
  if w.jump_buffer>0 and w.air_frames<coyote_frames then
-  w.vy=-jump_speed
-  w.air_frames=coyote_frames
-  w.jump_buffer=0
+  w.vy,w.air_frames,w.jump_buffer=-jump_speed,coyote_frames,0
   sfx(0)
  end
  w.jump_buffer=max(w.jump_buffer-1)
@@ -88,8 +82,7 @@ function update_witch()
 end
 
 function draw_witch()
- local w=witch
- local frame=0
+ local w,frame=witch,0
  if not w.grounded then
   frame=w.vy<0 and 5 or 6
  elseif abs(w.vx)>0.2 then

@@ -140,7 +140,7 @@ function draw_backdrop(camera_x,moon)
   local x,y=bat_place(bat,9+bat*2)
   local flap=(t()*5+bat)%2\1*2-1
   line(x-2,y+flap,x,y,0)
-  line(x+2,y+flap,x,y,0)
+  line(x+2,y+flap)
  end
 end
 
