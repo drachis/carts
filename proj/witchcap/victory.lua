@@ -118,7 +118,12 @@ function draw_victory(pot_x)
  end
  if mode_frames>=words_frame then
   local name=(potion_quick and "lively " or "drowsy ")..potion_colour_words[potion_slot].." "..potion_types[potion_kinds+1]
-  rectfill(51-#name*2,6,77+#name*2,15,potion_mix[1])
+  local edge,style=#name*2+5,96+potion_kinds%2*10
+  pal(14,potion_mix[1])
+  pal(2,potion_glint)
+  sspr(style,88,10,11,56-edge,5)
+  sspr(style,88,10,11,62+edge,5,10,11,true)
+  pal()
   draw_banner(name,potion_colour,potion_glint,"\151 gather on \142 again \131 title",
    mode_frames>again_frame and 7 or 5,
    seconds_text(run_frames).." par "..level_par[level].."\147 best "..seconds_text(best_frames),
