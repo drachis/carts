@@ -51,6 +51,4 @@ hut_thigh=11
 smoke_frames=300
 ]],nil,_ENV)
 
-level_wanted=split(level_wanted)
-level_imposters=split(level_imposters)
-level_par=split(level_par)
+level_wanted,level_imposters,level_par=split(level_wanted),split(level_imposters),split(level_par)

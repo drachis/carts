@@ -135,17 +135,23 @@ function draw_hud()
  line(95,127,95+rested*10,127,rested==1 and 11 or 6)
 end
 
+function draw_banner(name,colour,border,buttons,buttons_colour,stats,stats_colour)
+ local edge=#name*2+5
+ rectfill(64-edge,3,64+edge,13,0)
+ rect(64-edge,3,64+edge,13,border)
+ print_centred(name,6,colour)
+ rectfill(0,104,127,116,0)
+ print(buttons,2,105,buttons_colour)
+ print(stats,2,111,stats_colour)
+end
+
 function draw_cold()
- rectfill(14,38,113,92,0)
- rect(14,38,113,92,5)
  local delivered=0
  for slot in all(recipe) do
   if slot.state==2 then delivered+=1 end
  end
- print_centred("the pot went cold",43,8)
- print_centred(delivered.." of "..#recipe.." in the pot",53,7)
- print(level_text(),42,66,10)
- print("\151 to try it",38,80,6)
+ draw_banner("the pot went cold",8,5,"\151 try again "..level_text(),10,
+  delivered.." of "..#recipe.." in the pot",7)
 end
 
 function _draw()

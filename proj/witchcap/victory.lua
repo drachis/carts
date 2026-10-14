@@ -131,13 +131,10 @@ function draw_victory(pot_x)
   sspr(style,88,10,11,56-edge,5)
   sspr(style,88,10,11,62+edge,5,10,11,true)
   pal()
-  rectfill(64-edge,3,64+edge,13,0)
-  rect(64-edge,3,64+edge,13,potion_glint)
-  print_centred(name,6,potion_colour)
-  rectfill(0,104,127,116,0)
-  print("\151 gather on \142 again \131 title",2,105,mode_frames>again_frame and 7 or 5)
-  print(seconds_text(run_frames).." par "..level_par[level].."\147 best "..seconds_text(best_frames),
-   2,111,new_best and 10 or run_frames<=level_par[level]*60 and 11 or 6)
+  draw_banner(name,potion_colour,potion_glint,"\151 gather on \142 again \131 title",
+   mode_frames>again_frame and 7 or 5,
+   seconds_text(run_frames).." par "..level_par[level].."\147 best "..seconds_text(best_frames),
+   new_best and 10 or run_frames<=level_par[level]*60 and 11 or 6)
  end
 end
 
