@@ -69,7 +69,7 @@ function update_hut()
  local step_frames=flr(hut_step_frames-running*6)
  for number,foot in ipairs(hut.feet) do
   -- where this foot belongs when the hut is standing
-  local standing_x=hut.x+foot.hip*2
+  local standing_x=clear_of_witch(hut.x+foot.hip*4)
   if foot.step>0 then
    foot.x+=(foot.to_x-foot.x)/foot.step
    foot.step=max(foot.step-1)
@@ -84,7 +84,7 @@ function update_hut()
    foot.lift_at=hut.travel+stride
    hut.feet[3-number].lift_at=hut.travel+stride/2
    foot.step,foot.frames=step_frames,step_frames
-   foot.to_x=hut.x+sgn(walk)*(stride+abs(walk)*step_frames)/2
+   foot.to_x=clear_of_witch(hut.x+sgn(walk)*(stride+abs(walk)*step_frames)/2)
   elseif abs(walk)<0.2 and abs(foot.x-standing_x)>10
    and hut.feet[3-number].step==0 then
    -- once it has stopped it brings its feet back under itself
@@ -119,17 +119,27 @@ function draw_limb(x0,y0,x1,y1,from_radius,to_radius,colour,edge)
  end
 end
 
--- in a forest the hut stands on the forest's ground with its roof off the
--- top of the screen. away from one (the title), `ground_y` is a level
--- line for its feet and `floor_base` how far down the screen its floor
--- is. it returns where it drew its middle and its floor, for anything
--- the caller adds to it.
-function draw_hut(camera_x,ground_y,floor_base)
+-- a place to put a foot down that is not where the witch is, or is about
+-- to be: a foot right behind her would hide the mushroom she is reading.
+-- a place within hut_clearance of her is moved out to that distance, on
+-- the side it was already on. (not on the title, where there is no witch,
+-- only the place the hut walks after.)
+function clear_of_witch(x)
+ local her=witch.x+(witch.vx or 0)*hut_step_frames
+ if mode!="title" and abs(x-her)<hut_clearance then
+  x=her+sgn(x-her)*hut_clearance
+ end
+ return x
+end
+
+-- in a forest the hut stands on the forest's ground. away from one (the
+-- title), `ground_y` is a level line for its feet.
+function draw_hut(camera_x,ground_y)
  local x,turn=hut.body_x-camera_x,hut.turn
  local flipped,square=turn<0,abs(turn)
  -- the floor of the hut, which rides up and down a little as it goes
  -- and lifts as it turns
- local floor_y=(floor_base or 45)+sin(t()/2)*1.5+square*3
+ local floor_y=hut_floor+sin(t()/2)*1.5+square*3
  for foot in all(hut.feet) do
   local foot_x=foot.x-camera_x
   -- a stepping foot is lifted in an arc
@@ -171,10 +181,24 @@ function draw_hut(camera_x,ground_y,floor_base)
  if flipped then
   side_x,front_x=left+front_width,left
  end
- -- over each, the foot of the roof: the eave's own thatch drawn again
- -- up to the top of the screen. each wall's picture has three columns
- -- at its ends that are empty on some row; the ends that meet are left
- -- off, so that the walls join at the corner with no gap.
+ -- its roof: a low pitch of grey thatch, as wide as the walls are just
+ -- now, with a chimney on the side away from the front and smoke
+ -- drifting back from it
+ local eave_y,span=floor_y-52,(side_width+front_width)/100
+ for row=0,13 do
+  local half=(4+row*3.4)*span
+  rectfill(x-half,eave_y-13+row,x+half,eave_y-13+row,row%4==1 and 6 or 5)
+ end
+ local chimney_x=x-turn*21
+ rectfill(chimney_x-3,eave_y-16,chimney_x+3,eave_y,2)
+ for puff=0,2 do
+  local age=(t()/3+puff/3)%1
+  circfill(chimney_x-turn*age*14,eave_y-18-age*12,1+age*3,5)
+ end
+ -- under it, the foot of the roof: the eave's own thatch drawn again.
+ -- each wall's picture has three columns at its ends that are empty on
+ -- some row; the ends that meet are left off, so that the walls join at
+ -- the corner with no gap.
  sspr(0,64,45,3,side_x,floor_y-52,side_width,12,flipped)
  sspr(0,64,45,20,side_x,floor_y-40,side_width,40,flipped)
  sspr(51,64,29,3,front_x,floor_y-52,front_width,12,flipped)
@@ -202,5 +226,4 @@ function draw_hut(camera_x,ground_y,floor_base)
  if t()*10%4<1 then pal(7,10) end
  sspr(112,64,8,15,lamp_x-8,lamp_y,16,30)
  pal(7,7)
- return x,floor_y
 end

@@ -7,7 +7,7 @@ local function hut_beside_her()
  arena()
  hut.x=witch.x-hut_offset
  hut.body_x=hut.x
- for foot in all(hut.feet) do foot.x=hut.x+foot.hip*2 end
+ for foot in all(hut.feet) do foot.x=clear_of_witch(hut.x+foot.hip*4) end
 end
 
 cases={
@@ -79,6 +79,27 @@ cases={
    -- stretched
    return #landings>=2 and in_turn and spread<80,
     #landings.." landings in a second, a foot "..spread.." from its middle at the most"
+  end,
+ },
+ {
+  name="coming up to her where she stands, the hut never puts a foot down behind her",
+  buttons={},frames=420,
+  setup=function()
+   arena()
+   frames_left,nearest,was_stepping=3600,999,{}
+  end,
+  each=function()
+   for number,foot in ipairs(hut.feet) do
+    -- where each foot is at the moment it lands
+    if was_stepping[number] and foot.step==0 then
+     nearest=min(nearest,abs(foot.x-witch.x))
+    end
+    was_stepping[number]=foot.step>0
+   end
+  end,
+  check=function()
+   dump_screen("hut_astride")
+   return nearest>=hut_clearance-1,"the nearest footfall was "..nearest.." pixels from her"
   end,
  },
  {
@@ -166,7 +187,7 @@ cases={
   check=function()
    local feet=hut.feet
    return abs(witch.x-hut_offset-hut.x)<8
-    and feet[1].x<hut.body_x and feet[2].x>hut.body_x and feet[2].x-feet[1].x<50,
+    and feet[1].x<hut.body_x and feet[2].x>hut.body_x and feet[2].x-feet[1].x<80,
     "hut "..witch.x-hut.x.." pixels from her, feet at "..feet[1].x-hut.body_x
     .." and "..feet[2].x-hut.body_x.." from its body"
   end,
@@ -189,7 +210,7 @@ cases={
    -- the front, counting pixels of sky or of the black behind it
    local gaps,where=0,""
    for x=hut.body_x-witch.x+64-20,hut.body_x-witch.x+64+44 do
-    if pget(x,28)<2 then
+    if pget(x,46)<2 then
      gaps+=1
      where..=" "..flr(x)
     end
