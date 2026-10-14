@@ -11,6 +11,7 @@ log_name="log_title"
 #include game/potion.lua
 #include game/effects.lua
 #include game/title.lua
+#include stub_victory.lua
 #include game/main.lua
 #include dump.lua
 #include harness.lua

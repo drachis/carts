@@ -68,10 +68,6 @@ function level_text()
   ..(level<unlocked and "\148" or "  ")
 end
 
--- what a recipe brews is settled by what went into it
-potion_colours=split"8,9,10,11,12,14,13,7"
-potion_names=split"crimson draught,amber tonic,golden elixir,green brew,blue philtre,rose cordial,violet tincture,moonlight essence"
-
 function end_run(brewed)
  mode,mode_frames=brewed and "brewed" or "cold",0
  run_frames=level_seconds*60-frames_left
@@ -87,26 +83,8 @@ function end_run(brewed)
  end
  local kinds=0
  for slot in all(recipe) do kinds+=slot.kind end
- potion=kinds%8+1
+ potion,potion_kinds,potion_quick=kinds%8+1,kinds,run_frames<=level_par[level]*60
  sfx(brewed and 2 or 5)
-end
-
--- the victory, by mode_frames: the pot boils over in the potion's colour
--- for boil_frames, then goes up in a burst and the bottle rises out of it
--- to the middle of the screen, and then the words come
-boil_frames,words_frame,again_frame=70,115,150
-
-function update_victory()
- local x,y=pot_mouth()
- local colour=potion_colours[potion]
- if mode_frames<boil_frames and mode_frames%3==0 then
-  burst(x,y,3,colour,1.4)
- elseif mode_frames==boil_frames then
-  burst(x,y,40,colour,2.5)
-  burst(x,y,15,7,1.5)
-  shake=16
-  sfx(4)
- end
 end
 
 function _update60()
@@ -207,44 +185,6 @@ function draw_cold()
  -- try again, or pick another level that is unlocked
  print(level_text(),42,66,10)
  print("\151 to try it",38,80,6)
-end
-
--- `pot_x` is where the pot is on the screen
-function draw_victory(pot_x)
- local colour=potion_colours[potion]
- if mode_frames>=boil_frames then
-  -- the bottle, drawn blue and shown in the potion's colour, rising
-  -- from the pot to the middle of the screen at twice its size
-  local share=min((mode_frames-boil_frames)/40,1)
-  local pot_y=clearing_row*8+view_drop-40
-  local x,y=pot_x+(64-pot_x)*share,pot_y+(20-pot_y)*share
-  pal(12,colour)
-  sspr(80,64,16,16,x-16,y,32,32)
-  pal(12,12)
-  -- and a ring of glints going round it
-  for glint=1,6 do
-   local angle=t()/3+glint/6
-   pset(x+cos(angle)*24,y+16+sin(angle)*20,7)
-  end
- end
- if mode_frames>=words_frame then
-  rectfill(10,60,117,110,0)
-  rect(10,60,117,110,colour)
-  print_centred("you brewed a",64,7)
-  print_centred(potion_names[potion],72,colour)
-  -- green when it beat the level's par
-  print_centred("in "..seconds_text(run_frames).." par "..level_par[level].."\147",82,
-   run_frames<=level_par[level]*60 and 11 or 7)
-  if new_best then
-   print_centred("your fastest brew",90,10)
-  else
-   print_centred("best "..seconds_text(best_frames),90,6)
-  end
-  if mode_frames>again_frame then
-   print(level<unlocked and "\151 on to level "..level+1
-    or "\151 brew another",30,101,6)
-  end
- end
 end
 
 function _draw()

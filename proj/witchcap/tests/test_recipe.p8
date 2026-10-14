@@ -10,7 +10,8 @@ log_name="log_recipe"
 #include game/hut.lua
 #include game/potion.lua
 #include game/effects.lua
-#include game/title.lua
+#include stub_title.lua
+#include game/victory.lua
 #include game/main.lua
 #include dump.lua
 #include harness.lua

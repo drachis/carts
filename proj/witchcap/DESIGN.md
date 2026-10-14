@@ -55,7 +55,8 @@ Yaga's hut lumbering along behind for company.
 | `potion.lua` | The recipe, picking, poison and its dose, delivering to the cauldron |
 | `effects.lua` | Sparks, the shake of the view, mushrooms flying to the pot, the poison trip |
 | `title.lua` | The title screen, as pieces each drawn by a function of its own |
-| `main.lua` | Modes, the loop, levels, HUD, victory and failure screens |
+| `victory.lua` | The brewed potion: its colour, bottle, strangeness and mood, and the sequence that shows it off |
+| `main.lua` | Modes, the loop, levels, HUD and the failure screen |
 
 ## The game
 
@@ -144,6 +145,13 @@ Yaga's hut lumbering along behind for company.
 - **Victory:** the pot boils over in the potion's colour, bursts, and a
   bottle rises to the middle of the screen: one of eight potions, named
   and coloured by what went in, with the time taken and the level's best.
+  What went in also picks its bottle, one of five shapes, and a
+  strangeness: none, the bottle walking on little hen's legs, an eye
+  inside that looks about and blinks, or a mushroom of the recipe
+  floating in it. Under par it is lively: full to the shoulder, bobbing,
+  its bubbles quick; over par, drowsy: half full, swaying, its bubbles
+  slow, and it says so in its name. `test_potions` draws them all
+  (potions.png).
 - **Failure:** "the pot went cold", how many were in the pot, the level
   picker, and X to try.
 - **The clock** is the moon, top right, waning like the moon with the
@@ -255,7 +263,9 @@ cost characters and no tokens, so `run_tests.py` first writes the game's
 modules without comments, blank lines or indents to `tests/game/` (not in
 git), and the test carts include those; the game keeps its comments.
 Tokens are then what limits a test cart: each has the game's tokens and
-about 1700 more for its cases, which is why the tests are in ten carts.
+a share for its cases. Carts that never show the title or a brewed
+potion include `tests/stub_title.lua` and `tests/stub_victory.lua` in place
+of `title.lua` and `victory.lua`, which saves them about 700 tokens.
 
 `py plot_legs.py`, after a run, draws `legs.png` from the back and forth
 case of `test_turns`: where the witch, the hut's body and each foot are,

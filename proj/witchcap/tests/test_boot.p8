@@ -11,6 +11,7 @@ log_name="log_boot"
 #include game/potion.lua
 #include game/effects.lua
 #include game/title.lua
+#include game/victory.lua
 #include game/main.lua
 #include dump.lua
 #include test_boot.lua
