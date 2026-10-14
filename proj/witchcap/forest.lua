@@ -93,10 +93,31 @@ function draw_backdrop(camera_x,moon)
  pal(2,0)
  for tree=flr(scroll*3/128),flr(scroll*3/128)+4 do
   local seed=(tree%12+12)%12+1
-  local kind,x=seed%4+1,tree*128/3-scroll
-  local top=40+seed%3*11+split"14,0,-8,0"[kind]
-  sspr(split"0,24,48,24"[kind],88,24,22,x-24,top,48,44,seed%3==0)
-  rectfill(x-3,top+44,x+3,127,0)
+  local x,top=tree*128/3-scroll,40+seed%3*11
+  if seed%4==0 then
+   local half=16+seed%3*4
+   rectfill(x-3,top+14,x+3,127,0)
+   sspr(24,88,41,16,x-half,top+2,half*2+1,16)
+  elseif seed%4==2 then
+   for offset=-3,3 do
+    line(x+offset,127,x+offset/3,top-8,0)
+   end
+   for fork=0,3 do
+    sspr(0,107,20,21,x-fork%2*19,top+fork*10-14,20,21,fork%2>0)
+   end
+  else
+   local crown=x+seed%5*2-4
+   for offset=-5,5 do
+    line(x+offset,127,crown+offset/4,top,0)
+   end
+   for side=-1,1,2 do
+    local limb_x,limb_y=crown+side*(13+(seed+side)%3*4),top-2-(seed+side)%4*2
+    line(crown,top+8,limb_x,limb_y,0)
+    line(crown,top+9,limb_x,limb_y+1,0)
+    sspr(0,88,24,17,limb_x-12,limb_y-3,24,17,side<0)
+   end
+   sspr(0,88,24,17,crown-12,top-5)
+  end
  end
  pal()
  for bat=1,4 do

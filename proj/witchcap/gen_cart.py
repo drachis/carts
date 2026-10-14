@@ -596,27 +596,28 @@ def build_gfx():
     stamp(sheet, rows_of(HUT_FOOT_HALF, 16), 156)
     stamp(sheet, rows_of(HUT_FOOT_CLENCHED, 16), 172)
     stamp(sheet, rows_of(HUT_LAMP, 11), 142)
-    # the backdrop's trees, three 24 by 40 side by side from (0,88), drawn
-    # black at twice the size: a toadstool, a mossy swamp tree, a dead tree
-    for y, row in enumerate(build_backdrop_trees()):
-        sheet[88 + y][0:72] = row
+    # the parts of the backdrop's trees, drawn black at their own size:
+    # a clump of moss (0,88) 24 by 17, a toadstool's cap (24,88) 41 by 16,
+    # and a dead tree's fork (0,107) 20 by 21
+    for y, row in enumerate(build_backdrop_parts()):
+        sheet[88 + y][0:80] = row
     return ["".join(row) for row in sheet]
 
 
-def build_backdrop_trees():
-    """The backdrop's three trees, each 24 wide and 40 tall, in colour 2.
+def build_backdrop_parts():
+    """The parts forest.lua builds the backdrop's trees from, in colour 2.
 
-    forest.lua draws them black (pal 2 to 0) at twice their size, the trunk
-    running on below the ground: a toadstool the size of a tree, its cap
-    and gills; a swamp tree, its trunk narrowing as it rises to a crown,
-    two limbs off it, and moss hanging in strands from limbs and crown;
-    and a dead tree with forked bare branches.
+    Each is drawn as forest.lua once drew it line by line, at full size: a
+    clump of moss, an oval 23 by 7 with strands hanging from it; the cap of
+    a toadstool, the top half of an oval 41 wide, with gills under it; and
+    a fork of a dead tree's branch, reaching right (flipped for the left).
+    The trunks and limbs stay lines in forest.lua.
     """
-    rows = [["0"] * 72 for _ in range(40)]
+    rows = [["0"] * 80 for _ in range(40)]
 
     def dot(x, y):
         x, y = round(x), round(y)
-        if 0 <= x < 72 and 0 <= y < 40:
+        if 0 <= x < 80 and 0 <= y < 40:
             rows[y][x] = "2"
 
     def line(x0, y0, x1, y1):
@@ -624,45 +625,25 @@ def build_backdrop_trees():
         for step in range(int(steps) + 1):
             dot(x0 + (x1 - x0) * step / steps, y0 + (y1 - y0) * step / steps)
 
-    def trunk(middle, top, bottom_half, top_half):
-        for y in range(top, 40):
-            half = top_half + (bottom_half - top_half) * (y - top) / (39 - top)
-            for x in range(72):
-                if abs(x + 0.5 - middle) <= half:
-                    rows[y][x] = "2"
-
-    def moss(x, y, seed):
-        for across in range(-5, 6):
-            for down in range(-1, 2):
-                if (across / 5.5) ** 2 + (down / 1.6) ** 2 <= 1:
-                    dot(x + across, y + down)
-        for strand in range(-5, 6, 2):
-            line(x + strand, y, x + strand, y + 2 + (strand * 7 + seed * 5) % 5)
-
-    # the toadstool: an upper half of an oval for its cap, gills under it,
-    # and a straight stem
-    for across in range(-11, 12):
-        for down in range(-6, 1):
-            if (across / 11.5) ** 2 + (down / 6.5) ** 2 <= 1:
-                dot(12 + across, 6 + down)
-    for gill in range(-9, 10, 2):
-        line(12 + gill, 6, 12 + gill, 7)
-    trunk(12, 6, 1.6, 1.6)
-    # the swamp tree
-    trunk(36, 4, 2.7, 0.8)
-    for side in (-1, 1):
-        line(36, 8, 36 + side * 8, 2)
-        line(36, 9, 36 + side * 8, 3)
-        moss(36 + side * 8, 2, side)
-    moss(36, 3, 0)
-    # the dead tree
-    trunk(60, 0, 2, 0.5)
-    for fork, y in enumerate((3, 9, 15, 21)):
-        side = 1 if fork % 2 else -1
-        reach = 4 + fork % 3
-        line(60, y + 4, 60 + side * reach, y - 1)
-        line(60 + side * reach, y - 1, 60 + side * (reach + 2), y - 5)
-        line(60 + side * reach * 0.6, y + 1, 60 + side * reach * 0.5, y - 4)
+    # moss, its oval centred on (12,3)
+    for y in range(7):
+        for x in range(24):
+            if ((x - 12) / 11.5) ** 2 + ((y - 3) / 3.5) ** 2 <= 1:
+                dot(x, y)
+    for strand in range(0, 21, 3):
+        line(2 + strand, 3, 2 + strand, 8 + (strand * 7 + 5) % 10)
+    # a toadstool's cap, its middle at (44,12), and its gills
+    for y in range(13):
+        for across in range(-20, 21):
+            if (across / 20.5) ** 2 + ((y - 12) / 12.5) ** 2 <= 1:
+                dot(44 + across, y)
+    for gill in range(-17, 18, 4):
+        line(44 + gill, 12, 44 + gill, 14)
+    # a dead tree's fork, from the trunk at (0,19+12) reaching right
+    reach = 14
+    line(0, 39, reach, 28)
+    line(reach, 28, reach * 1.3, 19)
+    line(reach * 0.6, 32, reach * 0.5, 22)
     return ["".join(row) for row in rows]
 
 
