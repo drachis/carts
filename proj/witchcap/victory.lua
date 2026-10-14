@@ -32,11 +32,10 @@ boil_frames,words_frame,again_frame=70,115,150
 
 function update_victory()
  local x,y=pot_mouth()
- local colour=potion_colour
  if mode_frames<boil_frames and mode_frames%3==0 then
-  burst(x,y,3,colour,1.4)
+  burst(x,y,3,potion_colour,1.4)
  elseif mode_frames==boil_frames then
-  burst(x,y,40,colour,2.5)
+  burst(x,y,40,potion_colour,2.5)
   burst(x,y,15,7,1.5)
   shake=16
   sfx(4)
@@ -46,19 +45,15 @@ end
 potion_shapes={{12,11,6},{7,12,9},{15,8,5},{10,11,10},{12,9,7}}
 
 function draw_potion(x,y,size)
- size=size or 1
  local half,tall,neck=unpack(potion_shapes[potion_kinds%5+1])
  half,tall,neck=half*size,tall*size,neck*size
  local odd,quick,thin,now=potion_kinds%4,potion_quick,1+potion_kinds%3,t()+x/37+y/53
  x+=quick and 0 or sin(now/5)*3
  y+=(quick and sin(now*1.5)*2 or 0)-(odd==1 and 8*size or 0)
- local body_y=y+neck+3
+ local body_y,leg=y+neck+3,size*0.45
  local bottom=body_y+tall*2
- local leg=size*0.45
  local skin=split(split("14,4,2|11,3,1|6,5,13","|")[potion_kinds\4+1])
- pal(14,skin[1])
- pal(4,skin[2])
- pal(2,skin[3])
+ for part,colour in ipairs(split"14,4,2") do pal(colour,skin[part]) end
  if odd==0 then
   draw_feathers(x+half*0.6,body_y+tall,-1,leg*1.2)
  elseif odd==1 then
@@ -69,9 +64,9 @@ function draw_potion(x,y,size)
   end
  end
  pal()
- ovalfill(x-half-2,body_y-2,x+half+2,bottom+2,0)
- ovalfill(x-half-1,body_y-1,x+half+1,bottom+1,7)
- ovalfill(x-half,body_y,x+half,bottom,1)
+ for edge=2,0,-1 do
+  ovalfill(x-half-edge,body_y-edge,x+half+edge,bottom+edge,split"1,7,0"[edge+1])
+ end
  local surface=body_y+tall*(quick and 0.4 or 1)+sin(now*thin/2)*1.5
  clip(0,surface,128,128)
  ovalfill(x-half,body_y,x+half,bottom,potion_colour)
@@ -120,7 +115,7 @@ function draw_victory(pot_x)
    fillp()
   end
   draw_moon(frames_left/60/level_seconds,x,y+20,31)
-  draw_potion(x,y)
+  draw_potion(x,y,1)
  end
  if mode_frames>=words_frame then
   local name=(potion_quick and "lively " or "drowsy ")..potion_colour_words[potion_slot].." "..potion_types[potion_kinds+1]
