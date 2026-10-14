@@ -124,7 +124,10 @@ Yaga's hut lumbering along behind for company.
     from anything else. A right mushroom picked then is eaten and
     poisons her like any other, and a mushroom the recipe does not want
     turns into one somewhere in the forest, so the recipe can still be
-    finished once her head has cleared.
+    finished once her head has cleared. And the world will not stay in
+    place away from her: the ground towards the edges of the screen is
+    out of its shape and rippling, and settles into place as she comes
+    near it, as the forest does when she first arrives from the title.
 - **From the title** the hut stays where it was on the screen, mid-step,
   and the ground starts level and takes its shape in a ripple running
   out from her, the mushrooms coming up with it. Between runs, too, the
@@ -290,6 +293,9 @@ frame by frame, with a foot bright while it is in the air.
   never putting a foot down behind her, not
   stirring for a small move of hers, lifting its body over higher
   ground, its lantern trailing and swinging to rest.
+- `test_title`: the hut walking on the title, one foot past the other;
+  coming from the title into the forest; its lantern trailing and
+  swinging to rest.
 - `test_turns`: the hut walking back and forth (a screen's width left, a
   screen's width right, then ever shorter ways) with never both feet off
   the ground, turning, showing its front, catching up and standing

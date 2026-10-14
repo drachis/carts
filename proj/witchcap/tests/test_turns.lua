@@ -18,32 +18,6 @@ local to_and_fro,turning_points={},split"-128,0,-64,-32,-48,-40"
 
 cases={
  {
-  name="on the title the hut walks, one foot out ahead and then the other past it (logged as title_legs lines)",
-  buttons={},frames=300,
-  setup=function()
-   mode="title"
-   reset_title()
-   title_landings,passed_by,was_up=0,0,{}
-  end,
-  each=function()
-   local a,b=hut.feet[1],hut.feet[2]
-   printh("title_legs 0 "..witch.x.." "..hut.x.." "..hut.body_x.." "
-    ..hut.turn.." "..a.x.." "..a.step.." "..b.x.." "..b.step)
-   for number,foot in ipairs(hut.feet) do
-    -- each landing, and whether it came down ahead of the other foot
-    if was_up[number] and foot.step==0 then
-     title_landings+=1
-     if foot.x>hut.feet[3-number].x then passed_by+=1 end
-    end
-    was_up[number]=foot.step>0
-   end
-  end,
-  check=function()
-   return title_landings>4 and passed_by==title_landings,
-    passed_by.." of "..title_landings.." steps came down past the other foot"
-  end,
- },
- {
   name="walking back and forth: where the legs go (logged as legs lines for plot_legs.py)",
   buttons=to_and_fro,frames=660,
   setup=function()
@@ -135,37 +109,6 @@ cases={
   check=function()
    dump_screen("hut")
    return stat(7)==60,stat(7).." frames a second, cpu "..frame_cpu
-  end,
- },
- {
-  name="from the title the hut is where it was on the screen, and the ground ripples out from her into its shape",
-  buttons={},frames=100,every_frame=true,
-  setup=function()
-   level,unlocked=5,5
-   reset_title()
-   on_title=hut.body_x-(witch.x-title_view)
-   start_run("title")
-   in_forest=hut.body_x-(witch.x-64)
-   -- somewhere near her that is not level with the clearing
-   uneven=nil
-   for x=witch.x-120,witch.x+120,8 do
-    if ground_top(x)!=clearing_row*8 then uneven=x end
-   end
-   level_at_first=uneven and unsettled(uneven)+ground_top(uneven)
-  end,
-  each=function()
-   if intro==25 then dump_screen("ripple_in") end
-  end,
-  check=function()
-   -- and it stops beside her: it does not stride off or turn about
-   local now=hut.body_x-(witch.x-64)
-   return abs(on_title-in_forest)<0.01 and abs(now-(64-hut_offset))<hut_lazy+4
-    and hut.facing==1 and uneven
-    and level_at_first==clearing_row*8 and unsettled(uneven)==0,
-    "the hut at "..on_title.." on the title, "..in_forest
-    .." in the forest and "..now.." when it had stopped; ground at "..tostr(uneven).." began at height "
-    ..tostr(level_at_first).." and is now "..tostr(uneven and unsettled(uneven))
-    .." out of place"
   end,
  },
  {

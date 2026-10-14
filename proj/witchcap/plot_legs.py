@@ -23,7 +23,7 @@ SCALE = 3
 
 def read_rows(tag):
     rows = []
-    with open(os.path.join(HERE, "tests", "log_turns.p8l")) as log:
+    with open(os.path.join(HERE, "tests", "log_turns.p8l" if tag == "legs" else "log_title.p8l")) as log:
         for line in log:
             if line.startswith(tag + " "):
                 rows.append([float(value) for value in line.split()[1:]])

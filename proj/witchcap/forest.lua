@@ -232,15 +232,24 @@ end
 -- the ripple reaches it, it is level with the clearing; then it goes to
 -- its own height and a little past, and settles. `intro` is the frames
 -- since she arrived from the title (start_run), and large otherwise.
+-- and while she is confused (six doses and more), the world is never
+-- quite in place away from her: ground towards the edges of the screen
+-- is out of its shape and rippling, and settles into place as she comes
+-- near it.
 intro=999
 
 function unsettled(x)
- local settled=mid((intro-abs(x-witch.x)/2)/20,1)
- return (clearing_row*8-ground_top(x))*(1-settled)*cos(settled*0.75)
+ local away,wave=abs(x-witch.x),0
+ local settled=mid((intro-away/2)/20,1)
+ if witch.confused then
+  settled=min(settled,mid(2.3-away/28,1))
+  wave=sin(t()+x/32)*4
+ end
+ return ((clearing_row*8-ground_top(x))*cos(settled*0.75)+wave)*(1-settled)
 end
 
 function draw_forest(camera_x)
- if intro<90 then
+ if intro<90 or witch.confused then
   -- a column at a time, each as far out of place as it still is
   for column=camera_x\8,camera_x\8+16 do
    map((column+3840)%128,0,column*8,unsettled(column*8+4),1,16)
@@ -292,7 +301,7 @@ function draw_mushrooms()
   -- in the ripple from the title a mushroom comes up with its ground,
   -- and is not there until the ripple is
   local x,sunk=near(mushroom.x),0
-  if intro<90 then sunk=unsettled(x) end
+  if intro<90 or witch.confused then sunk=unsettled(x) end
   if intro>abs(x-witch.x)/2 then
    spr(63+shown+beat%2\1*32,x-4,mushroom.y-8-hop(beat)+sunk)
   end
