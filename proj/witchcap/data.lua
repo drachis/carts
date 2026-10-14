@@ -1,6 +1,3 @@
--- data.lua : tuning, as text parsed at boot. speeds are pixels a frame
--- at 60 frames a second.
-
 function parse_record(text,separator,into)
  local record=into or {}
  for line in all(split(text,separator or "\n")) do
@@ -54,15 +51,6 @@ hut_thigh=11
 smoke_frames=300
 ]],nil,_ENV)
 
--- the level_ rows are lists, one number for each of the nine levels: how
--- many mushrooms the recipe wants, how many imposters (other forms of
--- the wanted mushrooms' families) grow, and the par, a time in seconds
--- to beat. the rest of a forest's 22 mushrooms are of families the
--- recipe does not use, and plainly something else. every level has the
--- same clock, level_seconds. the pars are about twice what the bot in
--- tests/pace.lua takes on foot, stopping 3/4 of a second at each
--- mushroom (5 17 21 27 29 29 29 29 29 seconds), and less than twice for
--- the last three levels, which differ only in their pars.
 level_wanted=split(level_wanted)
 level_imposters=split(level_imposters)
 level_par=split(level_par)

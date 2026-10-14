@@ -4,15 +4,15 @@ __lua__
 -- test_potions.p8 : run it with: py run_tests.py
 -- everything this cart prints goes to tests/log_potions.p8l
 log_name="log_potions"
-#include game/data.lua
-#include game/forest.lua
-#include game/witch.lua
-#include game/hut.lua
-#include game/potion.lua
-#include game/effects.lua
+#include ../data.lua
+#include ../forest.lua
+#include ../witch.lua
+#include ../hut.lua
+#include ../potion.lua
+#include ../effects.lua
 #include stub_title.lua
-#include game/victory.lua
-#include game/main.lua
+#include ../victory.lua
+#include ../main.lua
 #include dump.lua
 
 #include test_potions.lua

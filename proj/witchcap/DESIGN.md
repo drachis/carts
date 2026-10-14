@@ -268,15 +268,15 @@ PICO-8's message. A cart that never prints "started" has not loaded, and
 fails after 20 seconds. The case runner in `tests/harness.lua` plays four
 frames of the game for each frame PICO-8 shows.
 
-A test cart is the whole game and its tests together, and PICO-8 holds a
-cart to 8192 tokens and to 65535 characters of source. The game's comments
-cost characters and no tokens, so `run_tests.py` first writes the game's
-modules without comments, blank lines or indents to `tests/game/` (not in
-git), and the test carts include those; the game keeps its comments.
-Tokens are then what limits a test cart: each has the game's tokens and
-a share for its cases. Carts that never show the title or a brewed
-potion include `tests/stub_title.lua` and `tests/stub_victory.lua` in place
-of `title.lua` and `victory.lua`, which saves them about 700 tokens.
+PICO-8 holds a cart to 8192 tokens and to 65535 characters of source, and
+comments cost characters, so the Lua has none: the notes on the code are
+in `CODE_NOTES.md`, each headed with the module and line it is about, and
+`run_tests.py` fails if a comment turns up in a module. A test cart is the
+whole game and its tests together, so tokens are what limit it: each has
+the game's tokens and a share for its cases. Carts that never show the
+title or a brewed potion include `tests/stub_title.lua` and
+`tests/stub_victory.lua` in place of `title.lua` and `victory.lua`, which
+saves them about 1000 tokens.
 
 `py plot_legs.py`, after a run, draws `legs.png` from the back and forth
 case of `test_turns`: where the witch, the hut's body and each foot are,

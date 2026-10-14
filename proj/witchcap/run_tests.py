@@ -1,6 +1,6 @@
 """run_tests.py - run a PICO-8 project's test carts, all at once, and save their screenshots.
 
-usage: py run_tests.py [--no-comments] [cart ...]
+usage: py run_tests.py [cart ...]
 
 Run it in the project folder. With no carts named it runs every
 tests/test_*.p8. Set PICO8 to the pico8 executable if it is not in the
@@ -8,8 +8,9 @@ default location.
 
 What it does:
   * runs gen_cart.py first, if the project has one (art, map, generated data);
-  * writes the game's modules without their comments to tests/game/, which
-    the test carts include, to keep each under PICO-8's 65535 characters;
+  * fails at once if a game module has a Lua comment: comments cost
+    characters (PICO-8 holds a cart to 65535), so they live in
+    CODE_NOTES.md, headed with the module and line they are about;
   * starts every cart at the same time with `pico8 -run`, each in a PICO-8
     window of its own, so the run takes as long as the slowest cart and
     not the sum of them. A window for each cart will open over whatever is
@@ -24,8 +25,6 @@ What it does:
     through a pipe crashed unpredictably;
   * stops only the PICO-8s it started;
   * turns any screen a cart dumped (tests/dump.lua) into <name>.png;
-  * with --no-comments, fails if a game module has a Lua comment (for
-    projects that keep notes in CODE_NOTES.md to save characters).
 
 Results are printed in cart order once every cart has finished. Exits
 non-zero if any cart failed. One run a cart, no retries.
@@ -141,24 +140,6 @@ def comments_in_modules():
     return found
 
 
-def strip_modules():
-    """Write the game's modules, without comments, to tests/game/ for the test carts.
-
-    A test cart is the whole game and its tests together, and PICO-8 holds
-    a cart to 65535 characters of source as well as 8192 tokens. The game's
-    comments and indents cost characters and no tokens, so the test carts
-    include these stripped copies (#include game/<module>.lua) and the
-    game itself keeps its comments. Whole-line comments, blank lines and
-    leading spaces go; nothing inside a [[ ]] string is touched.
-    """
-    folder = os.path.join(HERE, "tests", "game")
-    os.makedirs(folder, exist_ok=True)
-    for module in sorted(glob.glob(os.path.join(HERE, "*.lua"))):
-        with open(os.path.join(folder, os.path.basename(module)), "w", encoding="utf-8",
-                  newline="\n") as handle:
-            handle.write(stripped(module))
-
-
 def stripped(module):
     """A module's Lua without whole-line comments, blank lines or leading spaces.
 
@@ -181,19 +162,16 @@ def stripped(module):
 
 
 def main(argv):
-    if "--no-comments" in argv:
-        argv.remove("--no-comments")
-        commented = comments_in_modules()
-        if commented:
-            print("FAIL: comments in the Lua; they belong in CODE_NOTES.md: " + ", ".join(commented))
-            return 1
+    commented = comments_in_modules()
+    if commented:
+        print("FAIL: comments in the Lua; they belong in CODE_NOTES.md: " + ", ".join(commented))
+        return 1
     if os.path.exists(os.path.join(HERE, "gen_cart.py")):
         gen = subprocess.run([sys.executable, "gen_cart.py"], cwd=HERE, text=True, capture_output=True)
         print(gen.stdout.strip())
         if gen.returncode != 0:
             print(gen.stderr)
             return 1
-    strip_modules()
     carts = argv or sorted(os.path.relpath(path, HERE)
                            for path in glob.glob(os.path.join(HERE, "tests", "test_*.p8")))
     if not carts:

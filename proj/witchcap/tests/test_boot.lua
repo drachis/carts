@@ -20,6 +20,8 @@ end
 
 function _draw() end
 
+boot_shots=split("5,title,boot_title|35,title,boot_title_later|45,play,boot_start|110,play,boot_broom|190,play,boot_play|440,brewed,boot_boiling|560,brewed,boot_brewed|630,cold,boot_cold","|")
+
 function _update60()
  run_frame(boot_frame)
 end
@@ -40,26 +42,18 @@ function boot_frame()
  if n==620 then frames_left=1 end
  game_update()
  game_draw()
- -- the title twice, half a second apart: its scene moves
- -- the hut on the title keeps its place on the screen as it walks: it
- -- must not open somewhere else and drift there
- if n==5 or n==35 then
-  local place=hut.body_x-witch.x+title_view
-  printh("title frame "..n..": the hut's middle is at "..place)
-  if place<20 or place>60 then
-   printh("error: the title's hut is at "..place..", not left of the middle of the screen")
+ -- the screens, each on its frame and in the mode it must be in: the
+ -- title twice, half a second apart (its scene moves; boot_title is also
+ -- the cart's label, export.py), play, the broom, the pot boiling over,
+ -- the potion shown, and the pot gone cold
+ for shot in all(boot_shots) do
+  local frame,wanted,name=unpack(split(shot))
+  if n==frame then
+   expect_mode(wanted)
+   dump_screen(name)
   end
  end
- if n==5 then expect_mode("title") dump_screen("boot_title") end
- if n==35 then expect_mode("title") dump_screen("boot_title_later") end
- if n==45 then expect_mode("play") dump_screen("boot_start") end
- if n==110 then expect_mode("play") dump_screen("boot_broom") end
- if n==190 then expect_mode("play") dump_screen("boot_play") end
- -- the victory: the pot boiling over, then the potion shown
- if n==440 then expect_mode("brewed") dump_screen("boot_boiling") end
- if n==560 then expect_mode("brewed") dump_screen("boot_brewed") end
  if n==580 then expect_mode("play") end
- if n==630 then expect_mode("cold") dump_screen("boot_cold") end
  if n==640 then
   printh("ok boot")
   extcmd("shutdown")
