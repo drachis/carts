@@ -1,5 +1,5 @@
 function reset_title()
- witch,cabinet_open,cabinet_row,cabinet_y,cabinet_door,cabinet_page={x=cauldron_x},false,0,0,1,level
+ witch,cabinet_open,cabinet_row,cabinet_y,cabinet_door,cabinet_page,cabinet_next={x=cauldron_x},false,0,0,1,level,level
  count_stars()
  reset_hut()
  local start=witch.x-title_pace*hut_keenness
@@ -14,12 +14,12 @@ function update_title()
  witch.x+=title_pace
  update_hut()
  if btnp(4) then cabinet_open=not cabinet_open end
- cabinet_door=mid(0,cabinet_door+(cabinet_open and -0.06 or 0.06),1)
  if cabinet_open then
   cabinet_row=mid(0,cabinet_row+axis(2,3),cabinet_last or 0)
-  local page=mid(1,cabinet_page+axis(0,1),9)
-  if page!=cabinet_page then cabinet_page,cabinet_row=page,0 end
+  cabinet_next=mid(1,cabinet_next+axis(0,1),9)
  end
+ cabinet_door=mid(0,cabinet_door+((cabinet_open and cabinet_next==cabinet_page) and -0.06 or 0.06),1)
+ if cabinet_door==1 then cabinet_page,cabinet_row,cabinet_y=cabinet_next,0,0 end
 end
 
 function draw_title_hut(camera_x)

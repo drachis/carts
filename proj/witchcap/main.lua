@@ -165,7 +165,7 @@ end
 function _draw()
  pal()
  if mode=="title" then
-  if cabinet_door<1 then draw_cabinet() else draw_title() end
+  if cabinet_open or cabinet_door<1 then draw_cabinet() else draw_title() end
   return
  end
  local camera_x=witch.x-64
