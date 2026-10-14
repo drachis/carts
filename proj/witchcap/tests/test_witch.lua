@@ -160,15 +160,57 @@ cases={
   end,
  },
  {
-  name="the poison's sway never shows what is under the ground",
+  name="poison ripples the picture, and never shows what is under the ground",
   buttons={},frames=120,every_frame=true,
   setup=function()
    arena()
    witch.poison=poison_frames
+   rippled=0
+  end,
+  each=function()
+   -- her dress is lavender and 12 pixels wide in the middle of the
+   -- screen; lavender five pixels to either side of it is her, moved
+   if pget(54,100)==13 or pget(73,100)==13 then rippled+=1 end
   end,
   check=function()
-   return bare_frames==0,
-    "the bottom of the screen was not ground on "..bare_frames.." frames of 120"
+   dump_screen("trip")
+   return bare_frames==0 and rippled>10,
+    "her dress was seen out of place on "..rippled.." frames of 120; the bottom of the screen was not ground on "..bare_frames
+  end,
+ },
+ {
+  name="a wrong mushroom on top of another is a bigger dose, and a later one is not",
+  buttons={},frames=1,
+  setup=function()
+   arena()
+   recipe={{kind=1,state=0}}
+   witch.x=300
+   doses=""
+   -- three in a row, then one after the poison has worn off
+   for bite=1,4 do
+    if bite==4 then witch.poison=0 end
+    grow(6)
+    pick_mushroom()
+    doses..=witch.dose
+   end
+  end,
+  check=function()
+   dump_screen("trip_strong")
+   return doses=="1231","the doses went "..doses
+  end,
+ },
+ {
+  name="unpoisoned, nothing ripples",
+  buttons={},frames=60,every_frame=true,
+  setup=function()
+   arena()
+   rippled=0
+  end,
+  each=function()
+   if pget(54,100)==13 or pget(73,100)==13 then rippled+=1 end
+  end,
+  check=function()
+   return rippled==0,"her dress was seen out of place on "..rippled.." frames of 60"
   end,
  },
  {

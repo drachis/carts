@@ -225,12 +225,6 @@ function _draw()
   return
  end
  local camera_x=witch.x-64
- -- poison turns the night sky green and sets the view swaying from side
- -- to side; up and down would show what is under the ground
- if witch.poison>0 then
-  pal(1,3,1)
-  camera_x+=sin(t()*2)*3
- end
  cls(1)
  -- from the back: stars, the moon, the trees and far bats; then the hut;
  -- then the world; then the leaves and bats nearest the eye
@@ -248,6 +242,8 @@ function _draw()
  end
  camera()
  draw_foreground(camera_x)
+ -- what poison does to all of that, before the status bar goes over it
+ draw_trip()
  draw_hud()
  if mode=="brewed" then
   draw_victory(near(cauldron_x)-camera_x)

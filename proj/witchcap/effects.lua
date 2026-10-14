@@ -31,7 +31,8 @@ function update_effects()
  shake=max(shake-1)
  -- the mushrooms' dance: two beats a second, and six while she is
  -- poisoned, when they are that much harder to tell apart
- dance+=witch.poison>0 and dance_poisoned or dance_pace
+ -- (and faster again for each dose)
+ dance+=witch.poison>0 and dance_poisoned*witch.dose or dance_pace
  for spark in all(sparks) do
   spark.x+=spark.vx
   spark.y+=spark.vy
@@ -65,4 +66,40 @@ function draw_effects()
     flight.y+(pot_y-flight.y)*share-4+sin(share/2)*20)
   end
  end
+end
+
+-- poison is a short trip. for as long as it lasts, swelling in and dying
+-- away again, rings of colour spread from the witch, the picture ripples,
+-- and the sky and the grass change colour. the status bar is drawn after
+-- this and is left alone, so the recipe can still be read.
+trip_sky=split"2,3,13,3"
+trip_grass=split"12,14,10,11"
+
+function draw_trip()
+ -- none at either end of the poison, all of it in the middle; and as
+ -- many times over as the dose she has taken
+ local strength=-sin(witch.poison/poison_frames/2)*witch.dose
+ if strength<=0 then return end
+ -- three rings for each dose, closer together
+ for ring=1,witch.dose*3 do
+  circ(64,witch.y+view_drop-8,(t()+ring/witch.dose/2)%1.5*50,
+   8+(t()*4+ring*3)\1%7)
+ end
+ -- the ripple: every row of the screen above the status bar is slid
+ -- sideways, off one end and back on at the other, by a wave that runs
+ -- down the screen. a byte of the screen is two pixels (manual, memory
+ -- layout), so a row moves by twos; 0x4300 is spare memory to hold the
+ -- row while it is put back.
+ for y=0,116 do
+  local slide=((sin(t()+y/40)*strength*trip_wave)\1+64)%64
+  local row=0x6000+y*64
+  memcpy(0x4300,row,64)
+  memcpy(row+slide,0x4300,64-slide)
+  memcpy(row,0x4300+64-slide,slide)
+ end
+ -- the colours are changed on the way to the display, so everything
+ -- drawn in the sky's blue or the grass's green changes with them
+ local pace=t()*witch.dose
+ pal(1,trip_sky[(pace*5)\1%#trip_sky+1],1)
+ pal(3,trip_grass[(pace*7)\1%#trip_grass+1],1)
 end

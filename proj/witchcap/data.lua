@@ -17,6 +17,7 @@ jump_speed=3
 gravity=0.15
 coyote_frames=6
 poison_frames=180
+trip_wave=3
 dance_pace=0.0333
 dance_poisoned=0.1
 level_wanted=1,2,3,4,5,5,5,5,5
