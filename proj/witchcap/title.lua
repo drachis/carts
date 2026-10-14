@@ -105,7 +105,7 @@ function draw_title_controls()
  print(level_text(),9,115,10)
  local best=dget(10+level)
  print(best>0 and t()%4<2 and "best "..seconds_text(best)
-  or "par "..level_par[level].."s",80,115,11)
+  or "par "..level_par[level].."\147",80,115,11)
  -- flashing, like "insert coin"
  if t()%1<0.6 then print("\151 to play",44,122,7) end
 end

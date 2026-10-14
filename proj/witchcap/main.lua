@@ -118,7 +118,8 @@ function _update60()
 end
 
 function seconds_text(frames)
- return flr(frames/6)/10 .."s"
+ -- pico-8's hourglass (147) stands for seconds wherever a time is shown
+ return flr(frames/6)/10 .."\147"
 end
 
 function print_centred(text,y,colour)
@@ -204,7 +205,7 @@ function draw_victory(pot_x)
   print_centred("you brewed a",64,7)
   print_centred(potion_names[potion],72,colour)
   -- green when it beat the level's par
-  print_centred("in "..seconds_text(run_frames).."  par "..level_par[level].."s",82,
+  print_centred("in "..seconds_text(run_frames).." par "..level_par[level].."\147",82,
    run_frames<=level_par[level]*60 and 11 or 7)
   if new_best then
    print_centred("your fastest brew",90,10)

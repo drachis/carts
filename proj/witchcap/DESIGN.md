@@ -35,10 +35,11 @@ Yaga's hut lumbering along behind for company.
 | Where | Holds |
 |---|---|
 | Map rows 0..15 | The forest, written by `make_forest` at the start of a run |
-| Sprites 16..20 | Ground tiles, the branch, two bat frames |
+| Sprites 16..21 | Ground tiles, the branch, two bat frames, the broom |
 | Sprites 32..46 | The witch's seven frames, and the cauldron |
 | Sprites 96..127 | The 16 mushrooms and their leaning steps |
-| Sprites 128 on | The hut's side and front, the potion bottle, three foot poses. The map's lower half shares this memory and is not used |
+| Sprites 128 on | The hut's side and front, the potion bottle, three foot poses, the lantern. The map's lower half shares this memory and is not used |
+| Memory at `0x4300` | 64 bytes, to hold a row of the screen while the poison trip slides it |
 | Sprite flags | 0: solid ground. 1: a branch, stood on but jumped up through |
 | `cartdata` slot 1 | The highest level unlocked |
 | `cartdata` slots 11..19 | The fastest brew of each level, in frames; 0 when there is none |
@@ -51,9 +52,10 @@ Yaga's hut lumbering along behind for company.
 | `forest.lua` | `make_forest`, the mushroom list, the backdrop (stars, trees, far bats), the foreground (creepers, near bats), the moon, drawing the level |
 | `witch.lua` | The witch: running, jumping, landing, the broom, the cackle, her frames |
 | `hut.lua` | Baba Yaga's hut: following, gait, balance, turning, drawing |
-| `potion.lua` | The recipe, picking, poison, regrowth, delivering to the cauldron |
-| `effects.lua` | Sparks, the shake of the view, mushrooms flying to the pot |
-| `main.lua` | Modes, the loop, levels, title, HUD, victory and failure screens |
+| `potion.lua` | The recipe, picking, poison and its dose, delivering to the cauldron |
+| `effects.lua` | Sparks, the shake of the view, mushrooms flying to the pot, the poison trip |
+| `title.lua` | The title screen, as pieces each drawn by a function of its own |
+| `main.lua` | Modes, the loop, levels, HUD, victory and failure screens |
 
 ## The game
 
@@ -76,8 +78,9 @@ Yaga's hut lumbering along behind for company.
   clock, and a par to beat: 20, 35, 45, 55, 60, 60, 55, 50 and 45
   seconds, shown on the title and beside the time brewed, which is green
   when it beats par. Brewing the highest level unlocked unlocks the
-  next, and X goes on to it. On the title and after a failure, left and
-  right choose among the unlocked levels. The level is shown in the
+  next, and X goes on to it. On the title and after a failure, up and
+  down choose among the unlocked levels (not left and right, which move
+  her). The level is shown in the
   status bar.
 - **The recipe** never asks twice for a kind, takes at most two from a
   family, and never uses one family, picked afresh each run. It runs
@@ -85,10 +88,17 @@ Yaga's hut lumbering along behind for company.
   mushroom is in her basket or in the air, green once it is in the pot.
 - **Picking** a mushroom the recipe still wants puts it in the basket, in
   a burst of gold. Picking anything else poisons her for three seconds,
-  in a green cloud that jolts the view: half speed, a green sky, the
-  view swaying, no broom, and the mushrooms dancing three times as fast,
-  which makes them harder to tell apart. Poison costs time and nothing
-  else: what she has gathered is never spoiled.
+  in a green cloud that jolts the view: half speed, no broom, and the
+  mushrooms dancing three times as fast, which makes them harder to
+  tell apart. Poison costs time and nothing else: what she has gathered
+  is never spoiled.
+- **Poison is a short trip.** While it lasts, swelling in and dying away,
+  the picture ripples in waves (every row of the screen above the status
+  bar slid sideways), rings of colour spread from her, and the sky and
+  the grass change colour. The status bar stays still. A wrong mushroom
+  on top of one that has not worn off raises the dose, up to four, and
+  the ripple, the rings, the colours and the dance are that many times
+  as strong; once it has worn off the next is a single dose again.
 - **The cauldron:** when she stands at it her basket empties, each
   mushroom flying from her to the pot in an arc. The potion is brewed
   when the last one lands.
@@ -107,9 +117,19 @@ Yaga's hut lumbering along behind for company.
   that is never hidden.
 - **The way to the pot**, when it is off the screen, is a small cauldron
   in a green glow with an arrow.
+- **The title** is the hut as a black shape walking through the swamp,
+  with only its windows, its lantern and its skull let through, and the
+  trees scrolling as it goes. Over it: the name in large letters with a
+  witch's hat and a mushroom on it, and "pick carefully and brew". Along
+  the bottom: small mushrooms as black shapes with their markings let
+  through, mostly of one family, under "look out for imposters"; the
+  controls in PICO-8's button glyphs with a broom; the level, chosen
+  with up and down, and its par or best; and a flashing "X to play".
+  Times everywhere end in PICO-8's hourglass.
 - **Baba Yaga's hut** is the big picture of the game: a giant in the
-  backdrop, taller than the screen, that keeps up with the witch on
-  chicken legs. The further ahead she gets the faster it goes, from a
+  backdrop, with a thatch roof and a smoking chimney, that keeps up with
+  the witch on chicken legs. It will not put a foot down within 22
+  pixels of her, so a foot never hides the mushroom she is reading. The further ahead she gets the faster it goes, from a
   walk to a run that outpaces her broom, with longer strides and quicker
   steps: she is about 44 pixels ahead of its middle when she runs and 73
   at the most when she flies. Standing, it is 20 pixels to her left,
@@ -127,8 +147,8 @@ Yaga's hut lumbering along behind for company.
   - It carries a lantern out in front, as an angler fish carries its
     light: a wooden prow juts from its front wall with a brace under it,
     like the bracket of a tavern sign, and a wrought iron lantern hangs
-    from the tip on a chain. The lantern is a sprite at the hut's scale:
-    spikes at the corners of its crown, a domed cap, a ring finial, and
+    from the tip on a chain, clear of the wall. The lantern is a sprite
+    11 by 19: spikes on its crown, a domed cap, a ring finial, and
     a face of two arched panes over a grille of teeth. Its light is the
     amber of the hut's windows, in a halo that breathes, with a flame
     that flickers. It trails behind by three pixels for each pixel a
@@ -170,9 +190,10 @@ frames of the game for each frame PICO-8 shows.
   ages.
 - `test_witch`: the real witch on flat ground, one case each: ledges of
   three and four tiles, jumps, running, stopping dead, poison, the broom,
-  the world going round, and the recipe's rules for picking, poison and
-  the faster dance, the flight to the pot, brewing, unlocking, the level
-  picker and running out of time.
+  the world going round, her words being drawn over her head, the trip
+  rippling the picture and the dose stacking, and the recipe's rules for
+  picking, the faster dance, the flight to the pot, brewing, unlocking,
+  the level picker and running out of time.
 - `test_hut`: the hut on flat ground: keeping up with her at a run and
   on the broom, its feet coming down in turn at a walk and at a run,
   staying over its feet, turning, showing its front, catching up and
@@ -191,7 +212,9 @@ frames of the game for each frame PICO-8 shows.
 - The music and sounds have never been heard by their author.
 - A score board; levelling up into abilities (the broom is simply given).
 - Levels 7 to 9 differ only in their pars.
-- The green sky when poisoned is a screen palette change, which the test
-  screenshots cannot show.
+- The changing colours of the poison trip are a screen palette change,
+  which the test screenshots cannot show; the ripple and the rings they
+  can. Nobody has seen the trip in motion, or at a dose above one.
+- The title has been looked at in two still frames, not watched.
 - With the hut on screen a frame costs about 0.3 of what `stat(1)` calls
   1.0, and `stat(7)` reports 60.
