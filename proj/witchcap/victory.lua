@@ -185,11 +185,12 @@ function draw_cabinet()
   ..found.."/"..shown.." \145",1,10)
  rectfill(0,121,127,127,4)
  print("\148\131 browse \142 shut",2,122,9)
- local door=cabinet_door*64
- for side=0,1 do
-  local left=side*(128-door)
+ local door,near=min(cabinet_door,1)*64,mid(0,cabinet_door*1.6-2.75,1)
+ for side=0,3 do
+  local left=(side\2-near)*sgn(cabinet_next-cabinet_page)*128+side%2*(128-door)
   rectfill(left,0,left+door,127,4)
+  rect(left,0,left+door,127,0)
   rect(left+3,4,left+door-3,123,2)
-  circfill(side==0 and left+door-6 or left+6,64,1,10)
+  circfill(side%2<1 and left+door-6 or left+6,64,1,10)
  end
 end

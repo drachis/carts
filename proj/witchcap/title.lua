@@ -18,8 +18,9 @@ function update_title()
   cabinet_row=mid(0,cabinet_row+axis(2,3),cabinet_last or 0)
   cabinet_next=mid(1,cabinet_next+axis(0,1),9)
  end
- cabinet_door=mid(0,cabinet_door+((cabinet_open and cabinet_next==cabinet_page) and -0.06 or 0.06),1)
- if cabinet_door==1 then cabinet_page,cabinet_row,cabinet_y=cabinet_next,0,0 end
+ local far=cabinet_open and 2.4 or 1
+ cabinet_door=mid(0,cabinet_door+((cabinet_open and cabinet_next==cabinet_page) and -0.06 or 0.06),far)
+ if cabinet_door==far then cabinet_page,cabinet_row,cabinet_y,cabinet_door=cabinet_next,0,0,1 end
 end
 
 function draw_title_hut(camera_x)
