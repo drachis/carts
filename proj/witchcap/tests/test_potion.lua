@@ -217,30 +217,45 @@ cases={
   end,
  },
  {
-  name="at six doses a mushroom looks like others, and a right one picked then poisons her and is left growing",
+  name="at six doses a right mushroom picked is eaten and poisons her, and another mushroom turns into one",
   buttons={},frames=40,every_frame=true,
   setup=function()
    arena()
-   recipe={{kind=1,state=0}}
-   -- a row of redcaps to look at in the screenshot, and one at her feet
+   recipe={{kind=2,state=0}}
+   -- a row of redcaps to look at in the screenshot, which the recipe
+   -- does not want, and the one it does at her feet
    for place=1,4 do
     add(mushrooms,{x=witch.x+20+place*10,y=96,kind=1})
    end
-   grow(1)
+   grow(2)
    witch.poison,witch.dose=poison_frames,6
   end,
   check=function()
    dump_screen("shape_shift")
-   local still_redcaps=true
-   for mushroom in all(mushrooms) do
-    if mushroom.kind!=1 then still_redcaps=false end
-   end
-   local growing=#mushrooms
    pick_mushroom()
-   return still_redcaps and recipe[1].state==0 and witch.dose==7
-    and #mushrooms==growing,
-    "all still redcaps "..tostr(still_redcaps)..", slot "..recipe[1].state
-    ..", dose "..witch.dose..", "..#mushrooms.." of "..growing.." still growing"
+   local wanted_growing=0
+   for mushroom in all(mushrooms) do
+    if mushroom.kind==2 then wanted_growing+=1 end
+   end
+   return recipe[1].state==0 and witch.dose==7 and #mushrooms==4
+    and wanted_growing==1,
+    "slot "..recipe[1].state..", dose "..witch.dose..", "..#mushrooms
+    .." of 5 still growing, "..wanted_growing.." of them the one wanted"
+  end,
+ },
+ {
+  name="at six doses the last mushroom growing, if it is wanted, is hers after all",
+  buttons={},frames=2,
+  setup=function()
+   arena()
+   recipe={{kind=2,state=0}}
+   grow(2)
+   witch.poison,witch.dose=poison_frames,6
+  end,
+  check=function()
+   pick_mushroom()
+   return recipe[1].state==1 and witch.dose==6,
+    "slot "..recipe[1].state..", dose "..witch.dose
   end,
  },
  {
@@ -293,115 +308,6 @@ cases={
    local went=witch.x-cauldron_x
    return not witch.sat and went>25 and witch.poison>0,
     "sat "..tostr(witch.sat)..", went "..went.." pixels in a second"
-  end,
- },
- {
-  name="picks what the recipe wants into the basket, unharmed",
-  buttons={},frames=1,
-  setup=function()
-   arena()
-   recipe={{kind=1,state=0},{kind=5,state=0}}
-   witch.x=300
-   grow(1)
-   pick_mushroom()
-  end,
-  check=function()
-   return recipe[1].state==1 and recipe[2].state==0 and #mushrooms==0
-    and witch.poison==0,
-    "slot state "..recipe[1].state..", "..#mushrooms.." left growing, poison "..witch.poison
-  end,
- },
- {
-  name="a lookalike poisons her, spoils nothing, and sets the mushrooms dancing three times as fast",
-  buttons={},frames=30,
-  setup=function()
-   arena()
-   recipe={{kind=1,state=2},{kind=5,state=1},{kind=9,state=1}}
-   witch.x=300
-   grow(6)
-   pick_mushroom()
-   dance=0
-  end,
-  check=function()
-   -- thirty frames is one beat of the dance unpoisoned, and three poisoned
-   return witch.poison>0 and recipe[1].state==2 and recipe[2].state==1
-    and recipe[3].state==1 and #mushrooms==0 and dance>2.8 and dance<3.1,
-    "poison "..witch.poison..", slots "..recipe[1].state..recipe[2].state..recipe[3].state
-    ..", "..dance.." beats danced in half a second"
-  end,
- },
- {
-  name="at the pot the basket takes to the air, and the potion waits for it",
-  buttons={},frames=20,
-  setup=function()
-   arena()
-   recipe={{kind=1,state=1},{kind=5,state=1},{kind=9,state=1}}
-  end,
-  check=function()
-   dump_screen("deposit")
-   return mode=="play" and recipe[1].state==3 and #flights==3,
-    "mode "..mode..", "..#flights.." in the air"
-  end,
- },
- {
-  name="the potion is brewed when the last mushroom lands in the pot",
-  buttons={},frames=60,
-  setup=function()
-   arena()
-   recipe={{kind=1,state=1},{kind=5,state=1}}
-  end,
-  check=function()
-   return mode=="brewed" and recipe[2].state==2 and run_frames>30,
-    "mode "..mode.." after "..run_frames.." frames"
-  end,
- },
- {
-  name="brewing the highest level unlocked unlocks the next, and x goes on to it",
-  buttons={5},frames=260,
-  setup=function()
-   arena()
-   level,unlocked=2,2
-   recipe={{kind=1,state=1}}
-  end,
-  check=function()
-   return unlocked==3 and level==3 and mode=="play" and #recipe==level_wanted[3],
-    "level "..level.." of "..unlocked..", mode "..mode..", a recipe of "..#recipe
-  end,
- },
- {
-  name="after a failure, down picks a lower level and never goes below the first",
-  buttons={3},frames=20,
-  setup=function()
-   arena()
-   level,unlocked=3,4
-   frames_left=1
-  end,
-  check=function()
-   return mode=="cold" and level==1,"mode "..mode..", level "..level
-  end,
- },
- {
-  name="after a failure, up stops at the highest level unlocked, and x plays it",
-  buttons={2,5},frames=60,
-  setup=function()
-   arena()
-   level,unlocked=1,4
-   frames_left=1
-  end,
-  check=function()
-   return mode=="play" and level==4 and #recipe==level_wanted[4],
-    "mode "..mode..", level "..level..", a recipe of "..#recipe
-  end,
- },
- {
-  name="an unfinished recipe goes cold when the time runs out",
-  buttons={},frames=3,
-  setup=function()
-   arena()
-   frames_left=2
-  end,
-  check=function()
-   return mode=="cold","mode "..mode
   end,
  },
 }

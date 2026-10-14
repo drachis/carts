@@ -48,11 +48,22 @@ function pick_mushroom()
   if abs(near(mushroom.x)-witch.x)<7 and abs(mushroom.y-witch.y)<10 then
    local wanted=slot_in(0,mushroom.kind)
    -- while the mushrooms are shape-shifting she cannot pick a right
-   -- one: it poisons her like any other. but it is the only one of its
-   -- kind, so it is left growing for when her head has cleared.
-   local fooled=wanted and witch.confused
-   if not fooled then del(mushrooms,mushroom) end
-   if wanted and not fooled then
+   -- one: it is eaten and poisons her like any other. but it was the
+   -- only one of its kind, so some mushroom the recipe does not want
+   -- turns into one, somewhere in the forest. (if there is none left
+   -- to turn, she has it after all.)
+   if wanted and witch.confused then
+    local others={}
+    for other in all(mushrooms) do
+     if not slot_in(0,other.kind) then add(others,other) end
+    end
+    if #others>0 then
+     rnd(others).kind=mushroom.kind
+     wanted=nil
+    end
+   end
+   del(mushrooms,mushroom)
+   if wanted then
     wanted.state=1
     -- a good one goes off in gold
     burst(witch.x,witch.y-6,12,10,1.2)
