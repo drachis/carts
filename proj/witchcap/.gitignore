@@ -2,3 +2,4 @@
 __pycache__/
 run.log
 tests/*.p8l
+tests/game/

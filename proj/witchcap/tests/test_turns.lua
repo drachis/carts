@@ -11,7 +11,38 @@ local function hut_beside_her()
  for foot in all(hut.feet) do foot.x=clear_of_witch(hut.x+foot.hip*4) end
 end
 
+-- the buttons of the back and forth case, changed as it goes, and the
+-- places it goes to, from where she starts: a screen's width left, a
+-- screen's width right, then ever shorter ways, and there she stands
+local to_and_fro,turning_points={},split"-128,0,-64,-32,-48,-40"
+
 cases={
+ {
+  name="walking back and forth: where the legs go (logged as legs lines for plot_legs.py)",
+  buttons=to_and_fro,frames=660,
+  setup=function()
+   hut_beside_her()
+   legs_frame,both_up,leg,legs_start=0,0,1,witch.x
+  end,
+  each=function()
+   legs_frame+=1
+   local point=turning_points[leg]
+   to_and_fro[1]=nil
+   if point then
+    local way=sgn(legs_start+point-witch.x)
+    to_and_fro[1]=way<0 and 0 or 1
+    -- on to the next once she is there
+    if abs(legs_start+point-witch.x)<2 then leg+=1 end
+   end
+   local a,b=hut.feet[1],hut.feet[2]
+   if a.step>0 and b.step>0 then both_up+=1 end
+   printh("legs "..legs_frame.." "..witch.x.." "..hut.x.." "..hut.body_x.." "
+    ..hut.turn.." "..a.x.." "..a.step.." "..b.x.." "..b.step)
+  end,
+  check=function()
+   return both_up==0,"both feet were off the ground on "..both_up.." frames"
+  end,
+ },
  {
   name="the hut turns to face the way it walks",
   buttons={0},frames=200,

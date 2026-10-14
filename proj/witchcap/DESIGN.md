@@ -162,8 +162,8 @@ Yaga's hut lumbering along behind for company.
   further ahead she gets the faster it goes, from a walk to a run that
   outpaces her broom, with longer strides and quicker steps: she is
   about 44 pixels ahead of its middle when she runs and 79 at the most
-  when she flies. Standing, it is 20 pixels to her left, which leaves
-  the moon clear of its wall. It is a giant, heavy and unhurried: it does
+  when she flies. Standing, it is over her, a foot either side of her
+  and its weight between them. It is a giant, heavy and unhurried: it does
   not stir or lift a foot until she is 28 pixels from where it would
   stand; it is slow to get up to speed unless it is being left behind,
   when it surges after her; and it turns about only once it is truly
@@ -174,13 +174,20 @@ Yaga's hut lumbering along behind for company.
     towards, its front with the door and skull, narrowed by the angle. As
     it turns the front widens to face the camera and the other side
     opens out.
-  - Its feet lift once a stride each, half a stride apart. It pushes
-    rather than reaches: a foot comes down only a little ahead of where
-    the body will be, and the body goes steadily on over it, driven by
-    the leg behind. As each foot lands the hut all but stops and sinks a
-    little, settling its weight, then heaves on (less at a run, not at
-    all flat out). A step that would come down on her goes on past her.
-    Stopped, it brings its feet back under itself. Its toes curl as a
+  - Its feet go in turn, one always planted and holding it up. The foot
+    further behind lifts once it is 18 pixels behind the middle (36 flat
+    out), and only after the hut has settled onto the last footfall; it
+    comes down as far ahead of where the middle will be as the other
+    foot is behind it, so its weight is between its feet, and no more
+    than 30 ahead (60 flat out). The body goes steadily on over the
+    feet, driven by the leg behind, heaved up a little by the planted
+    leg as the other swings, and at each footfall it all but stops and
+    sinks, settling its weight, then heaves on (less at a run, not at
+    all flat out). Turning about, it hardly moves: it turns on the spot.
+    Seen face on, the leg of the foot further left is the left one, so
+    the legs never cross. A step that would come down on her goes on
+    past her. Stopped, it brings its feet back under itself, either side
+    of its middle. Its toes curl as a
     foot lifts and clench in the air.
   - Its legs are drawn solid, as rows of circles: a thick brown thigh and
     a pink shank, meeting at a knee worked out from the hip and ankle.
@@ -224,6 +231,18 @@ PICO-8's message. A cart that never prints "started" has not loaded, and
 fails after 20 seconds. The case runner in `tests/harness.lua` plays four
 frames of the game for each frame PICO-8 shows.
 
+A test cart is the whole game and its tests together, and PICO-8 holds a
+cart to 8192 tokens and to 65535 characters of source. The game's comments
+cost characters and no tokens, so `run_tests.py` first writes the game's
+modules without comments, blank lines or indents to `tests/game/` (not in
+git), and the test carts include those; the game keeps its comments.
+Tokens are then what limits a test cart: each has the game's tokens and
+about 1700 more for its cases, which is why the tests are in ten carts.
+
+`py plot_legs.py`, after a run, draws `legs.png` from the back and forth
+case of `test_turns`: where the witch, the hut's body and each foot are,
+frame by frame, with a foot bright while it is in the air.
+
 - `test_boot`: the real cart from the title, through a press, six seconds
   of a bot running, jumping, picking, flying and cackling (poisoned for
   part of it), then the victory sequence, a restart and the failure
@@ -240,14 +259,12 @@ frames of the game for each frame PICO-8 shows.
   reach, flying level at the height she calls it from, lifting over a
   ledge, flying drunk), the world going round, and her words being drawn
   over her head.
-- `test_potion`: poison and the recipe, one case each: the trip moving
-  no pixel, turning the world's colours in bands and leaving the status
-  bar alone, its cost in a real forest at nine doses, doses stacking,
-  a mistake at ten seconds being the next dose and at eleven a first
-  one, a right mushroom not clearing them, another dose deepening the
-  ripples and not restarting them, a right mushroom picked at six doses
-  being eaten and another turning into it, a third of her speed at
-  eight, sitting down at nine and getting up after five seconds.
+- `test_trip`: the trip moving no pixel, turning the world's colours in
+  rings and leaving the status bar alone, nothing turned when she is
+  well, and its cost in a real forest at nine doses.
+- `test_potion`: doses stacking, a mistake at ten seconds being the next
+  dose and at eleven a first one, a right mushroom not clearing them,
+  another dose deepening the ripples and not restarting them.
 - `test_recipe`: picking, the flight to the pot, brewing, unlocking, the
   level picker and running out of time. (Both were in `test_witch`, then
   `test_potion`, until each cart, the whole game and its tests together,
@@ -258,9 +275,11 @@ frames of the game for each frame PICO-8 shows.
   never putting a foot down behind her, not
   stirring for a small move of hers, lifting its body over higher
   ground, its lantern trailing and swinging to rest.
-- `test_turns`: the hut turning, showing its front, catching up and
-  standing square, 60 frames a second with it on the screen, coming in
-  from the title, and its walls meeting with no gap.
+- `test_turns`: the hut walking back and forth (a screen's width left, a
+  screen's width right, then ever shorter ways) with never both feet off
+  the ground, turning, showing its front, catching up and standing
+  square, 60 frames a second with it on the screen, coming in from the
+  title, and its walls meeting with no gap.
 - `test_doses`: five doses and more: shape-shifting, a right mushroom
   eaten and another turned into it, slowing, sitting down and getting
   up. (`test_hut` and `test_potion` were each split in two when they

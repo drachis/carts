@@ -8,6 +8,8 @@ default location.
 
 What it does:
   * runs gen_cart.py first, if the project has one (art, map, generated data);
+  * writes the game's modules without their comments to tests/game/, which
+    the test carts include, to keep each under PICO-8's 65535 characters;
   * starts every cart at the same time with `pico8 -run`, each in a PICO-8
     window of its own, so the run takes as long as the slowest cart and
     not the sum of them. A window for each cart will open over whatever is
@@ -104,7 +106,8 @@ class Run:
         elif "started" not in log and time.time() - self.started > START_SECONDS:
             # every cart prints "started" on its first frame (tests/dump.lua)
             self.why = ("never started in %d seconds: a syntax error, an error before the "
-                        "first frame, or a cart over 8192 tokens (py count_tokens.py %s); "
+                        "first frame, or a cart over 8192 tokens or 65535 characters "
+                        "(py count_tokens.py %s); "
                         "look at the pico-8 window's message" % (START_SECONDS, self.cart))
         elif self.process.poll() is not None:
             self.why = "pico-8 closed (exit code %#x)" % (self.process.returncode & 0xffffffff)
@@ -138,6 +141,37 @@ def comments_in_modules():
     return found
 
 
+def strip_modules():
+    """Write the game's modules, without comments, to tests/game/ for the test carts.
+
+    A test cart is the whole game and its tests together, and PICO-8 holds
+    a cart to 65535 characters of source as well as 8192 tokens. The game's
+    comments and indents cost characters and no tokens, so the test carts
+    include these stripped copies (#include game/<module>.lua) and the
+    game itself keeps its comments. Whole-line comments, blank lines and
+    leading spaces go; nothing inside a [[ ]] string is touched.
+    """
+    folder = os.path.join(HERE, "tests", "game")
+    os.makedirs(folder, exist_ok=True)
+    for module in sorted(glob.glob(os.path.join(HERE, "*.lua"))):
+        kept, in_string = [], False
+        with open(module, encoding="utf-8") as handle:
+            for line in handle:
+                text = line.rstrip("\n")
+                if not in_string:
+                    text = text.strip()
+                    if not text or text.startswith("--"):
+                        continue
+                kept.append(text)
+                if "[[" in text:
+                    in_string = True
+                if "]]" in text:
+                    in_string = False
+        with open(os.path.join(folder, os.path.basename(module)), "w", encoding="utf-8",
+                  newline="\n") as handle:
+            handle.write("\n".join(kept) + "\n")
+
+
 def main(argv):
     if "--no-comments" in argv:
         argv.remove("--no-comments")
@@ -151,6 +185,7 @@ def main(argv):
         if gen.returncode != 0:
             print(gen.stderr)
             return 1
+    strip_modules()
     carts = argv or sorted(os.path.relpath(path, HERE)
                            for path in glob.glob(os.path.join(HERE, "tests", "test_*.p8")))
     if not carts:

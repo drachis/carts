@@ -4,14 +4,14 @@ __lua__
 -- pace.p8 : measurements, not a test. run it with: py run_tests.py tests/pace.p8
 -- everything this cart prints goes to tests/pace.p8l
 log_name="pace"
-#include ../data.lua
-#include ../forest.lua
-#include ../witch.lua
-#include ../hut.lua
-#include ../potion.lua
-#include ../effects.lua
-#include ../title.lua
-#include ../main.lua
+#include game/data.lua
+#include game/forest.lua
+#include game/witch.lua
+#include game/hut.lua
+#include game/potion.lua
+#include game/effects.lua
+#include game/title.lua
+#include game/main.lua
 #include dump.lua
 #include bot.lua
 #include pace.lua

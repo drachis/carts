@@ -3,16 +3,17 @@
 -- off the top, and what shows is its eave, its walls, its door and its
 -- legs. it touches nothing; it is only company.
 --
--- hut.x is its middle, in world pixels, and hut.travel how far it has
--- gone. it heads for the witch at a speed that grows with how far ahead
--- she is: a walk of hut_speed when she is near, up to a run of hut_run,
--- which is faster than her broom.
+-- hut.x is its middle, in world pixels. it heads for the witch at a
+-- speed that grows with how far ahead she is: a walk of hut_speed when
+-- she is near, up to a run of hut_run, which is faster than her broom.
 --
--- a foot stays planted while the hut goes over it, and lifts once in
--- every stride of travel, the two feet half a stride apart, so they come
--- down in turn and never in the same place. a stride is `hut_stride`
--- pixels at a walk and twice that flat out, and a step takes fewer
--- frames. foot.step counts a step's frames down from foot.frames.
+-- a foot stays planted while the hut goes over it. the foot that is
+-- further behind lifts once it is hut_reach_back pixels behind the
+-- middle (twice that flat out), and only while the other is planted
+-- and the hut has settled its weight; it comes down hut_reach_front
+-- ahead of where the middle will be by then. so the feet go in turn,
+-- one always holding the hut up, and it pushes itself along rather
+-- than reaching. foot.step counts a step's frames down from foot.frames.
 --
 -- hut.facing is 1 or -1, the way it last walked. hut.turn follows it from
 -- one to the other in two thirds of a second.
@@ -30,7 +31,7 @@
 -- through them and nothing shimmers when they move.
 
 function reset_hut()
- hut={x=cauldron_x-100,travel=0,facing=1,turn=1,feet={}}
+ hut={x=cauldron_x-100,facing=1,turn=1,feet={},settle=0}
  hut.body_x=hut.x
  -- how far its lantern hangs off plumb, in pixels, and how fast that
  -- is changing
@@ -42,13 +43,11 @@ function reset_hut()
  -- the puffs of its chimney's smoke, each in the world where it was let
  -- go, and where the chimney's top was when last drawn
  hut.smoke,hut.chimney_x,hut.chimney_y={},hut.x,0
- -- it stands with one foot ahead of the other, and the two take their
- -- steps half a stride apart
+ -- it stands with one foot ahead of the other
  for number=1,2 do
   local side=number*2-3
   add(hut.feet,{
-   x=hut.x+side*hut_stride/4,hip=side*hut_hips,
-   lift_at=number*hut_stride/2,step=0,frames=hut_step_frames,
+   x=hut.x+side*hut_hips*4,hip=side*hut_hips,step=0,frames=hut_step_frames,
   })
  end
 end
@@ -75,16 +74,17 @@ function update_hut()
  -- only once it is truly walking the other way, and then slowly, over
  -- a second and a half.
  local want=hut.going and mid(-hut_run,away/hut_keenness,hut_run) or 0
- hut.walk+=(want-hut.walk)/(abs(want)<abs(hut.walk) and 8 or max(16-abs(away)/5,4))
+ hut.walk+=(want-hut.walk)/(abs(want)<abs(hut.walk) and 8 or max(16-abs(away)/4,3))
  -- and it moves in heaves: as each foot comes down it all but stops for
  -- a moment, settling its weight onto it, before it pushes on again.
  -- (it does not have to keep exactly in step with her for that; it
  -- makes the time up between footfalls.)
- hut.settle=max((hut.settle or 0)-1)
- local walk=hut.walk*(1-hut.settle/16)
+ -- and while it is turning about it hardly moves: it turns on the spot,
+ -- shuffling its feet round, and then sets off the new way.
+ hut.settle=max(hut.settle-1)
+ local walk=hut.walk*(1-hut.settle/16)*(1-abs(hut.facing-hut.turn)*0.4)
  hut.x+=walk
- hut.travel+=abs(walk)
- if abs(walk)>0.7 then hut.facing=sgn(walk) end
+ if abs(hut.walk)>0.7 then hut.facing=sgn(hut.walk) end
  hut.turn+=mid(-0.022,hut.facing-hut.turn,0.022)
  -- the lantern is a weight on a chain: it trails behind by as much as
  -- the hut is moving, and is pulled towards that place like a spring,
@@ -94,11 +94,18 @@ function update_hut()
  -- how much of a run it is in, from 0 at a walk to 1 flat out. running,
  -- its strides are longer and its steps quicker.
  local running=mid(0,(abs(hut.walk)-hut_speed)/(hut_run-hut_speed),1)
- local stride=hut_stride*(1+running)
- local step_frames=flr(hut_step_frames-running*8)
+ local step_frames,way=flr(hut_step_frames-running*8),sgn(hut.walk)
  for number,foot in ipairs(hut.feet) do
-  -- where this foot belongs when the hut is standing
-  local standing_x=clear_of_witch(hut.x+foot.hip*4,foot.x)
+  local other=hut.feet[3-number]
+  -- where this foot belongs when the hut is standing, and how far it is
+  -- behind the middle, and the other foot, the way the hut is going
+  -- (its own place, or, better, as far the other side of the middle as
+  -- the other foot is, so that its weight is between them, if that is
+  -- clear of her and not too close or too far)
+  local standing_x,mirror=clear_of_witch(hut.x+foot.hip*4,foot.x),2*hut.x-other.x
+  if clear_of_witch(mirror)==mirror and abs(mirror-hut.x)<40
+   and abs(mirror-other.x)>16 then standing_x=mirror end
+  local behind=(hut.x-foot.x)*way
   if foot.step>0 then
    foot.x+=(foot.to_x-foot.x)/foot.step
    foot.step=max(foot.step-1)
@@ -109,21 +116,21 @@ function update_hut()
     -- (less at a run, and not at all flat out)
     hut.settle=12*(1-running)
    end
-  elseif hut.travel>=foot.lift_at then
-   -- each foot lifts once for every stride the hut travels, and comes
-   -- down only a little ahead of where the body will be by then: it
-   -- does not reach out and haul itself after the foot, it pushes off
-   -- the foot behind and strides on over it.
-   -- and the other foot's turn comes half a stride later, whatever the
-   -- stride has become since it last lifted
-   foot.lift_at=hut.travel+stride
-   hut.feet[3-number].lift_at=hut.travel+stride/2
+  elseif other.step>0 or hut.settle>0 then
+   -- a foot lifts only while the other is planted and holding the hut
+   -- up, never both at once, and not until its weight has settled
+  elseif abs(hut.walk)>0.2 and behind>hut_reach_back*(1+running)
+   and behind>=(hut.x-other.x)*way then
+   -- the foot further behind, once it is well behind, steps through to
+   -- where its feet will be either side of the hut's weight when it
+   -- lands: as far ahead of the middle as the other is behind it then,
+   -- and no further than hut_reach_front beyond it. (a step that would
+   -- come down on her goes on past her, not short.)
    foot.step,foot.frames=step_frames,step_frames
-   -- (a step that would come down on her goes on past her, not short)
-   local to_x=hut.x+sgn(walk)*(stride/4+abs(walk)*step_frames)
-   foot.to_x=clear_of_witch(to_x,to_x+sgn(walk)*99)
-  elseif not hut.going and abs(hut.walk)<0.2 and abs(foot.x-standing_x)>16
-   and hut.feet[3-number].step==0 then
+   local middle=hut.x+walk*step_frames
+   local to_x=middle+way*mid(8,(middle-other.x)*way,hut_reach_front*(1+running))
+   foot.to_x=clear_of_witch(to_x,to_x+way*99)
+  elseif not hut.going and abs(hut.walk)<0.2 and abs(foot.x-standing_x)>8 then
    -- once it has stopped it brings its feet back under itself
    foot.step,foot.frames=hut_step_frames,hut_step_frames
    foot.to_x=standing_x
@@ -189,15 +196,23 @@ function draw_hut(camera_x,ground_y)
  local flipped,square=turn<0,abs(turn)
  -- the floor of the hut, which rides up and down a little as it goes
  -- and lifts as it turns
- local floor_y=hut_floor+hut.rise+sin(t()/2)*1.5+square*3+(hut.settle or 0)/4
+ -- and that the legs work to hold up: the planted leg heaves it up as
+ -- the other swings through, and it sinks onto each foot as it lands
+ local heave=0
  for foot in all(hut.feet) do
-  local foot_x=foot.x-camera_x
+  if foot.step>0 then heave=sin(foot.step/foot.frames/2)*2 end
+ end
+ local floor_y=hut_floor+hut.rise+sin(t()/2)*1.5+square*3+hut.settle/3+heave
+ for number,foot in ipairs(hut.feet) do
+  local other,foot_x=hut.feet[3-number],foot.x-camera_x
   -- a stepping foot is lifted in an arc
   local ankle_y=(ground_y or ground_top(foot.x)+view_drop)-16
    +sin(foot.step/foot.frames/2)*14
   -- from the side one hip is just behind the other; from the front
-  -- they are apart
-  local hip_x,hip_y=x+foot.hip*(2.5-square*1.5),floor_y-4
+  -- they are apart, and then the leg of the foot further left is the
+  -- left one, so that the legs never cross as it turns
+  local side=foot.x==other.x and number*2-3 or sgn(foot.x-other.x)
+  local hip_x,hip_y=x+foot.hip*square+side*15*(1-square),floor_y-4
   local dx,dy=foot_x-hip_x,ankle_y-hip_y
   local distance=sqrt(dx*dx+dy*dy)
   -- the knee stands off the line from hip to ankle by what the two
