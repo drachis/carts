@@ -594,7 +594,39 @@ def build_gfx():
     stamp(sheet, rows_of(HUT_FOOT_HALF, 16), 156)
     stamp(sheet, rows_of(HUT_FOOT_CLENCHED, 16), 172)
     stamp(sheet, rows_of(HUT_LAMP, 11), 142)
+    # a dead tree for the backdrop, 16 by 40, drawn at twice that size
+    stamp(sheet, build_snag(), 176)
     return ["".join(row) for row in sheet]
+
+
+def build_snag():
+    """A dead tree for the backdrop, 16 wide and 40 tall, in colour 2.
+
+    The game draws it black (pal 2 to 0) at twice its size: a trunk that
+    narrows as it rises, and forked bare branches off it to either side.
+    """
+    snag = [["0"] * 16 for _ in range(40)]
+
+    def line(x0, y0, x1, y1):
+        steps = max(abs(x1 - x0), abs(y1 - y0), 1)
+        for step in range(steps + 1):
+            x = round(x0 + (x1 - x0) * step / steps)
+            y = round(y0 + (y1 - y0) * step / steps)
+            if 0 <= x < 16 and 0 <= y < 40:
+                snag[y][x] = "2"
+
+    for y in range(40):
+        half = 0.5 + 1.5 * y / 39
+        for x in range(16):
+            if abs(x + 0.5 - 8) <= half:
+                snag[y][x] = "2"
+    for fork, y in enumerate((3, 9, 15, 21)):
+        side = 1 if fork % 2 else -1
+        reach = 4 + fork % 3
+        line(8, y + 4, 8 + side * reach, y - 1)
+        line(8 + side * reach, y - 1, 8 + side * (reach + 2), y - 5)
+        line(8 + side * reach * 0.6, y + 1, 8 + side * reach * 0.5, y - 4)
+    return ["".join(row) for row in snag]
 
 
 def build_hut(width, details):

@@ -83,19 +83,6 @@ function draw_tree(x,top,seed)
  draw_moss(crown,top-2,seed)
 end
 
-function draw_snag(x,top,seed)
- for offset=-3,3 do
-  line(x+offset,127,x+offset/3,top,0)
- end
- for fork=0,3 do
-  local y=top+6+fork*10
-  local reach=(fork%2*2-1)*(9+(seed+fork)%3*5)
-  line(x,y+8,x+reach,y-3,0)
-  line(x+reach,y-3,x+reach*1.3,y-12,0)
-  line(x+reach*0.6,y+1,x+reach*0.5,y-9,0)
- end
-end
-
 function draw_toadstool(x,top,seed)
  local half=16+seed%3*4
  rectfill(x-3,top,x+3,127,0)
@@ -139,7 +126,9 @@ function draw_backdrop(camera_x,moon)
   if seed%4==0 then
    draw_toadstool(x,top+14,seed)
   elseif seed%4==2 then
-   draw_snag(x,top-8,seed)
+   pal(2,0)
+   sspr(0,88,16,40,x-16,top-8,32,80,seed%3==0)
+   pal()
   else
    draw_tree(x,top,seed)
   end

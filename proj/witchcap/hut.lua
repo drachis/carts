@@ -1,7 +1,7 @@
 function reset_hut()
  hut={x=cauldron_x-100,facing=1,turn=1,feet={},settle=0,her_pace=0,still=0,
   sway=0,sway_speed=0,rise=0,walk=0,smoke={},chimney_x=0,chimney_y=0,since=0,
-  sink=0,puff_wait=0,seen_x=witch.x}
+  sink=0,seen_x=witch.x}
  hut.body_x=hut.x
  for side=-1,1,2 do
   add(hut.feet,{x=hut.x+side*hut_hips*4,hip=side*hut_hips,step=0,frames=hut_step_frames})
@@ -61,15 +61,11 @@ function update_hut()
  hut.body_x+=(hut.x-hut.body_x)/4
  local ground=(ground_top(hut.feet[1].x)+ground_top(hut.feet[2].x))/2
  hut.rise+=(min(ground-clearing_row*8,0)-hut.rise)/16
- hut.puff_wait-=1
- if hut.puff_wait<=0 then
-  add(hut.smoke,{x=hut.chimney_x,y=hut.chimney_y,age=0})
-  hut.puff_wait=20
- end
+ if rnd()<0.05 then add(hut.smoke,{x=hut.chimney_x,y=hut.chimney_y,age=0}) end
  for puff in all(hut.smoke) do
   puff.age+=1
+  puff.x+=0.1
   puff.y-=0.05
-  puff.x+=0.1+sin(puff.age/120+puff.y/50)*0.08
   if puff.age>smoke_frames then del(hut.smoke,puff) end
  end
 end
@@ -157,8 +153,7 @@ function draw_hut(camera_x,ground_y)
  if flipped then chimney() end
  hut.chimney_x,hut.chimney_y=chimney_x-turn*4.5+camera_x,top_y-12
  for puff in all(hut.smoke) do
-  local age=puff.age/smoke_frames
-  circfill(puff.x-camera_x,puff.y,1+age*4,age<0.4 and 7 or age<0.8 and 6 or 13)
+  circfill(puff.x-camera_x,puff.y,1+puff.age/75,puff.age<150 and 7 or 6)
  end
  sspr(0,64,33,20,side_x,floor_y-40,side_width,40,flipped)
  sspr(51,64,29,20,front_x,floor_y-40,front_width,40,flipped)
@@ -190,7 +185,4 @@ function draw_hut(camera_x,ground_y)
    rectfill(lamp_x+pane*2-1,lamp_y+5,lamp_x+pane*2+1,lamp_y+9,5)
   end
  end
- local beak_x,beak_y=lamp_x+turn*5,lamp_y+11
- line(beak_x,beak_y-1,beak_x+turn*4,beak_y,9)
- line(beak_x,beak_y+1,beak_x+turn*3,beak_y,9)
 end
