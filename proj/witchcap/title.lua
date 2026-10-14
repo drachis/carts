@@ -13,6 +13,8 @@ function reset_title()
  local start=witch.x-hut_offset-title_pace*hut_keenness
  for foot in all(hut.feet) do foot.x+=start-hut.x end
  hut.x,hut.body_x=start,start
+ -- the family of mushrooms shown along the bottom this time
+ title_family=flr(rnd(4))
 end
 
 function update_title()
@@ -48,12 +50,39 @@ function draw_title_ground()
  rectfill(0,title_ground,127,127,0)
 end
 
+-- a taste of the game along the bottom: mushrooms at twice their size,
+-- in clusters of three that the walk scrolls past. each is a black
+-- shape with only its markings let through, which is where the forms of
+-- a family differ. three clusters in four are of the one family picked
+-- for this visit to the title, running through its four forms; the
+-- fourth is of another.
+title_dark=split"8,12,10,7"
+
+function draw_title_mushrooms(camera_x)
+ for cluster=camera_x\72,camera_x\72+2 do
+  local family=title_family
+  if cluster%4==3 then family=(family+1+cluster%3)%4 end
+  -- the colour most of this family is made of
+  local dark=title_dark[family+1]
+  pal(dark,0)
+  for place=0,2 do
+   local form=(cluster*3+place)%4
+   -- they dance as they do in the forest
+   local beat=t()*2+cluster+place/3
+   sspr((family*4+form)*8,48+beat%2\1*8,8,8,
+    cluster*72+place*19-camera_x,title_ground-16-abs(sin(beat/2))*2,16,16)
+  end
+  pal(dark,dark)
+ end
+end
+
 function draw_title()
  local camera_x=witch.x-title_view
  cls(1)
  draw_backdrop(camera_x,1)
  draw_title_hut(camera_x)
  draw_title_ground()
+ draw_title_mushrooms(camera_x)
  print_centred("witchcap",9,10)
  print_centred("o jump  x pick  up broom",108,6)
  print_level(115)
