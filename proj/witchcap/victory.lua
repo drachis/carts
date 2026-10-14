@@ -125,7 +125,12 @@ function draw_victory(pot_x)
  if mode_frames>=words_frame then
   local name=(potion_quick and "lively " or "drowsy ")..potion_colour_words[potion_slot].." "..potion_types[potion_kinds+1]
   local edge=#name*2+5
-  rectfill(56-edge,6,72+edge,15,potion_mix[1])
+  pal(14,potion_mix[1])
+  pal(2,potion_glint)
+  local style=16+potion_kinds%2*10
+  sspr(style,88,10,11,56-edge,5)
+  sspr(style,88,10,11,62+edge,5,10,11,true)
+  pal()
   rectfill(64-edge,3,64+edge,13,0)
   rect(64-edge,3,64+edge,13,potion_glint)
   print_centred(name,6,potion_colour)

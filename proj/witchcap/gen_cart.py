@@ -598,7 +598,26 @@ def build_gfx():
     stamp(sheet, rows_of(HUT_LAMP, 11), 142)
     # a dead tree for the backdrop, 16 by 40, drawn at twice that size
     stamp(sheet, build_snag(), 176)
+    # the victory ribbon's tails, two styles side by side at (16,88) and
+    # (26,88), 10 by 11, in colour 14 with a fold in 2, both tinted to the
+    # brew: a swallowtail, and a slant cut
+    for style in range(2):
+        for y, row in enumerate(build_tail(style)):
+            sheet[88 + y][16 + style * 10:26 + style * 10] = row
     return ["".join(row) for row in sheet]
+
+
+def build_tail(style):
+    """A ribbon's left tail, 10 by 11: the end cut into a notch (style 0) or
+    on a slant (style 1), and at its inner top corner the fold, darker."""
+    rows = []
+    for y in range(11):
+        cut = max(0, 4 - abs(y - 5)) if style == 0 else y * 4 // 10
+        row = ["0" if x < cut else "e" for x in range(10)]
+        if y < 3:
+            row[8] = row[9] = "2"
+        rows.append(row)
+    return rows
 
 
 def build_snag():
