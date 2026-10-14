@@ -226,11 +226,31 @@ function draw_foreground(camera_x)
  end
 end
 
+-- coming from the title, where the ground is flat, the forest takes its
+-- shape in a ripple that runs out from the witch: this is how far below
+-- its place the ground at x still is (above it, if less than 0). before
+-- the ripple reaches it, it is level with the clearing; then it goes to
+-- its own height and a little past, and settles. `intro` is the frames
+-- since she arrived from the title (start_run), and large otherwise.
+intro=999
+
+function unsettled(x)
+ local settled=mid((intro-abs(x-witch.x)/2)/20,1)
+ return (clearing_row*8-ground_top(x))*(1-settled)*cos(settled*0.75)
+end
+
 function draw_forest(camera_x)
- -- the map twice over, for where the view crosses the join
- local lap=flr(camera_x/1024)*1024
- map(0,0,lap,0,128,16)
- map(0,0,lap+1024,0,128,16)
+ if intro<90 then
+  -- a column at a time, each as far out of place as it still is
+  for column=camera_x\8,camera_x\8+16 do
+   map((column+3840)%128,0,column*8,unsettled(column*8+4),1,16)
+  end
+ else
+  -- the map twice over, for where the view crosses the join
+  local lap=flr(camera_x/1024)*1024
+  map(0,0,lap,0,128,16)
+  map(0,0,lap+1024,0,128,16)
+ end
  local cauldron_y=clearing_row*8-16
  -- the pot is drawn in grey and shown as black iron
  pal(5,0)
@@ -257,6 +277,12 @@ function draw_forest(camera_x)
   if witch.confused then
    shown=(shown-1+beat\1*4)%16+1
   end
-  spr(95+shown+beat%2\1*16,near(mushroom.x)-4,mushroom.y-8-abs(sin(beat/2))*2)
+  -- in the ripple from the title a mushroom comes up with its ground,
+  -- and is not there until the ripple is
+  local x,sunk=near(mushroom.x),0
+  if intro<90 then sunk=unsettled(x) end
+  if intro>abs(x-witch.x)/2 then
+   spr(95+shown+beat%2\1*16,x-4,mushroom.y-8-abs(sin(beat/2))*2+sunk)
+  end
  end
 end

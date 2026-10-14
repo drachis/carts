@@ -241,6 +241,37 @@ cases={
   end,
  },
  {
+  name="from the title the hut is where it was on the screen, and the ground ripples out from her into its shape",
+  buttons={},frames=100,every_frame=true,
+  setup=function()
+   level,unlocked=5,5
+   reset_title()
+   on_title=hut.body_x-(witch.x-title_view)
+   start_run("title")
+   in_forest=hut.body_x-(witch.x-64)
+   -- somewhere near her that is not level with the clearing
+   uneven=nil
+   for x=witch.x-120,witch.x+120,8 do
+    if ground_top(x)!=clearing_row*8 then uneven=x end
+   end
+   level_at_first=uneven and unsettled(uneven)+ground_top(uneven)
+  end,
+  each=function()
+   if intro==25 then dump_screen("ripple_in") end
+  end,
+  check=function()
+   -- and it stops beside her: it does not stride off or turn about
+   local now=hut.body_x-(witch.x-64)
+   return abs(on_title-in_forest)<0.01 and abs(now-in_forest)<30
+    and hut.facing==1 and uneven
+    and level_at_first==clearing_row*8 and unsettled(uneven)==0,
+    "the hut at "..on_title.." on the title, "..in_forest
+    .." in the forest and "..now.." when it had stopped; ground at "..tostr(uneven).." began at height "
+    ..tostr(level_at_first).." and is now "..tostr(uneven and unsettled(uneven))
+    .." out of place"
+  end,
+ },
+ {
   name="the hut's walls meet: no sky shows between its side and its front",
   buttons={},frames=2,every_frame=true,
   setup=hut_beside_her,

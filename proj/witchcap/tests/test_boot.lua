@@ -46,8 +46,8 @@ function boot_frame()
  if n==5 or n==35 then
   local place=hut.body_x-witch.x+title_view
   printh("title frame "..n..": the hut's middle is at "..place)
-  if place<40 or place>80 then
-   printh("error: the title's hut is at "..place..", not in the middle of the screen")
+  if place<20 or place>60 then
+   printh("error: the title's hut is at "..place..", not left of the middle of the screen")
   end
  end
  if n==5 then expect_mode("title") dump_screen("boot_title") end

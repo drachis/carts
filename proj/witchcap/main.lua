@@ -20,10 +20,30 @@ function _init()
  reset_title()
 end
 
-function start_run()
+-- `intro` counts the frames of a run that began at the title, where the
+-- forest takes its shape as she arrives (unsettled, in forest.lua).
+-- `from` is the mode the run was started in, or nothing for a run from
+-- scratch.
+function start_run(from)
  make_forest(flr(rnd(9999)))
+ local was=witch.x
  reset_witch()
- reset_hut()
+ if from then
+  -- the hut is not put back: it is where it was beside her, on the
+  -- title or in the last forest, in the middle of whatever step it was
+  -- taking, and does not have to stride in from off the screen
+  local shift=witch.x-was
+  hut.x+=shift
+  hut.body_x+=shift
+  for foot in all(hut.feet) do
+   foot.x+=shift
+   -- and where a foot in the air is coming down
+   foot.to_x=(foot.to_x or 0)+shift
+  end
+ else
+  reset_hut()
+ end
+ intro=from=="title" and 0 or 999
  reset_effects()
  frames_left=level_seconds*60
  mode="play"
@@ -95,6 +115,7 @@ function _update60()
   update_hut()
   if btnp(5) and not witch.sat then pick_mushroom() end
   frames_left-=1
+  intro+=1
   message_frames=max(message_frames-1)
   if deliver() then
    end_run(true)
@@ -112,7 +133,7 @@ function _update60()
   if mode_frames>(mode=="brewed" and again_frame or 30) and btnp(5) then
    -- from a brewed potion, on to the next level
    if mode=="brewed" then level=min(level+1,unlocked) end
-   start_run()
+   start_run(mode)
   end
  end
 end
