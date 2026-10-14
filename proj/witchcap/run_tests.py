@@ -10,9 +10,11 @@ What it does:
   * runs gen_cart.py first, if the project has one (art, map, generated data);
   * fails at once if a game module has a Lua comment: comments cost
     characters (PICO-8 holds a cart to 65535), so they live in
-    CODE_NOTES.md, headed with the module and line they are about;
-  * fails at once, too, if a note in CODE_NOTES.md has been left behind by
-    the code it is about (notes_lines.py: --fix moves it to its code);
+    notes/<module>.md, headed with the module and line they are about
+    (CODE_NOTES.md is the guide);
+  * fails at once, too, if a note in notes/ has been left behind by the
+    code it is about, or filed under the wrong module (notes_lines.py:
+    --fix moves a note to where its code went);
   * starts every cart at the same time with `pico8 -run`, each in a PICO-8
     window of its own, so the run takes as long as the slowest cart and
     not the sum of them. A window for each cart will open over whatever is
@@ -167,11 +169,11 @@ def stripped(module):
 def main(argv):
     commented = comments_in_modules()
     if commented:
-        print("FAIL: comments in the Lua; they belong in CODE_NOTES.md: " + ", ".join(commented))
+        print("FAIL: comments in the Lua; they belong in notes/<module>.md: " + ", ".join(commented))
         return 1
     stale = stale_notes(HERE)
     if stale:
-        print("FAIL: CODE_NOTES.md notes that point at no code: " + ", ".join(stale))
+        print("FAIL: stale notes (py notes_lines.py): " + ", ".join(stale))
         return 1
     if os.path.exists(os.path.join(HERE, "gen_cart.py")):
         gen = subprocess.run([sys.executable, "gen_cart.py"], cwd=HERE, text=True, capture_output=True)

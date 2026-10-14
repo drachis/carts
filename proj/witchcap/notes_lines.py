@@ -1,21 +1,24 @@
-"""notes_lines.py - keep CODE_NOTES.md's headings on the code they are about.
+"""notes_lines.py - keep the notes in notes/ on the code they are about.
 
 usage: py notes_lines.py            check, and say where any note's code went
        py notes_lines.py --fix      move each heading's line to its code
        py notes_lines.py --anchor   give each heading without one a quote of its line
 
-Run it in the project folder. A note's heading is
+Run it in the project folder. Each module's notes are in notes/<module>.md
+(CODE_NOTES.md is the guide and index). A note's heading is
 
     **module.lua:N** `the start of line N, stripped`
 
 The quote is what the note is about; N only says where it was last seen.
 A heading is stale when line N no longer starts with the quote (or, with no
-quote, when N is blank or past the module's end). --fix looks for the quote
-in the module and moves N to it: the match nearest the old line, if the
-quote appears more than once. A quote found nowhere means the code itself
-changed: read the note and the code, and rewrite the note and its quote.
-run_tests.py runs the check before any cart, and fails if a note is stale.
+quote, when N is blank or past the module's end), or when it is in another
+module's notes file. --fix looks for the quote in the module and moves N to
+it: the match nearest the old line, if the quote appears more than once. A
+quote found nowhere means the code itself changed: read the note and the
+code, and rewrite the note and its quote. run_tests.py runs the check
+before any cart, and fails if a note is stale.
 """
+import glob
 import os
 import re
 import sys
@@ -28,21 +31,19 @@ def quote_of(code_line):
     return code_line.strip()[:QUOTE_LENGTH]
 
 
-def read_notes(where):
-    path = os.path.join(where, "CODE_NOTES.md")
-    if not os.path.exists(path):
-        return path, None
+def note_files(where):
+    return sorted(glob.glob(os.path.join(where, "notes", "*.md")))
+
+
+def read_lines(path):
     with open(path, encoding="utf-8") as handle:
-        return path, handle.read().split("\n")
+        return handle.read().split("\n")
 
 
 def module_lines(where, modules, module):
     if module not in modules:
         source = os.path.join(where, module)
-        modules[module] = None
-        if os.path.exists(source):
-            with open(source, encoding="utf-8") as handle:
-                modules[module] = handle.read().split("\n")
+        modules[module] = read_lines(source) if os.path.exists(source) else None
     return modules[module]
 
 
@@ -52,51 +53,54 @@ def where_now(lines, quote, old):
     return min(found, key=lambda number: abs(number - old)) if found else None
 
 
-def stale_notes(where="."):
-    """Stale headings, as "module:N (why)"; [] if all is well or there are no notes."""
-    _, notes = read_notes(where)
-    if notes is None:
-        return []
-    found, modules = [], {}
-    for line in notes:
+def headings(path):
+    """(index in the file, module, line, quote or None) for each heading."""
+    for index, line in enumerate(read_lines(path)):
         heading = HEADING.match(line)
-        if not heading:
-            continue
-        module, number, quote = heading.group(1), int(heading.group(2)), heading.group(3)
-        lines = module_lines(where, modules, module)
-        if lines is None:
-            found.append("%s:%d (no such module)" % (module, number))
-            continue
-        here = lines[number - 1] if 1 <= number <= len(lines) else None
-        if quote is None:
-            if here is None:
-                found.append("%s:%d (past the end, %d lines)" % (module, number, len(lines)))
-            elif not here.strip():
-                found.append("%s:%d (a blank line)" % (module, number))
-        elif here is None or not here.strip().startswith(quote):
-            now = where_now(lines, quote, number)
-            found.append("%s:%d (%s)" % (module, number, "now at %d: py notes_lines.py --fix" % now
-                                         if now else "its code changed: rewrite the note"))
+        if heading:
+            yield index, heading.group(1), int(heading.group(2)), heading.group(3)
+
+
+def stale_notes(where="."):
+    """Stale headings, as "notes/file: module:N (why)"; [] if all is well."""
+    found, modules = [], {}
+    for path in note_files(where):
+        name = "notes/" + os.path.basename(path)
+        for _, module, number, quote in headings(path):
+            where_from = "%s: %s:%d" % (name, module, number)
+            if os.path.basename(path) != module[:-len(".lua")] + ".md":
+                found.append(where_from + " (belongs in notes/%s.md)" % module[:-len(".lua")])
+                continue
+            lines = module_lines(where, modules, module)
+            if lines is None:
+                found.append(where_from + " (no such module)")
+                continue
+            here = lines[number - 1] if 1 <= number <= len(lines) else None
+            if quote is None:
+                if here is None:
+                    found.append(where_from + " (past the end, %d lines)" % len(lines))
+                elif not here.strip():
+                    found.append(where_from + " (a blank line)")
+            elif here is None or not here.strip().startswith(quote):
+                now = where_now(lines, quote, number)
+                found.append(where_from + (" (now at %d: py notes_lines.py --fix)" % now if now
+                                           else " (its code changed: rewrite the note)"))
     return found
 
 
 def rewrite(where, change):
-    path, notes = read_notes(where)
+    """Apply `change(lines, number, quote)` -> (number, quote) or None to every heading."""
     modules, changed = {}, 0
-    for index, line in enumerate(notes):
-        heading = HEADING.match(line)
-        if not heading:
-            continue
-        module, number, quote = heading.group(1), int(heading.group(2)), heading.group(3)
-        lines = module_lines(where, modules, module)
-        if lines is None:
-            continue
-        new = change(lines, number, quote)
-        if new:
-            notes[index] = "**%s:%d** `%s`" % (module, new[0], new[1])
-            changed += 1
-    with open(path, "w", encoding="utf-8", newline="\n") as handle:
-        handle.write("\n".join(notes))
+    for path in note_files(where):
+        notes = read_lines(path)
+        for index, module, number, quote in headings(path):
+            lines = module_lines(where, modules, module)
+            new = lines and change(lines, number, quote)
+            if new:
+                notes[index] = "**%s:%d** `%s`" % (module, new[0], new[1])
+                changed += 1
+        with open(path, "w", encoding="utf-8", newline="\n") as handle:
+            handle.write("\n".join(notes))
     return changed
 
 
@@ -123,7 +127,7 @@ def main(argv):
     stale = stale_notes(".")
     for note in stale:
         print("stale: " + note)
-    print("%d stale notes" % len(stale))
+    print("%d stale notes in %d files" % (len(stale), len(note_files("."))))
     return 1 if stale else 0
 
 
