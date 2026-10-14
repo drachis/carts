@@ -10,8 +10,8 @@
 -- a foot stays planted while the hut goes over it. the foot that is
 -- further behind lifts once it is hut_reach_back pixels behind the
 -- middle (twice that flat out), and only while the other is planted
--- and the hut has settled its weight; it comes down hut_reach_front
--- ahead of where the middle will be by then. so the feet go in turn,
+-- and the hut has settled its weight; it comes down as far ahead of
+-- where the middle will be by then. so the feet go in turn,
 -- one always holding the hut up, and it pushes itself along rather
 -- than reaching. foot.step counts a step's frames down from foot.frames.
 --
@@ -121,14 +121,14 @@ function update_hut()
    -- up, never both at once, and not until its weight has settled
   elseif abs(hut.walk)>0.2 and behind>hut_reach_back*(1+running)
    and behind>=(hut.x-other.x)*way then
-   -- the foot further behind, once it is well behind, steps through to
-   -- where its feet will be either side of the hut's weight when it
-   -- lands: as far ahead of the middle as the other is behind it then,
-   -- and no further than hut_reach_front beyond it. (a step that would
-   -- come down on her goes on past her, not short.)
+   -- the foot further behind, once it is well behind, swings through
+   -- past the other and comes down as far ahead of where the middle will
+   -- be as it was behind it: one foot out in front, the hut moving on
+   -- over it, the other drawn up from behind and on ahead to catch it,
+   -- and so on. (a step that would come down on her goes on past her,
+   -- not short.)
    foot.step,foot.frames=step_frames,step_frames
-   local middle=hut.x+walk*step_frames
-   local to_x=middle+way*mid(8,(middle-other.x)*way,hut_reach_front*(1+running))
+   local to_x=hut.x+walk*step_frames+way*hut_reach_back*(1+running)
    foot.to_x=clear_of_witch(to_x,to_x+way*99)
   elseif not hut.going and abs(hut.walk)<0.2 and abs(foot.x-standing_x)>8 then
    -- once it has stopped it brings its feet back under itself

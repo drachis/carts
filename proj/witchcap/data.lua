@@ -49,7 +49,6 @@ lantern_chain=5
 lantern_trail=3
 hut_hips=6
 hut_reach_back=18
-hut_reach_front=30
 hut_step_frames=18
 hut_bone=25
 hut_thigh=11

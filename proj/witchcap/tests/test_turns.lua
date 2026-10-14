@@ -18,6 +18,32 @@ local to_and_fro,turning_points={},split"-128,0,-64,-32,-48,-40"
 
 cases={
  {
+  name="on the title the hut walks, one foot out ahead and then the other past it (logged as title_legs lines)",
+  buttons={},frames=300,
+  setup=function()
+   mode="title"
+   reset_title()
+   title_landings,passed_by,was_up=0,0,{}
+  end,
+  each=function()
+   local a,b=hut.feet[1],hut.feet[2]
+   printh("title_legs 0 "..witch.x.." "..hut.x.." "..hut.body_x.." "
+    ..hut.turn.." "..a.x.." "..a.step.." "..b.x.." "..b.step)
+   for number,foot in ipairs(hut.feet) do
+    -- each landing, and whether it came down ahead of the other foot
+    if was_up[number] and foot.step==0 then
+     title_landings+=1
+     if foot.x>hut.feet[3-number].x then passed_by+=1 end
+    end
+    was_up[number]=foot.step>0
+   end
+  end,
+  check=function()
+   return title_landings>4 and passed_by==title_landings,
+    passed_by.." of "..title_landings.." steps came down past the other foot"
+  end,
+ },
+ {
   name="walking back and forth: where the legs go (logged as legs lines for plot_legs.py)",
   buttons=to_and_fro,frames=660,
   setup=function()

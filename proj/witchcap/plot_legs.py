@@ -9,9 +9,11 @@ second blue: a foot is drawn faint while planted and bright while in the
 air. The strip at the left edge is the hut's turn, from facing left (dark)
 to facing right (light).
 
-    py plot_legs.py
+    py plot_legs.py              (the walk back and forth: legs.png)
+    py plot_legs.py title_legs   (the title's walk: title_legs.png)
 """
 import os
+import sys
 
 from PIL import Image, ImageDraw
 
@@ -19,17 +21,17 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 SCALE = 3
 
 
-def read_rows():
+def read_rows(tag):
     rows = []
     with open(os.path.join(HERE, "tests", "log_turns.p8l")) as log:
         for line in log:
-            if line.startswith("legs "):
+            if line.startswith(tag + " "):
                 rows.append([float(value) for value in line.split()[1:]])
     return rows
 
 
-def main():
-    rows = read_rows()
+def main(tag="legs"):
+    rows = read_rows(tag)
     start = rows[0][1]
     places = [value - start for row in rows for value in (row[1], row[3], row[5], row[7])]
     left, right = min(places) - 10, max(places) + 10
@@ -49,9 +51,9 @@ def main():
             faint = tuple(channel // 3 for channel in colour)
             draw.rectangle([across(x) - 2, y, across(x) + 2, y], fill=colour if step > 0 else faint)
     picture = picture.resize((width, len(rows) * 2), Image.NEAREST)
-    picture.save(os.path.join(HERE, "legs.png"))
-    print("wrote legs.png: %d frames" % len(rows))
+    picture.save(os.path.join(HERE, tag + ".png"))
+    print("wrote %s.png: %d frames" % (tag, len(rows)))
 
 
 if __name__ == "__main__":
-    main()
+    main(*sys.argv[1:])
