@@ -14,15 +14,16 @@ function update_witch()
  local top_speed=run_speed/(1+w.trip*min(w.dose,9)/4)
  w.sat=w.dose>=9 and w.poison>w.poison_full-sit_frames
  w.confused=w.trip>0 and w.dose>5 and (w.dose<9 or w.sat)
+ local idle=w.sat or mode!="play"
  w.unsteady=w.confused and 1 or w.trip>0 and w.dose>2 and 0.4 or 0
 
- if btnp(3) then
+ if btnp(3) and not idle then
   say("hee hee hee!",11,true)
   sfx(13)
  end
 
  w.broom_wait=max(w.broom_wait-1)
- if btnp(2) and w.broom_wait==0 and not w.sat then
+ if btnp(2) and w.broom_wait==0 and not idle then
   w.flying,w.broom_wait=broom_frames,broom_rest
   w.fly_y=w.y
   sfx(7)
@@ -45,7 +46,7 @@ function update_witch()
  local direction=0
  if btn(0) then direction=-1 end
  if btn(1) then direction=1 end
- if w.sat then direction=0 end
+ if idle then direction=0 end
  if direction==0 then
   w.vx*=0.8
   if abs(w.vx)<0.05 then w.vx=0 end
@@ -60,7 +61,7 @@ function update_witch()
   w.x=new_x
  end
 
- if btnp(4) and not w.sat then w.jump_buffer=6 end
+ if btnp(4) and not idle then w.jump_buffer=6 end
  if w.jump_buffer>0 and w.air_frames<coyote_frames then
   w.vy=-jump_speed
   w.air_frames=coyote_frames

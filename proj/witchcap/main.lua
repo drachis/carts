@@ -66,10 +66,10 @@ function _update60()
   update_title()
  else
   update_effects()
- end
- if mode=="play" then
   update_witch()
   update_hut()
+ end
+ if mode=="play" then
   if btnp(5) and not witch.sat then pick_mushroom() end
   frames_left=max(frames_left-1)
   intro+=1

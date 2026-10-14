@@ -64,6 +64,7 @@ function draw_potion(x,y,size)
     lift>0 and 8 or 0,side<0)
   end
  end
+ ovalfill(x-half-2,body_y-2,x+half+2,bottom+2,0)
  ovalfill(x-half-1,body_y-1,x+half+1,bottom+1,7)
  ovalfill(x-half,body_y,x+half,bottom,1)
  local surface=body_y+tall*(quick and 0.4 or 1)+sin(now*thin/2)*1.5
@@ -82,9 +83,10 @@ function draw_potion(x,y,size)
  end
  clip()
  local width=4*size
+ rectfill(x-width-1,y-2,x+width+1,body_y,0)
  rectfill(x-width,y+2,x+width,body_y+1,7)
  rectfill(x-width+1,y+3,x+width-1,body_y+1,1)
- rectfill(x-width,y-1,x+width,y+2,4)
+ rectfill(x-width,y-1,x+width,y+2,15)
  for bubble=0,2 do
   circfill(x-half/2+bubble*half/2,bottom-2-(now*thin*(quick and 7 or 2)+bubble*7)%(tall*1.5),1,
    potion_mix[bubble%#potion_mix+1])
@@ -115,14 +117,16 @@ function draw_victory(pot_x)
   end
  end
  if mode_frames>=words_frame then
+  local name=(potion_quick and "lively " or "drowsy ")..potion_colour_words[potion_slot].." "..potion_types[potion_kinds+1]
+  local edge=#name*2+5
   for row=0,10 do
    local notch=abs(row-5)
-   line(3+notch,row+2,16,row+2,2)
-   line(111,row+2,124-notch,row+2,2)
+   line(55-edge+notch,row+5,68-edge,row+5,2)
+   line(59+edge,row+5,72+edge-notch,row+5,2)
   end
-  rectfill(12,0,115,10,0)
-  rect(12,-1,115,10,2)
-  print_centred((potion_quick and "lively " or "drowsy ")..potion_colour_words[potion_slot].." "..potion_types[potion_kinds+1],3,colour)
+  rectfill(64-edge,3,64+edge,13,0)
+  rect(64-edge,3,64+edge,13,2)
+  print_centred(name,6,colour)
   rectfill(0,117,127,127,0)
   print("\151 gather on \142 again \131 title",2,117,mode_frames>again_frame and 7 or 5)
   print(seconds_text(run_frames).." par "..level_par[level].."\147 best "..seconds_text(best_frames),
