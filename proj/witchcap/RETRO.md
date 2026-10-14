@@ -308,3 +308,72 @@ For the skill, next game:
 - When a motion "feels wrong", log it every frame and plot it before
   changing any number.
 - Any line with a backslash is edited with Edit, never `sed` or a heredoc.
+
+# Third retro: the compaction pass
+
+The cart went from 8192 to 7962 tokens in ten refactor commits (fa93cb6
+to 3431690), with play unchanged, and the 230 freed bought back the
+ribbon's tails, the cabinet's three-word names and paging, and its doors
+sliding between cabinets (8065 after). The estimate above said 500-650;
+it got a little over a third of that. Below is what paid and what did
+not, so that the next cart's squeeze takes one pass, not three.
+
+## What paid, measured
+
+| Change | Saved | Kind |
+|---|---:|---|
+| Starting tables (witch, hut) read by parse_record from a string | 64 | data string |
+| Backdrop trees from 1x sprite parts (moss, cap, fork), trunks and limbs still lines | 68 | sprites, small |
+| draw_potion: glass as three rings in a loop, leg palette in a loop, size always passed | 29 | loop over a list |
+| burst takes count,colour,speed sets as a string; bottle shapes a string | 22 | data string |
+| print_all: every fixed line of text on the title in one string | 16 | data string |
+| The hut: one-expression 'going', dead hut_offset gone, chimney top worked out once | 12 | dead code |
+| axis() for every pair of buttons | 11 | shared helper |
+| The witch reads poison_frames instead of a copy | 6 | dead state |
+
+The pattern: the big wins were repeated call shapes (same function, a
+handful of numbers changing) turned into a string and a loop, and tables
+written field by field turned into one parse_record string. Each of those
+is roughly 2-3 tokens per number saved, and they never change behaviour,
+so they need no taste check from the user.
+
+## What did not pay
+
+- **Big sprites drawn scaled.** The three trees as one 2x sprite each
+  saved the most tokens on paper, but looked blocky ("chunky blocky pixel
+  trees") and took the CPU to 0.88. One whole round was spent going there
+  and back. Sprites only pay at 1x, as small parts, which saves about a
+  third as much as the estimate assumed.
+- **Micro-golf.** Inlining one-use locals, shortening expressions,
+  reordering multiple assignment: 1-3 tokens each, often zero, and every
+  one makes the code harder to read. Not worth a commit on its own.
+- **memset/poke for rows of art.** The setup to call it cost about what
+  the loop it replaced cost.
+- **Smoke as sparks**, sharing the effects system: the puffs lost their
+  puffiness, the user missed it, and it came back.
+- **The estimate itself.** It was guessed per change, not measured.
+  Sprite conversions were overestimated by about 3x; the data-string work,
+  which nobody estimated, did most of the saving.
+- **The hut's gait**, rightly, was left alone: its tuning took the most
+  rounds of anything, and a refactor there would need the user's eyes
+  again.
+
+## Doing it in one pass next time
+
+1. Run the per-function token counter and take the eight largest
+   functions (here they held half the cart).
+2. Build the deterministic per-frame checker first (as hutcheck.py: fixed
+   t(), fixed seed, scripted input, state and screen checksum each frame)
+   for every module, not just the last one. "Exactly the same" is then
+   proven, not looked at, and pure refactors can be batched without
+   review.
+3. Sweep for repeated call shapes and field-by-field tables; turn each
+   into a data string. Do all of these first: they are safe and they
+   are most of the saving.
+4. Sprite conversions: make one part at 1x, show it, and only then do the
+   rest. Never scale a sprite for a feature the user cares about the look
+   of.
+5. Measure each change as it lands and drop the estimate column after
+   the first three; the rest of the plan follows the measured rate.
+6. Keep 100-200 tokens of headroom as the goal of the pass, and spend it
+   only on features the user asked for.
