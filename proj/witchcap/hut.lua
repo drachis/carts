@@ -7,13 +7,13 @@
 -- speed that grows with how far ahead she is: a walk of hut_speed when
 -- she is near, up to a run of hut_run, which is faster than her broom.
 --
--- a foot stays planted while the hut goes over it. the foot that is
--- further behind lifts once it is hut_reach_back pixels behind the
--- middle (twice that flat out), and only while the other is planted
--- and the hut has settled its weight; it comes down as far ahead of
--- where the middle will be by then. so the feet go in turn,
--- one always holding the hut up, and it pushes itself along rather
--- than reaching. foot.step counts a step's frames down from foot.frames.
+-- a foot stays planted while the hut goes over it. the foot behind lifts
+-- once the other is planted and the hut has settled onto it, swings
+-- through slowly (hut_step_frames at a walk, 14 flat out) and comes down
+-- as far ahead of where the middle will be as the other is behind it.
+-- so the feet go in turn, one always holding the hut up and a foot
+-- nearly always on its way. foot.step counts a step's frames down from
+-- foot.frames.
 --
 -- hut.facing is 1 or -1, the way it last walked. hut.turn follows it from
 -- one to the other in two thirds of a second.
@@ -94,7 +94,7 @@ function update_hut()
  -- how much of a run it is in, from 0 at a walk to 1 flat out. running,
  -- its strides are longer and its steps quicker.
  local running=mid(0,(abs(hut.walk)-hut_speed)/(hut_run-hut_speed),1)
- local step_frames,way=flr(hut_step_frames-running*8),sgn(hut.walk)
+ local step_frames,way=flr(hut_step_frames-running*(hut_step_frames-14)),sgn(hut.walk)
  for number,foot in ipairs(hut.feet) do
   local other=hut.feet[3-number]
   -- where this foot belongs when the hut is standing, and how far it is
@@ -114,25 +114,31 @@ function update_hut()
    if foot.step==0 then
     hut.sway_speed+=hut.facing*0.5
     -- (less at a run, and not at all flat out)
-    hut.settle=12*(1-running)
+    hut.settle=6*(1-running)
    end
   elseif other.step>0 or hut.settle>0 then
    -- a foot lifts only while the other is planted and holding the hut
    -- up, never both at once, and not until its weight has settled
-  elseif abs(hut.walk)>0.2 and behind>hut_reach_back*(1+running)
-   and behind>=(hut.x-other.x)*way then
-   -- the foot further behind, once it is well behind, swings through
-   -- past the other and comes down as far ahead of where the middle will
-   -- be as it was behind it: one foot out in front, the hut moving on
+  elseif abs(hut.walk)>0.2 and behind>=0 and behind>=(hut.x-other.x)*way then
+   -- the foot behind lifts as soon as the hut has settled onto the
+   -- other, and swings slowly through, past it, to come down as far
+   -- ahead of where the middle will be as the other is behind it then,
+   -- its weight between them: one foot out in front, the hut moving on
    -- over it, the other drawn up from behind and on ahead to catch it,
-   -- and so on. (a step that would come down on her goes on past her,
-   -- not short.)
+   -- and so on, a foot always on its way. the slower it goes, the
+   -- longer each swing, so its strides stay long. (a step that would
+   -- come down on her goes on past her, not short.)
    foot.step,foot.frames=step_frames,step_frames
-   local to_x=hut.x+walk*step_frames+way*hut_reach_back*(1+running)
+   -- (where the middle will be, if it keeps up half its pace: it may
+   -- well be slowing to turn)
+   local middle=hut.x+walk*step_frames/2
+   -- (and never more than 24 ahead, 48 flat out, as it may be when the
+   -- other foot was left far behind by a change of pace)
+   local to_x=middle+way*mid(12,(middle-other.x)*way,24+24*running)
    foot.to_x=clear_of_witch(to_x,to_x+way*99)
   elseif not hut.going and abs(hut.walk)<0.2 and abs(foot.x-standing_x)>8 then
    -- once it has stopped it brings its feet back under itself
-   foot.step,foot.frames=hut_step_frames,hut_step_frames
+   foot.step,foot.frames=24,24
    foot.to_x=standing_x
   end
  end
