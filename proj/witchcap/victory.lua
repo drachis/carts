@@ -155,13 +155,13 @@ end
 
 function draw_cabinet()
  cls(2)
- cabinet_y+=(cabinet_row*44-cabinet_y)/4
+ cabinet_y+=(cabinet_row*112-cabinet_y)/4
  local found,shown=0,0
  for potion=0,89 do
   local slot,type=potion\10+1,potion%10
   local bit=shl(1,type)
   if band(%(0x27ec+cabinet_page*18+slot*2),bit)>0 then
-   local x,y=22+shown%3*42,16+shown\3*44-cabinet_y
+   local x,y=22+shown%3*42,14+shown\3*56-cabinet_y
    shown+=1
    rectfill(x-19,y+24,x+20,y+25,4)
    line(x-19,y+26,x+20,y+26,0)
@@ -170,15 +170,16 @@ function draw_cabinet()
     potion_colour,potion_kinds,potion_quick,potion_mix,potion_mushroom=
      potion_order[slot],type,band(dget(40+slot),bit)>0,{7},type*3+1
     draw_potion(x,y,0.45)
-    local colour_word,kind_word=potion_colour_words[slot],potion_types[type+1]
-    print(colour_word,x-#colour_word*2,y+28,potion_order[slot])
-    print(kind_word,x-#kind_word*2,y+34,6)
+    local words={potion_quick and "lively" or "drowsy",potion_colour_words[slot],potion_types[type+1]}
+    for line,colour in ipairs{potion_quick and 11 or 13,potion_order[slot],6} do
+     print(words[line],x-#words[line]*2,y+22+line*6,colour)
+    end
    else
     print("?",x-1,y+14,potion_order[slot])
    end
   end
  end
- cabinet_last=max((shown-1)\3-1)
+ cabinet_last=(shown-1)\6
  rectfill(0,0,127,7,4)
  print_centred("\139 level "..cabinet_page..(level_stars[cabinet_page] and "\146 " or " ")
   ..found.."/"..shown.." \145",1,10)
