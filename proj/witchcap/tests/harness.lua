@@ -25,12 +25,7 @@ function hold(buttons)
  for button in all(buttons) do held[button]=true end
 end
 
--- a case may turn the trip's bands of colour off (trip_bands=-9) to look
--- at the ripple alone; the next arena turns them back on
-local usual_bands=trip_bands
-
 function arena()
- trip_bands=usual_bands
  -- the saved progress on this machine is the player's: tests name their
  -- own level
  level,unlocked=5,5

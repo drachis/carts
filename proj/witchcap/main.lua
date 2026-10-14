@@ -93,7 +93,7 @@ function _update60()
  if mode=="play" then
   update_witch()
   update_hut()
-  if btnp(5) then pick_mushroom() end
+  if btnp(5) and not witch.sat then pick_mushroom() end
   frames_left-=1
   message_frames=max(message_frames-1)
   if deliver() then

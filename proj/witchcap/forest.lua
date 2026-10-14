@@ -248,6 +248,14 @@ function draw_forest(camera_x)
   -- below. `dance` counts the beats, and counts faster while she is
   -- poisoned.
   local beat=dance+mushroom.x/40
-  spr(95+mushroom.kind+beat%2\1*16,near(mushroom.x)-4,mushroom.y-8-abs(sin(beat/2))*2)
+  -- from her third dose of poison a mushroom will not hold still to be
+  -- looked at: on every beat it is the same form of the next family
+  -- round, so that nothing growing can be told from anything else.
+  -- what it really is has not changed, and picking it shows.
+  local shown=mushroom.kind
+  if witch.poison>0 and witch.dose>2 then
+   shown=(shown-1+beat\1*4)%16+1
+  end
+  spr(95+shown+beat%2\1*16,near(mushroom.x)-4,mushroom.y-8-abs(sin(beat/2))*2)
  end
 end

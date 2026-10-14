@@ -18,9 +18,11 @@ end
 function update_witch()
  local w=witch
  -- poison slows her: to a half at one dose, a third at two, and so on
- -- down to a fifth, where it stays
- local top_speed=w.poison>0 and run_speed/(1+min(w.dose,4)) or run_speed
+ local top_speed=w.poison>0 and run_speed/(1+min(w.dose,9)) or run_speed
  w.poison=max(w.poison-1)
+ -- and at nine doses she has had too much: she sits down where she is,
+ -- and can not walk, jump, fly or pick until it has worn off
+ w.sat=w.poison>0 and w.dose>=9
 
  -- down: a cackle, for the joy of it
  if btnp(3) then
@@ -29,18 +31,30 @@ function update_witch()
  end
 
  -- up: the broom. it carries her a screen's width the way she faces,
- -- skimming the ground, and then has to rest. poison grounds it.
+ -- skimming the ground, and then has to rest.
  w.broom_wait=max(w.broom_wait-1)
- if btnp(2) and w.broom_wait==0 and w.poison==0 then
+ if btnp(2) and w.broom_wait==0 and not w.sat then
   w.flying,w.broom_wait=broom_frames,broom_rest
+  -- it flies level, at the height she was at when she called it
+  w.fly_y=w.y
   sfx(7)
  end
  if w.flying>0 then
   w.flying-=1
-  w.x+=w.facing*broom_speed
-  -- she rises at once to clear what is ahead, and sinks a pixel a frame
-  local skim=min(ground_top(w.x),ground_top(w.x+w.facing*12))-broom_height
-  w.y=min(w.y+1,skim)
+  -- poisoned, she flies drunk: the broom goes no faster than she walks
+  -- unpoisoned, and wobbles up and down over the ground, more with the
+  -- dose, before it sets her down. it keeps the way she was facing and
+  -- still clears what is ahead.
+  local pace,weave=broom_speed,0
+  if w.poison>0 then
+   pace=run_speed
+   weave=abs(sin(w.flying/14))*(6+min(w.dose,9)*3)
+  end
+  w.x+=w.facing*pace
+  -- it lifts only for ground that is in its way, just enough to skim
+  -- it, and does not come down again until the flight is over
+  w.fly_y=min(w.fly_y,min(ground_top(w.x),ground_top(w.x+w.facing*12))-broom_height)
+  w.y=w.fly_y-weave
   w.vx,w.vy,w.grounded,w.air_frames=w.facing*run_speed,0,false,coyote_frames
   if w.flying%2==0 then burst(w.x-w.facing*8,w.y-3,1,10,0.4) end
   return
@@ -49,6 +63,7 @@ function update_witch()
  local direction=0
  if btn(0) then direction=-1 end
  if btn(1) then direction=1 end
+ if w.sat then direction=0 end
  if direction==0 then
   -- to a stop: left to itself a leftward speed shrinks to the smallest
   -- number below zero and stays there, and she creeps for ever
@@ -67,7 +82,7 @@ function update_witch()
 
  -- a jump pressed just before landing, or just after walking off an
  -- edge, still counts
- if btnp(4) then w.jump_buffer=6 end
+ if btnp(4) and not w.sat then w.jump_buffer=6 end
  if w.jump_buffer>0 and w.air_frames<coyote_frames then
   w.vy=-jump_speed
   w.air_frames=coyote_frames
@@ -120,8 +135,18 @@ function draw_witch()
   pal(13,8+(t()*8)\1%7)
   pal(2,8+(t()*8+3)\1%7)
  end
- spr(32+frame*2,w.x-8,w.y-16,2,2,w.facing<0)
+ -- sat down, she has a picture of her own
+ spr(w.sat and 170 or 32+frame*2,w.x-8,w.y-16,2,2,w.facing<0)
  pal(15,15)
  pal(13,13)
  pal(2,2)
+ -- and a ring of little mushrooms goes round her head, one of each
+ -- family, dancing as they go
+ if w.sat then
+  for family=0,3 do
+   local turn=t()/2+family/4
+   spr(96+family*4+(t()*4+family)%2\1*16,
+    w.x-4+cos(turn)*13,w.y-27+sin(turn)*4)
+  end
+ end
 end

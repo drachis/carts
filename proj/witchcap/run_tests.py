@@ -103,8 +103,9 @@ class Run:
             self.why = "ok"
         elif "started" not in log and time.time() - self.started > START_SECONDS:
             # every cart prints "started" on its first frame (tests/dump.lua)
-            self.why = ("never started in %d seconds: a syntax error, or an error before the "
-                        "first frame; look at the pico-8 window's message" % START_SECONDS)
+            self.why = ("never started in %d seconds: a syntax error, an error before the "
+                        "first frame, or a cart over 8192 tokens (py count_tokens.py %s); "
+                        "look at the pico-8 window's message" % (START_SECONDS, self.cart))
         elif self.process.poll() is not None:
             self.why = "pico-8 closed (exit code %#x)" % (self.process.returncode & 0xffffffff)
         elif time.time() - self.last_growth > STALL_SECONDS:

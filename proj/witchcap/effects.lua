@@ -31,8 +31,8 @@ function update_effects()
  shake=max(shake-1)
  -- the mushrooms' dance: two beats a second, and six while she is
  -- poisoned, when they are that much harder to tell apart
- -- (and faster again for each dose)
- dance+=witch.poison>0 and dance_poisoned*min(witch.dose,4) or dance_pace
+ -- (no faster for more doses: faster than this it stops looking like a dance)
+ dance+=witch.poison>0 and dance_poisoned or dance_pace
  for spark in all(sparks) do
   spark.x+=spark.vx
   spark.y+=spark.vy
@@ -74,7 +74,8 @@ end
 -- moved a step round a wheel of colours, everything inside a smaller
 -- circle a step further, and so on inwards, so that the hut, the moon,
 -- the trees, the sky and the ground are all in bands of shifted colour,
--- with edges that wobble, and the whole wheel turns with time. more
+-- with a ripple running out through them, and the whole wheel turns
+-- with time. more
 -- doses bring more bands and a faster wheel. nothing is moved: no pixel
 -- leaves its place, only changes colour. the status bar is drawn after
 -- this and is left alone, so the recipe can still be read.
@@ -96,30 +97,43 @@ function turn_colours(steps)
  end
 end
 
+-- how the trip grows with the dose, one entry for each of nine doses
+-- (past nine it only lasts longer). the first mushroom is mild: one
+-- small band, turning slowly. by the third there are two wide ones and
+-- the wheel is quick. by the sixth there are four, reaching past the
+-- edges of the screen, the ripple through them is deep, and the view
+-- shakes. from there to the ninth the bands are as big as they get, and
+-- what grows is the shake, the speed of the wheel and the depth of the
+-- ripple, while she slows to a tenth of her speed (witch.lua): by nine
+-- the game can hardly be played.
+trip_bands=split"1,1,2,3,3,4,4,4,4"
+trip_reach=split"30,44,64,80,88,92,86,84,82"
+
 function draw_trip()
  -- none at either end of the poison, all of it in the middle
- -- (past four doses the trip gets no stronger, only longer)
- local swell,dose=-sin(witch.poison/witch.poison_full/2),min(witch.dose,4)
+ local swell,dose=-sin(witch.poison/witch.poison_full/2),min(witch.dose,9)
  if swell<=0 then return end
  -- the bands. the screen is used as the sprite sheet (manual: 0x5f54),
  -- and each circle is drawn onto itself a row at a time through the
  -- turned palette, black included. the widest goes first, turned by as
  -- many steps as the wheel has gone round; each one inside it is turned
- -- one step more.
+ -- one step more. each band is a pass over that much of the screen,
+ -- which is what the trip costs.
  poke(0x5f54,0x60)
  palt(0,false)
- -- (no more than two bands for doses: each is a pass over the screen,
- -- and six of them cost a whole frame)
- local bands,middle_y=trip_bands+min(dose,2),witch.y+view_drop-8
- -- (ten seconds is a whole number of times round, so it never jumps)
- turn_colours(t()%10*dose*3)
+ local bands,middle_y=trip_bands[dose],witch.y+view_drop-8
+ -- (fifteen seconds is a whole number of times round, so it never jumps)
+ turn_colours(t()%15*dose*2)
  for band=bands,1,-1 do
-  local radius=swell*trip_reach*band/bands
+  -- each band's edge breathes in and out along the radius, each a
+  -- little after the one inside it, so that a ripple runs outward
+  -- through them, deeper with the dose. they stay circles: nothing
+  -- about them goes by rows.
+  local radius=swell*trip_reach[dose]
+   *(band+sin(t()*1.5-band/bands)*trip_wobble*min(dose,6))/bands
   for y=max(middle_y-radius,0)\1,min(middle_y+radius,116) do
-   -- the edge of each band wobbles, a different way for each, so that
-   -- the bands are not clean circles but something more liquid
-   local half=sqrt(radius*radius-(y-middle_y)*(y-middle_y))
-    *(1+sin(t()+y/20+band/3)*trip_wobble)
+   -- whole pixels, so that a row is copied exactly onto itself
+   local half=sqrt(radius*radius-(y-middle_y)*(y-middle_y))\1
    sspr(64-half,y,half*2,1,64-half,y)
   end
   turn_colours(1)
@@ -127,4 +141,6 @@ function draw_trip()
  pal()
  palt()
  poke(0x5f54,0)
+ -- from the fifth dose the view shakes as well
+ if dose>4 then shake=max(shake,(dose-4)*3) end
 end
