@@ -225,9 +225,9 @@ function draw_hut(camera_x,ground_y)
  -- the body: its side, as wide as the turn leaves it, and its front,
  -- which is narrow at three quarters and full width when it faces the
  -- camera. the front is at the end the hut is walking towards.
- -- it is nearly square, a little longer than it is wide: 56 along the
- -- side, 48 across the front
- local side_width,front_width=56*square,48-20*square
+ -- it is nearly square: 42 along the side, with one window, and 48
+ -- across the front
+ local side_width,front_width=42*square,48-20*square
  local left=x-(side_width+front_width)/2
  local side_x,front_x=left,left+side_width
  if flipped then
@@ -268,7 +268,7 @@ function draw_hut(camera_x,ground_y)
  -- the walls. each wall's picture has three columns at its ends that are
  -- empty on some row; the ends that meet are left off, so that the walls
  -- join at the corner with no gap.
- sspr(0,64,45,20,side_x,floor_y-40,side_width,40,flipped)
+ sspr(0,64,33,20,side_x,floor_y-40,side_width,40,flipped)
  sspr(51,64,29,20,front_x,floor_y-40,front_width,40,flipped)
  -- over them its roof: one great thatch of straw, wider as it comes
  -- down and overhanging the walls, that covers their tops. its strands

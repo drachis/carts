@@ -578,10 +578,11 @@ def build_gfx():
         stamp(sheet, witch, 32 + number * 2)
     stamp(sheet, rows_of(CAULDRON, 16), 46)
     # the hut has the lower half of the sheet
-    # its long side: windows, and a lantern at the front corner
-    stamp(sheet, build_hut(48, [
-        (HUT_WINDOW, 8, 8, 7), (HUT_PORTHOLE, 4, 21, 8), (HUT_WINDOW, 8, 29, 7),
-        (HUT_LANTERN, 3, 41, 8)]), 128)
+    # its side, 36 wide: a window, a porthole, and a lantern at the front
+    # corner
+    stamp(sheet, build_hut(36, [
+        (HUT_WINDOW, 8, 8, 7), (HUT_PORTHOLE, 4, 21, 8),
+        (HUT_LANTERN, 3, 29, 8)]), 128)
     # its front, 32 wide, seen face on in the middle of a turn: the door,
     # with the skull over it
     stamp(sheet, build_hut(32, [

@@ -107,7 +107,7 @@ cases={
     end
    end
    return gaps==0,gaps.." pixels of sky in the wall at x"..where
-    ..", the join being at "..flr(hut.body_x-witch.x+64+14)
+    ..", the join being at "..flr(hut.body_x-witch.x+64+7)
   end,
  },
 }
