@@ -51,18 +51,22 @@ function draw_potion(x,y,size)
  half,tall,neck=half*size,tall*size,neck*size
  local odd,quick,thin,now=potion_kinds%4,potion_quick,1+potion_kinds%3,t()+x/37+y/53
  x+=quick and 0 or sin(now/5)*3
- y+=quick and sin(now*1.5)*2 or 0
+ y+=(quick and sin(now*1.5)*2 or 0)-(odd==1 and 8*size or 0)
  local body_y=y+neck+3
  local bottom=body_y+tall*2
  local leg=size*0.45
  if odd==0 then
   draw_feathers(x+half*0.6,body_y+tall,-1,leg*1.2)
  elseif odd==1 then
+  local skin=split(split("14,4|11,3|6,5","|")[potion_kinds\4+1])
+  pal(14,skin[1])
+  pal(4,skin[2])
   for side=-1,1,2 do
    local lift=max(sin(now*2+side/4))*2
    draw_leg(x+side*half*0.4,bottom-3,x+side*half*0.6,bottom+18*leg-lift,1,leg,
     lift>0 and 8 or 0,side<0)
   end
+  pal()
  end
  ovalfill(x-half-2,body_y-2,x+half+2,bottom+2,0)
  ovalfill(x-half-1,body_y-1,x+half+1,bottom+1,7)
@@ -105,7 +109,6 @@ function draw_potion(x,y,size)
 end
 
 function draw_victory(pot_x)
- local colour=potion_colour
  if mode_frames>=boil_frames then
   local share=min((mode_frames-boil_frames)/40,1)
   local pot_y=clearing_row*8+view_drop-40
@@ -127,9 +130,7 @@ function draw_victory(pot_x)
    line(59+edge,row+5,72+edge-notch,row+5,2)
   end
   rectfill(64-edge,3,64+edge,13,0)
-  rect(64-edge,3,64+edge,13,2)
-  print_centred(name,6,colour)
-  rectfill(0,117,127,127,0)
+  print_centred(name,6,potion_colour)
   print("\151 gather on \142 again \131 title",2,117,mode_frames>again_frame and 7 or 5)
   print(seconds_text(run_frames).." par "..level_par[level].."\147 best "..seconds_text(best_frames),
    2,123,new_best and 10 or run_frames<=level_par[level]*60 and 11 or 6)
@@ -162,7 +163,6 @@ function draw_cabinet()
    print("?",x-1,y+14,5)
   end
  end
- rect(0,0,127,127,4)
  rectfill(0,0,127,7,4)
  print_centred("the potion cabinet "..found.."/90",1,10)
  rectfill(0,121,127,127,4)

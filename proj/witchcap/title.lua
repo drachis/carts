@@ -58,17 +58,15 @@ function draw_title()
  draw_title_controls()
 end
 
-title_w=split"xx....xx,xx....xx,xx....xx,xx....xx,xx.xx.xx,xx.xx.xx,xxxxxxxx,xxx..xxx,xx....xx,x......x"
+title_w="xx....xxxx....xxxx....xxxx....xxxx.xx.xxxx.xx.xxxxxxxxxxxxx..xxxxx....xxx......x"
 
 function draw_title_logo()
  print("\^w\^t itchcap",33,10,2)
  print("\^w\^t itchcap",32,9,7)
  for pass=0,1 do
-  for row,pixels in ipairs(title_w) do
-   for column=1,8 do
-    if sub(pixels,column,column)=="x" then
-     pset(32+column-pass,9+row-pass,pass==0 and 2 or 7)
-    end
+  for pixel=0,79 do
+   if sub(title_w,pixel+1,pixel+1)=="x" then
+    pset(33+pixel%8-pass,10+pixel\8-pass,pass==0 and 2 or 7)
    end
   end
  end
