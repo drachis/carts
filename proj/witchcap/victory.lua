@@ -187,10 +187,16 @@ function draw_cabinet()
  print("\148\131 browse \142 shut",2,122,9)
  local door,near=min(cabinet_door,1)*64,mid(0,cabinet_door*1.6-2.75,1)
  for side=0,3 do
-  local left=(side\2-near)*sgn(cabinet_next-cabinet_page)*128+side%2*(128-door)
+  local left,page=(side\2-near)*sgn(cabinet_next-cabinet_page)*128+side%2*(128-door),side<2 and cabinet_page or cabinet_next
   rectfill(left,0,left+door,127,4)
   rect(left,0,left+door,127,0)
   rect(left+3,4,left+door-3,123,2)
+  clip(left+3,4,door-5,120)
+  pal(split"1,2,3,4,2,4,9")
+  draw_moon(page/10,side%2<1 and left+door or left,48,18)
+  pal()
+  rectfill(left,90,left+door,95,potion_order[page])
+  clip()
   circfill(side%2<1 and left+door-6 or left+6,64,1,10)
  end
 end
