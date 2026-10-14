@@ -27,7 +27,11 @@ function start_run(from)
  reset_effects()
  frames_left=level_seconds*60
  mode="play"
- music(0,0,7)
+end
+
+function play_music(pattern)
+ if pattern!=playing_music then music(pattern,0,7) end
+ playing_music=pattern
 end
 
 function axis(less,more)
@@ -60,7 +64,7 @@ function end_run(brewed)
  potion_quick=run_frames<=level_par[level]*60
  if brewed then keep_potion() end
  sfx(brewed and 2 or 5)
- music(brewed and 6 or 8,0,7)
+ play_music(brewed and 6 or 8)
 end
 
 function _update60()
@@ -73,6 +77,7 @@ function _update60()
  end
  if mode=="play" then
   if btnp(5) and not witch.sat then pick_mushroom() end
+  play_music(witch.poison<1 and 0 or witch.sat and 15 or witch.trip<=0 and 16 or 9+min(witch.dose\3,2)*2)
   frames_left=max(frames_left-1)
   intro+=1
   message_frames=max(message_frames-1)

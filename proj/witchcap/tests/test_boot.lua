@@ -41,6 +41,17 @@ function boot_frame()
   held[2],held[3]=n==100,n==150
  end
  if n==200 then witch.poison=poison_frames end
+ -- and the trip's music: stage one on her first dose, stage three at six,
+ -- the sit at nine, and wearing off once the trip is past
+ if n==300 then witch.dose=6 end
+ if n==320 then witch.dose,witch.poison=9,poison_frames end
+ if n==340 then witch.poison=100 end
+ for check in all(split("201,9|301,13|321,15|341,16","|")) do
+  local frame,pattern=unpack(split(check))
+  if n==frame and playing!=pattern then
+   printh("error: frame "..n.." plays music "..tostr(playing)..", wanted "..pattern)
+  end
+ end
  if n==400 then end_run(true) end
  if n==620 then frames_left=1 end
  game_update()

@@ -591,12 +591,48 @@ SOUNDS += [
     (COLD_SPEED, voice(COLD_MELODY, 1, 3, 2)),     # 25: gone cold
     (COLD_SPEED, voice(COLD_BASS, 5, 2, 0)),       # 26
 ]
+
+# the trip's music, the forest's tune going strange as the doses mount.
+# stage one (one or two doses): the melody wavers. stage two (three to
+# five): it is a phaser's, and the bass sags a semitone flat. stage three
+# (six on, and after the sit): faster, the melody backwards and sliding
+# over a bass a tritone off, with ticking. the sit: a slow organ drone
+# and a two-note sway. wearing off: the tune again, soft and wavering.
+QUICK_SPEED = 12
+SIT_SPEED = 32
+
+
+def shifted(pitches, by):
+    return [pitch + by if pitch else 0 for pitch in pitches]
+
+
+TICKS = [40 if step % 4 == 0 else 0 for step in range(32)]
+SWAY = [57] + [0] * 7 + [56] + [0] * 7 + [57] + [0] * 7 + [53] + [0] * 7
+SOUNDS += [
+    (TUNE_SPEED, voice(MELODY_1, 0, 4, 2)),                       # 27: stage one
+    (TUNE_SPEED, voice(MELODY_2, 0, 4, 2)),                       # 28
+    (TUNE_SPEED, voice(MELODY_1, 7, 3, 2)),                       # 29: stage two
+    (TUNE_SPEED, voice(MELODY_2, 7, 3, 2)),                       # 30
+    (TUNE_SPEED, voice(shifted(BASS_1, -1), 1, 2, 5)),            # 31
+    (TUNE_SPEED, voice(shifted(BASS_2, -1), 1, 2, 5)),            # 32
+    (QUICK_SPEED, voice(MELODY_1[::-1], 7, 3, 1)),                # 33: stage three
+    (QUICK_SPEED, voice(MELODY_2[::-1], 7, 3, 1)),                # 34
+    (QUICK_SPEED, voice(shifted(BASS_1, 6), 1, 2, 5)),            # 35
+    (QUICK_SPEED, voice(shifted(BASS_2, 6), 1, 2, 5)),            # 36
+    (QUICK_SPEED, voice(TICKS, 6, 2, 5)),                         # 37
+    (SIT_SPEED, voice([21] * 32, 5, 2, 2)),                       # 38: the sit
+    (SIT_SPEED, voice(SWAY, 7, 2, 5)),                            # 39
+    (TUNE_SPEED, voice(MELODY_1, 0, 2, 2)),                       # 40: wearing off
+    (TUNE_SPEED, voice(BASS_1, 1, 1, 5)),                         # 41
+]
 # the patterns. the first byte is 1 where a loop starts, 2 where it ends
 # and 4 where the music stops; a channel of 0x40 and over is silent, and
 # none uses the fourth channel, which is kept for the sound effects.
 # 0-3, in play: the tune, then the tune again with the ghost, looping.
 # 4-5, the title's lullaby, looping. 6, the fanfare, going on into 7, the
-# glow, looping. 8, gone cold, once.
+# glow, looping. 8, gone cold, once. 9-10, 11-12 and 13-14, the trip's
+# three stages, each looping; 15, the sit, and 16, wearing off, each a
+# loop of one.
 MUSIC = [
     "01 080a4344",
     "00 090b4344",
@@ -607,6 +643,14 @@ MUSIC = [
     "00 14151644",
     "03 17184344",
     "04 191a4344",
+    "01 1b0a4344",
+    "02 1c0b4344",
+    "01 1d1f0c44",
+    "02 1e200c44",
+    "01 21232544",
+    "02 22242544",
+    "03 26274344",
+    "03 28294344",
 ]
 
 
