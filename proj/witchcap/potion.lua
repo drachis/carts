@@ -66,7 +66,7 @@ function pick_mushroom()
     burst(witch.x,witch.y-6,18,11,1.6)
     burst(witch.x,witch.y-6,10,2,1)
     shake=14
-    say("a lookalike!",8)
+    say("a changeling!",8)
     sfx(3)
    end
    return

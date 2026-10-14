@@ -68,7 +68,7 @@ function draw_title_mushrooms(camera_x)
  -- the warning, in red with a black edge so that it reads over the
  -- hut's legs and over the sky alike
  for edge=1,0,-1 do
-  print("look out for imposters",20+edge,88+edge,edge*-8+8)
+  print("beware the changelings",20+edge,88+edge,edge*-8+8)
  end
 end
 
@@ -91,15 +91,15 @@ function draw_title_logo()
  print("\^w\^twitchcap",32,9,7)
  sspr(0,16,16,8,24,1,16,8)
  spr(96,40,2)
- print_centred("pick carefully and brew",22,6)
+ print_centred("harvest carefully and brew",22,6)
 end
 
 -- what the buttons do, with the buttons as pico-8 draws them (139 and
 -- 145 are left and right, 142 is o, 151 is x, 148 is up) and a broom for
 -- the word; then the level, and the invitation to play
 function draw_title_controls()
- print("\139\145run \142jump \151pick \148",9,108,6)
- spr(21,105,107)
+ print("\139\145run \142jump \151harvest \148",5,108,6)
+ spr(21,113,107)
  -- the level, chosen with up and down, and beside it the time to beat
  -- or, turn about, her own best
  print(level_text(),9,115,10)

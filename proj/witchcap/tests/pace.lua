@@ -16,17 +16,8 @@
 --
 -- sixteen frames of the game are played for each frame pico-8 shows, and
 -- nothing is drawn.
-
-function music() end
-function sfx() end
-dset=sfx
-
-local held={}
-function btn(i) return held[i] or false end
-btnp=btn
-
-local game_update=_update60
-function _draw() end
+--
+-- the player is the bot in bot.lua.
 
 level_seconds=180
 local seeds=4
@@ -40,71 +31,10 @@ add(ways,{name="level 9 with the broom, 3/4 second a mushroom",read_frames=45,br
 add(ways,{name="level 9 on foot, reading at a glance",read_frames=0,level=9})
 add(ways,{name="level 9 with the broom, reading at a glance",read_frames=0,broom=true,level=9})
 local way_number,seed,times=1,0,{}
-local read,pause,still,last_x
 
 local function begin()
  seed+=1
- level=ways[way_number].level
- make_forest(seed)
- reset_witch()
- reset_hut()
- reset_effects()
- frames_left,mode=level_seconds*60,"play"
- read,pause,still,last_x={},0,0,witch.x
-end
-
--- the nearest mushroom the recipe still wants, or the pot when it wants
--- no more
-local function target()
- local best,best_distance
- for mushroom in all(mushrooms) do
-  local distance=abs(near(mushroom.x)-witch.x)
-  if slot_in(0,mushroom.kind) and (not best or distance<best_distance) then
-   best,best_distance=mushroom,distance
-  end
- end
- return best or {x=cauldron_x,y=clearing_row*8,pot=true}
-end
-
-local function play(way)
- held={}
- -- stop to read any mushroom in reach that has not been read
- for mushroom in all(mushrooms) do
-  if not read[mushroom] and abs(near(mushroom.x)-witch.x)<8
-   and abs(mushroom.y-witch.y)<12 then
-   read[mushroom]=true
-   pause=way.read_frames
-  end
- end
- if pause>0 then
-  pause-=1
-  return
- end
- local goal=target()
- local away=near(goal.x)-witch.x
- local direction=sgn(away)
- if abs(away)>3 then
-  held[direction>0 and 1 or 0]=true
-  -- over a step, or up to a branch the goal is on
-  if ground_at(witch.x+direction*6,witch.y-1)
-   or goal.y<witch.y-8 and abs(away)<24 then
-   held[4]=true
-  end
-  if way.broom and abs(away)>150 and witch.facing==direction then
-   held[2]=true
-  end
- elseif goal.y>witch.y+8 then
-  -- it is below her: walk off whatever she is standing on
-  held[1]=true
- elseif not goal.pot then
-  held[5]=true
- end
- -- a full jump, held, gets her out of most places she can be stuck in:
- -- under a branch the goal is on, most of all
- still=witch.x==last_x and still+1 or 0
- last_x=witch.x
- if still>30 and still%60<30 then held[4]=true end
- stuck_goal=goal
+ bot_begin(ways[way_number].level,seed)
 end
 
 local function seconds(frames)
@@ -138,7 +68,7 @@ function pace_frame()
  for frame=1,16 do
   local way=ways[way_number]
   if mode=="play" then
-   play(way)
+   bot_play(way)
    game_update()
   else
    -- brewed, or the three minutes ran out, which is the bot's failing
@@ -146,7 +76,7 @@ function pace_frame()
    add(times,mode=="brewed" and run_frames or level_seconds*60)
    if mode!="brewed" then
     printh("  the bot ran out of time in forest "..seed.." at "..witch.x..","..witch.y
-     ..", going for "..near(stuck_goal.x)..","..stuck_goal.y)
+     ..", going for "..near(bot_goal.x)..","..bot_goal.y)
    else
     -- a line a run, so that the runner can see the cart is alive
     printh("  forest "..seed.." brewed in "..seconds(run_frames))

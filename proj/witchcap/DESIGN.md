@@ -38,8 +38,7 @@ Yaga's hut lumbering along behind for company.
 | Sprites 16..21 | Ground tiles, the branch, two bat frames, the broom |
 | Sprites 32..46 | The witch's seven frames, and the cauldron |
 | Sprites 96..127 | The 16 mushrooms and their leaning steps |
-| Sprites 128 on | The hut's side and front, the potion bottle, three foot poses, the lantern. The map's lower half shares this memory and is not used |
-| Memory at `0x4300` | 64 bytes, to hold a row of the screen while the poison trip slides it |
+| Sprites 128 on | The hut's side and front, the potion bottle, three foot poses, the lantern, the witch sitting down. The map's lower half shares this memory and is not used |
 | Sprite flags | 0: solid ground. 1: a branch, stood on but jumped up through |
 | `cartdata` slot 1 | The highest level unlocked |
 | `cartdata` slots 11..19 | The fastest brew of each level, in frames; 0 when there is none |
@@ -87,24 +86,42 @@ Yaga's hut lumbering along behind for company.
   along the bottom of the screen; a slot is boxed yellow once that
   mushroom is in her basket or in the air, green once it is in the pot.
 - **Picking** a mushroom the recipe still wants puts it in the basket, in
-  a burst of gold. Picking anything else poisons her for three seconds,
-  in a green cloud that jolts the view: half speed, no broom, and the
-  mushrooms dancing three times as fast, which makes them harder to
-  tell apart. Poison costs time and nothing else: what she has gathered
-  is never spoiled.
-- **Poison is a short trip.** While it lasts, swelling in and dying away,
-  the picture ripples in waves (every row of the screen above the status
-  bar slid sideways), rings of colour spread from her, and the sky and
-  the grass change colour. The status bar stays still. A wrong mushroom
-  on top of one that has not worn off raises the dose, up to four, and
-  the ripple, the rings, the colours and the dance are that many times
-  as strong; once it has worn off the next is a single dose again.
+  a burst of gold. Picking anything else ("a changeling!") poisons her,
+  in a green cloud that jolts the view. Poison costs time and nothing
+  else: what she has gathered is never spoiled, and picking a right
+  mushroom does not clear it.
+- **Doses.** A wrong mushroom on top of one that has not worn off is a
+  bigger dose, with no ceiling. The first lasts three seconds and each
+  after it a second and a half longer. She is slowed to a half of her
+  speed at one dose, a third at two, and so on. At nine she sits down
+  where she is, with a ring of little mushrooms going round her head,
+  and can do nothing until it wears off, which is 15 seconds. Once it
+  has worn off the next wrong mushroom is a single dose again.
+- **Poison is a short trip**, and it grows with the dose: mild at one,
+  building by three, wild by six.
+  - She pulses through colours herself.
+  - The world's colours turn in bands about her: everything inside a
+    circle is moved a step round a wheel of colours, everything inside
+    a smaller circle a step further, so the hut, moon, trees, sky and
+    ground are all in bands of shifted colour, and the wheel turns with
+    time. One small band at one dose; four reaching the screen's edges
+    at six. A ripple runs out through the bands along their radius.
+  - Nothing is moved and nothing goes by rows: no pixel leaves its
+    place, the view is not shaken, and the status bar is not touched.
+    (A sideways ripple of the screen's rows, and a shake at high doses,
+    were both tried and taken out.)
+  - The mushrooms dance three times as fast, at any dose. From three
+    doses each is drawn as the same form of the next family on every
+    beat, so nothing growing can be told from anything else.
 - **The cauldron:** when she stands at it her basket empties, each
   mushroom flying from her to the pot in an arc. The potion is brewed
   when the last one lands.
-- **The broom** carries her a screen's width the way she faces, skimming
-  the ground and clearing any step, then rests four seconds. A small
-  broom by the clock shows how rested it is.
+- **The broom** carries her a screen's width the way she faces, level at
+  the height she called it from, so a jump and then the broom flies at
+  the top of the jump. It lifts only for ground in its way, eased so
+  that it swoops, and then rests four seconds. A small broom by the
+  clock shows how rested it is. Poisoned, it flies drunk: at a walking
+  pace, wobbling up and down, more with the dose, the way she faced.
 - **Victory:** the pot boils over in the potion's colour, bursts, and a
   bottle rises to the middle of the screen: one of eight potions, named
   and coloured by what went in, with the time taken and the level's best.
@@ -120,20 +137,24 @@ Yaga's hut lumbering along behind for company.
 - **The title** is the hut as a black shape walking through the swamp,
   with only its windows, its lantern and its skull let through, and the
   trees scrolling as it goes. Over it: the name in large letters with a
-  witch's hat and a mushroom on it, and "pick carefully and brew". Along
-  the bottom: small mushrooms as black shapes with their markings let
-  through, mostly of one family, under "look out for imposters"; the
+  witch's hat and a mushroom on it, and "harvest carefully and brew".
+  Along the bottom: small mushrooms as black shapes with their markings
+  let through, mostly of one family, under "beware the changelings"; the
   controls in PICO-8's button glyphs with a broom; the level, chosen
   with up and down, and its par or best; and a flashing "X to play".
   Times everywhere end in PICO-8's hourglass.
 - **Baba Yaga's hut** is the big picture of the game: a giant in the
   backdrop, with a thatch roof and a smoking chimney, that keeps up with
   the witch on chicken legs. It will not put a foot down within 22
-  pixels of her, so a foot never hides the mushroom she is reading. The further ahead she gets the faster it goes, from a
-  walk to a run that outpaces her broom, with longer strides and quicker
-  steps: she is about 44 pixels ahead of its middle when she runs and 73
-  at the most when she flies. Standing, it is 20 pixels to her left,
-  which leaves the moon clear of its wall. It touches nothing.
+  pixels of her, so a foot never hides the mushroom she is reading. The
+  further ahead she gets the faster it goes, from a walk to a run that
+  outpaces her broom, with longer strides and quicker steps: she is
+  about 44 pixels ahead of its middle when she runs and 79 at the most
+  when she flies. Standing, it is 20 pixels to her left, which leaves
+  the moon clear of its wall. It is lazy: it does not stir or lift a
+  foot until she is 16 pixels from where it would stand, and it eases
+  into and out of its walk. Over ground higher than the clearing's it
+  lifts its body by as much, and does not crouch. It touches nothing.
   - It is a box at three quarters: its long side, and at the end it walks
     towards, its front with the door and skull, narrowed by the angle. As
     it turns the front widens to face the camera and the other side
@@ -189,18 +210,33 @@ frames of the game for each frame PICO-8 shows.
   level says. Dumps four screens of one forest, with the moon at four
   ages.
 - `test_witch`: the real witch on flat ground, one case each: ledges of
-  three and four tiles, jumps, running, stopping dead, poison, the broom,
-  the world going round, her words being drawn over her head, the trip
-  rippling the picture and the dose stacking, and the recipe's rules for
-  picking, the faster dance, the flight to the pot, brewing, unlocking,
-  the level picker and running out of time.
+  three and four tiles, jumps, running, stopping dead, the broom (its
+  reach, flying level at the height she calls it from, lifting over a
+  ledge, flying drunk), the world going round, and her words being drawn
+  over her head.
+- `test_potion`: poison and the recipe, one case each: the trip moving
+  no pixel, turning the world's colours in bands and leaving the status
+  bar alone, its cost in a real forest at nine doses, doses stacking and
+  lasting longer, a right mushroom not clearing them, mushrooms
+  shape-shifting from three doses, crawling at eight, sitting down at
+  nine and getting up after; then picking, the flight to the pot,
+  brewing, unlocking, the level picker and running out of time. (These
+  were in `test_witch` until that cart, the whole game and its tests
+  together, passed 8192 tokens and would not load. The game is one cart
+  and stays one; test carts are split when they need to be.)
 - `test_hut`: the hut on flat ground: keeping up with her at a run and
   on the broom, its feet coming down in turn at a walk and at a run,
   staying over its feet, turning, showing its front, catching up and
-  standing square, its lantern trailing and swinging to rest, its walls meeting with no gap, and 60 frames a second
-  with it on the screen.
-- `pace.p8` is not a test. A bot that never picks wrongly plays every
-  level, and the times it takes are printed. It takes over a minute, at
+  standing square, never putting a foot down behind her, not stirring
+  for a small move of hers, lifting its body over higher ground, its
+  lantern trailing and swinging to rest, its walls meeting with no gap,
+  and 60 frames a second with it on the screen.
+- `test_greed`: whole runs against the real clock by the bot in
+  `tests/bot.lua`. A bot that eats every mushroom must run out of time,
+  on levels 1, 5 and 9 (it reaches nine doses and sits for 15 seconds);
+  a careful one on level 5 must brew (15 seconds).
+- `pace.p8` is not a test. The same bot, never picking wrongly, plays
+  every level and the times are printed. It takes over a minute, at
   sixteen frames of the game to each one PICO-8 shows.
 
 ## Not built yet, or not checked
@@ -212,9 +248,10 @@ frames of the game for each frame PICO-8 shows.
 - The music and sounds have never been heard by their author.
 - A score board; levelling up into abilities (the broom is simply given).
 - Levels 7 to 9 differ only in their pars.
-- The changing colours of the poison trip are a screen palette change,
-  which the test screenshots cannot show; the ripple and the rings they
-  can. Nobody has seen the trip in motion, or at a dose above one.
+- The trip has been seen only in still frames. Whether it is fun to play
+  through, how it reads at doses above one, and whether the bands of
+  colour are too much, are for a player to say.
 - The title has been looked at in two still frames, not watched.
 - With the hut on screen a frame costs about 0.3 of what `stat(1)` calls
-  1.0, and `stat(7)` reports 60.
+  1.0. At the height of a nine-dose trip in a real forest it costs 0.81,
+  and `stat(7)` reports 60 for both.
