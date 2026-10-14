@@ -1,22 +1,23 @@
 # Witchcap code notes
 
-Reference for an AI working on this cart: what the code means and why it
-is the way it is. The cart's Lua has no comments (PICO-8 caps a cart at
-65535 characters as well as 8192 tokens, and comments cost characters), so
-everything a comment would say is here.
+Reference for an AI working on this cart: what the code does and what to
+keep when changing it. The cart's Lua has no comments (PICO-8 caps a cart
+at 65535 characters as well as 8192 tokens, and comments cost characters),
+so everything a comment would say is here.
 
 **Format.** One section per module. Each note is headed
 
     **module.lua:N** `start of line N`
 
 The quoted code is what the note is about; N is where it was last seen.
-The body says what that code does and why: the design decision, the tuning
-or the bug it answers. Notes are in line order within a section.
+The body is short facts about that code. A **Keep:** line is a constraint
+for future changes: behaviour the user asked for or tuned, or something a
+test or another module relies on. Notes are in line order within a section.
 
 **Using them.** Before changing a function, grep this file for the module's
 name, or for the function's name in a quote, and read the notes in that
-range; many record behaviour the user asked for and tuned over several
-rounds (the hut's gait above all), which the code alone does not show.
+range. Many record behaviour the user tuned over several rounds (the hut's
+gait above all), which the code alone does not show.
 
 **Keeping them right.** Change a note in the same commit as its code.
 `py notes_lines.py` checks that every heading's quote is still on its line;
@@ -30,670 +31,695 @@ or a comment is back in the Lua.
 
 **data.lua:1** `function parse_record(text,separator,into)`
 
-data.lua : tuning, as text parsed at boot. speeds are pixels a frame at 60 frames a second.
+Parses `key=value` lines into a table (or `_ENV`, for globals). All tuning lives in the string below it. Speeds are pixels per frame at 60fps.
+Keep: tuning as data in this string, not as Lua assignments; it is the cheapest form in tokens. Witch and hut starting tables use parse_record too.
 
 **data.lua:53** `level_wanted,level_imposters,level_par=split(level_wanted),s`
 
-the level_ rows are lists, one number for each of the nine levels: how many mushrooms the recipe wants, how many imposters (other forms of the wanted mushrooms' families) grow, and the par, a time in seconds to beat. the rest of a forest's 22 mushrooms are of families the recipe does not use, and plainly something else. every level has the same clock, level_seconds. the pars are about twice what the bot in tests/pace.lua takes on foot, stopping 3/4 of a second at each mushroom (5 17 21 27 29 29 29 29 29 seconds), and less than twice for the last three levels, which differ only in their pars.
+Per-level lists for 9 levels: mushrooms wanted, imposters grown (other forms of wanted families), par in seconds. The rest of the 22 mushrooms are from unused families. All levels share level_seconds (60).
+Keep: pars at about 2x the tests/pace.lua bot's on-foot time (5 17 21 27 29 29 29 29 29s), tighter on levels 7-9, which differ only in par. gen_cart.py reads level_wanted to precompute each level's potions.
 
 ## effects.lua
 
 **effects.lua:1** `function reset_effects()`
 
-effects.lua : sparks, the shake of the view, the beat the mushrooms dance to, and the mushrooms that fly from the witch's pockets into the pot.
-
-a spark is a pixel with a speed and a life. a flight is a recipe slot on its way to the cauldron: its frame counts up from below zero, so that several leave one after another, to flight_frames, when it lands and the slot is in the pot.
+Sparks (pixel, velocity, life), view shake, the mushrooms' dance beat, the trip aura, and flights (recipe slots flying to the pot). A flight's frame counts up from below 0, so several leave in turn, and it lands at flight_frames.
 
 **effects.lua:5** `function burst(x,y,sets,tint)`
 
-sparks thrown out from a place, in sets: `sets` is a string of count, colour and speed for each set, so that a burst of two colours is one call; a colour of -1 is `tint`, the colour given (the brew's, on the victory screen)
+`sets` is a string of count,colour,speed triples, so a multi-colour burst is one call. Colour -1 means `tint`.
+Keep: the string form; it replaced several calls to save tokens.
 
 **effects.lua:18** `function pot_mouth()`
 
-where the brew is: the mouth of the pot
+The cauldron's mouth in world pixels: where bursts and flights aim.
 
 **effects.lua:24** `dance+=dance_pace+(dance_poisoned-dance_pace)*witch.trip`
 
-the mushrooms' dance: two beats a second, and six while she is poisoned, when they are that much harder to tell apart (no faster for more doses: faster than this it stops looking like a dance)
+Dance tempo: 2 beats/s, 6 while poisoned. Faster beats make mushrooms harder to tell apart.
+Keep: no faster with more doses; above this it stops reading as a dance.
 
 **effects.lua:25** `aura+=((witch.poison>0 and max(witch.trip*min(witch.dose,9),`
 
-how strong the ripples about her are (draw_trip) from the first mistake, and then, faint at the least, for as long as any poison is in her, while another wrong mushroom is a bigger dose
+Ripple strength, 0-9: trip x dose, eased. Floors at a faint 0.6 while any poison remains.
+Keep: eased, so another mistake deepens the ripples instead of restarting them (user request). Ripples continue faintly until the 11s poison clears.
 
 **effects.lua:52** `local share=flight.frame/flight_frames`
 
-from her pocket to the pot in an arc
+A delivered mushroom arcs from her pocket to the pot.
 
 **effects.lua:60** `trip_wheel=split"2,5,0,8,3,15,6,13,4,14,9,11,12,7,10"`
 
-poison is a short trip. for as long as she feels it the witch pulses through colours (draw_witch) and rings of turned colour spread out from her over whatever is there: everything a ring is passing over is moved some steps round a wheel of colours, and the wheel turns with time. nothing is moved: no pixel leaves its place, only changes colour. the status bar is drawn after this and is left alone, so the recipe can still be read.
-
-the wheel: each colour's place in this list is the colour it becomes. there are three rings in it, so that dark stays dark and bright stays bright and shapes keep their outlines: black, the blues, purple, grey and dark green go round one; brown, red, lavender, blue, green and orange another; and the pale colours a third.
+The trip recolours, never moves pixels: rings spread from the witch and shift colours round this wheel, which turns over time. Index = colour, value = what it becomes. Three cycles keep brightness, so outlines survive: darks (0,1,2,5,3), mids (4,8,13,12,11,9), pales (6,7,10,15,14).
+Keep: the status bar is drawn after the trip, so the recipe stays readable.
 
 **effects.lua:63** `function turn_colours(steps)`
 
-sets the draw palette to `steps` steps round the wheel
+Sets the draw palette to `steps` steps round trip_wheel.
 
 **effects.lua:71** `function draw_trip()`
 
-the aura about her is ripples, like rings on water: each is born at her, spreads outward, thinning as it goes, and is gone when it has spread as far as it will. they never draw back in. up to four are on their way at once, a quarter of a spread apart. `aura` (update_effects) is how strong it all is, from 0 to 9: it follows what she feels times her dose, but eased, so that another wrong mushroom deepens what is already there and does not start it again, and it thins away at the end. more of it is more rings, thicker, reaching further: three times her own size across at one dose and five times at nine, never the whole screen (a circle wider than the screen shows as a flat stripe). the view is never shaken by the trip.
+Ripples like rings on water: up to 4 at once, a quarter-spread apart, born at the witch, thinning outward, then gone. More aura means more rings, thicker and wider: 3x her size at dose 1, 5x at 9.
+Keep: rings only spread outward and fade, never shrink back (user request). Never screen-wide; a circle wider than the screen shows as a flat band (an old horizontal-banding bug). The trip never shakes the view.
 
 **effects.lua:73** `poke(0x5f54,0x60)`
 
-the screen is used as the sprite sheet (manual: 0x5f54), and each ring is drawn onto itself a row at a time through a turned palette, black included: on each row, the piece of it left of her and the piece right, or one piece where the row misses its hollow middle.
+Uses the screen as the sprite sheet (0x5f54), so each ring row is copied onto itself through a shifted palette: two spans per row (left and right of the hollow), or one where the row misses the hole.
 
 **effects.lua:77** `local strength=mid(aura-ring*2.25,1)`
 
-the second ring comes in a little past two doses, and so on
+Each further ring appears about 2.25 aura later.
 
 **effects.lua:79** `local spread=(t()/1.5+ring/4)%1`
 
-how far through its spread it is
+The ring's progress through its spread, 0-1.
 
 **effects.lua:82** `turn_colours(t()%15*4+ring*2+1)`
 
-(fifteen seconds is a whole number of times round the wheel)
+15s is a whole number of turns of the wheel, so the cycle has no jump.
 
 **effects.lua:85** `local half=sqrt(outer*outer-across)\1`
 
-whole pixels, so that a row is copied exactly onto itself
+Whole pixels, so each row copies exactly onto itself.
 
 ## forest.lua
 
 **forest.lua:1** `function make_forest(seed)`
 
-forest.lua : the level. ground and branches are written into the map (128 columns, rows 0..15); mushrooms are a list. make_forest also draws up the run's recipe, since what grows depends on it.
-
-the forest is cut into cells five columns wide. the ground only changes height between cells, by two tiles at most, and a branch sits three tiles above its own cell's ground, so everything is within one jump of somewhere. the three cells in the middle (columns 55..69) are the clearing, flat and bare, with the cauldron at its centre. the ground is kept low on the screen (rows highest_row..lowest_row) to leave the sky to the hut. tests/test_forest.lua walks generated forests to check.
+Builds a level: ground and branches into map rows 0-15 (128 columns); mushrooms into a list; also deals the recipe, since what grows depends on it. Cells are 5 columns wide. Ground height changes only between cells, by at most 2 tiles; branches sit 3 tiles above their cell's ground. The 3 middle cells (columns 55-69) are a flat, bare clearing with the cauldron in the centre. Ground stays in rows highest_row..lowest_row, leaving the sky to the hut. Tries up to 20 recipes for one whose potion is not yet found (potion_new).
+Keep: everything within one jump of somewhere. tests/test_forest.lua walks generated forests to check this, and its branch-tile figure is an exact determinism check for changes here.
 
 **forest.lua:7** `memset(0x2000,0,0x800)`
 
-only the sixteen rows the forest uses
+Clears only map rows 0-15. Rows from 0x2800 hold gen_cart.py's potion masks.
+Keep: never clear past 0x27ff.
 
 **forest.lua:9** `local kinds,wanted,wanted_family={},{},{}`
 
-what grows, one to a cell: one of each mushroom the recipe wants; as many imposters as the level has, which are other forms of the wanted mushrooms' families; and for the rest, mushrooms of families the recipe does not use
+One mushroom per cell: each wanted kind once, the level's imposter count from the wanted families, the rest from families the recipe does not use.
 
 **forest.lua:47** `function tile_at(x,y)`
 
-the forest is a cylinder: 128 columns round, and the same in both directions for ever. places are plain numbers that are never wrapped; only looking at the map wraps. 3840 is thirty times round, to keep the column positive.
+The forest is a cylinder 128 columns round. World x is never wrapped; only map lookups wrap. +3840 (30 laps) keeps the column positive.
 
 **forest.lua:55** `function near(x)`
 
-the copy of a place that is nearest the witch, whichever way round
+The copy of world x nearest the witch.
+Keep: use it for anything drawn or compared against her position.
 
 **forest.lua:59** `function ground_top(x)`
 
-the height of the ground's surface at x, in pixels down the screen
+Y of the ground's surface at x, in screen pixels; 128 if none.
 
 **forest.lua:67** `function draw_moon(moon,x,y,size)`
 
-the moon is the clock: `moon` is the share of the time left, 1 a full moon and 0 a new one, drawn at x,y at a radius of `size`. it is drawn in 5, 6 and 7, so that a palette can recolour it: the victory screen draws it large behind the potion, and each level's cabinet (draw_cabinet) carries one in wood colours across its doors. the whole disc is always there in shadow, and the lit part wanes across it the way the moon's does: always lit from the left limb, as far as an edge that goes from the right limb through a half moon to a crescent. it is always in the top right corner, and as far away as a moon is: in front of the stars and behind everything else. the trees, the hut and the leaves overhead all pass across it; the seconds in the status bar are the clock that is never hidden.
+The moon as a clock: `moon` = share of time left (1 full, 0 new). The whole disc is drawn in shadow, lit from the left limb, waning to a crescent; 3 craters only on the lit part. Drawn in colours 5, 6, 7 so callers can recolour it: the sky moon (top right, behind trees, hut and leaves), the victory screen (large, behind the potion), and the cabinet doors (in wood colours).
+Keep: colours 5/6/7 only; the cabinet's pal table maps exactly those.
 
 **forest.lua:86** `for star=1,24 do`
 
-stars that stay put, each winking out now and then
+Fixed stars, each winking out briefly.
 
 **forest.lua:92** `local scroll=camera_x/2`
 
-trees at half the camera's speed, twelve of them to a lap of the forest, so that going right round brings the same ones back
-
-the trees are built from parts in the sprite sheet (gen_cart.py's build_backdrop_parts, at 0..64, 88..127), drawn at their own size so that they stay crisp, with trunks and limbs as lines between them. the parts' darker colour, 2, is turned to black with the rest (pal(2,0)): the backdrop is silhouettes.
+Backdrop trees at half camera speed, 12 per lap of the forest, so a full lap shows the same trees. Built from 1x sprite parts (gen_cart.py build_backdrop_parts, sheet 0-64 x 88-127) joined by line-drawn trunks and limbs. pal(2,0) turns the parts' dark colour black: the backdrop is silhouettes.
+Keep: parts drawn at 1x. 2x scaled tree sprites were tried and rejected: blocky, and 0.88 CPU.
 
 **forest.lua:97** `if seed%4==0 then`
 
-half are mossy swamp trees, a quarter dead ones, a quarter toadstools
+Mix: 1/4 toadstools, 1/4 dead trees, 1/2 mossy swamp trees.
 
 **forest.lua:98** `local half=16+seed%3*4`
 
-a toadstool the size of a tree: a stalk, and its cap (24,88, 41 by 16) stretched to a width of its own
+Toadstool: a stalk, and the cap sprite (24,88, 41x16) stretched to its own width.
 
 **forest.lua:102** `for offset=-3,3 do`
 
-a dead tree: a thin trunk, and four bare forks (0,107, 20 by 21) to either side in turn
+Dead tree: a thin trunk and 4 bare fork sprites (0,107, 20x21), alternating sides.
 
 **forest.lua:109** `local crown=x+seed%5*2-4`
 
-a swamp tree: a leaning trunk that spreads at the foot, and two limbs, each with a clump of moss (0,88, 24 by 17) at its end and one on the crown
+Swamp tree: a leaning trunk spread at the foot, two limbs, a moss sprite (0,88, 24x17) at each limb's end and one on the crown.
 
 **forest.lua:123** `for bat=1,4 do`
 
-far bats, small and black against the sky
+Far bats: small and black.
 
 **forest.lua:131** `function bat_place(bat,period)`
 
-where a bat is: bats fly through. each crossing is a new one, with a height, a way and a slant of its own, and a while out of sight before the next. `period` is the seconds from one crossing to the next.
+A bat flies across, then stays out of sight until the next crossing. Each crossing gets its own height, direction and slant. `period` is seconds per crossing.
 
 **forest.lua:139** `function draw_foreground(camera_x)`
 
-nearer than everything: leaves along the top of the screen with creepers hanging from them, sliding at one and a half times the camera's speed. they stay in the top 18 pixels, above anywhere the witch can reach, and there are 48 clumps to a lap of the forest.
+Leaves and hanging creepers along the top at 1.5x camera speed, 48 clumps per lap.
+Keep: within the top 18px, above anywhere the witch can reach.
 
 **forest.lua:150** `circfill(end_x,length,1,3)`
 
-a leaf at its tip
+A leaf at each creeper's tip.
 
 **forest.lua:154** `for bat=5,6 do`
 
-near bats, larger and quicker, with their eyes showing
+Near bats: larger, faster, with visible eyes.
 
 **forest.lua:162** `function unsettled(x)`
 
-coming from the title, where the ground is flat, the forest takes its shape in a ripple that runs out from the witch: this is how far below its place the ground at x still is (above it, if less than 0). before the ripple reaches it, it is level with the clearing; then it goes to its own height and a little past, and settles. `intro` is the frames since she arrived from the title (start_run), and large otherwise. and while she is unsteady (witch.unsteady: a little from three doses, fully once she is confused at six), the world is never quite in place away from her: ground towards the edges of the screen is out of its shape and rippling, by as much as she is unsteady, and settles into place as she comes near it.
+How far the ground at x is from its place (positive = below). From the title the level ripples into shape outward from the witch (`intro` = frames since arriving, large otherwise). Before the ripple reaches x the ground is level with the clearing; then it overshoots and settles. While she is unsteady (0.4 from 3 doses, 1 when confused at 6), ground towards the screen edges ripples out of place and settles as she nears.
+Keep: both effects were user requests; the title-to-level ripple is checked in tests/test_title.lua.
 
 **forest.lua:173** `for column=camera_x\8,camera_x\8+16 do`
 
-a column at a time, each as far out of place as it still is, its column of the map wrapped round the forest's 128 (3840 keeps it positive)
+Draws the map one column at a time, each offset by unsettled(), wrapping the column modulo 128 (+3840 keeps it positive).
 
 **forest.lua:177** `pal(5,0)`
 
-the pot is drawn in grey and shown as black iron
+The pot sprite is grey, drawn as black iron.
 
 **forest.lua:181** `for bubble=0,2 do`
 
-the brew bubbles
+Bubbles rising from the brew.
 
 **forest.lua:187** `function hop(beat)`
 
-how high a dancing mushroom is off the ground: a little hop at the start of each beat, and the rest of the beat on its stem
+A mushroom's height above ground: a small hop at the start of each beat, then resting on its stem.
 
 **forest.lua:191** `function draw_mushrooms()`
 
-the mushrooms are drawn apart from the ground they grow on, after the trip's ripples, which go behind them
+Drawn separately from the ground, after the trip ripples, so the ripples pass behind them.
+Keep: this layering (user request).
 
 **forest.lua:193** `local beat=dance+mushroom.x/40`
 
-they dance, each on its own beat: a hop, and a lean on every other one. kind k is sprite 63+k, and its leaning step is the sprite below. `dance` counts the beats, and counts faster while she is poisoned.
+Each mushroom dances on its own beat: hop, with a lean every other beat. Kind k is sprite 63+k; the lean frame is 32 below it.
 
 **forest.lua:194** `local shown=mushroom.kind`
 
-from her sixth dose of poison, for as long as she feels it, a mushroom will not hold still to be looked at: on every beat it is the same form of the next family round, so that nothing growing can be told from anything else, and nothing she picks then is any good (pick_mushroom).
+From dose 6, while the trip lasts (witch.confused), each mushroom shows the same form of a different family every beat, so none can be identified, and picks fail (pick_mushroom).
+Keep: a mushroom must never show its true sprite while confused (user request).
 
 **forest.lua:196** `shown=(shown+3+beat\1%6*4)%28+1`
 
-round the six other families: never, while this lasts, its own
+Cycles through the 6 other families, never its own.
 
 **forest.lua:198** `local x=near(mushroom.x)`
 
-in the ripple from the title a mushroom comes up with its ground, and is not there until the ripple is
+During the title ripple a mushroom appears only once the ripple reaches it, rising with its ground.
 
 ## hut.lua
 
 **hut.lua:1** `function reset_hut()`
 
-Baba Yaga's hut, a giant in the backdrop that keeps up with the witch on chicken legs. It touches nothing; it is only company. `hut.x` is its middle in world pixels and `hut.body_x` where its body is drawn, eased after it. The fields: `sway`, `sway_speed` the lantern off plumb; `rise` how far its body is lifted for higher ground (0 or less); `walk` its speed and `going` whether it has set off; `settle` frames left of settling onto a footfall, `since` frames since one, `last_foot` the foot that came down last; `her_pace` how fast she is going, eased, `seen_x` where she was, `still` frames she has stood still; `smoke` its puffs in the world, `chimney_x`, `chimney_y` where the chimney top was last drawn; `sink` how far its body hangs down off its legs. It stands with one foot ahead of the other.
+Baba Yaga's hut: a giant backdrop companion on chicken legs. It never touches gameplay. `x` is its middle in world pixels; `body_x` is the drawn body, eased after it. Fields: `sway`/`sway_speed` lantern swing; `rise` body lift over higher ground (<=0); `walk` speed; `going` set off; `settle` frames left settling onto a footfall; `since` frames since one; `last_foot` last foot down; `her_pace` her eased speed; `seen_x` her last x; `still` frames she has stood still; `smoke` puffs in world space; `chimney_x/y` the last drawn chimney top; `sink` how far the body hangs off its legs.
+Keep: before any change here, record tests/hutcheck.py's per-frame state and screen checksums and compare after; the gait took many rounds of user tuning. The legs log and plot (tests/test_turns.lua, plot_legs.py) show foot placement.
 
 **hut.lua:11** `local away=witch.x-(mode=="brewed" and 14 or 0)-hut.x`
 
-It keeps the witch under its middle (after a brew, 14 to its right, so that its feet are clear of her). It is lazy: it sets off only when she is `hut_lazy` pixels from where it would stand, and keeps going until it is there.
+Target: the witch under its middle; after a brew, 14px left of her, so its feet do not hide her silhouette. Lazy: sets off only beyond hut_lazy and keeps going until within 3.
 
 **hut.lua:16** `local fastest=min(hut_run,max(hut_speed,hut.her_pace*1.3+0.4`
 
-It is a giant, and heavy: slow to get up to speed unless it is being left behind, when it surges; it slows sooner, so as to stop where it means to; and it goes no faster than her own pace calls for (on a drunk broom she only walks, and so does it).
+Heavy giant: slow to accelerate unless left behind (then it surges), decelerates sooner so it stops where it means to, and never faster than her pace needs (on a drunk broom she walks, so it walks).
+Keep: "giant and intentional", not nervous (user).
 
 **hut.lua:20** `local walk=hut.walk*(1-hut.settle/16)*(1-abs(hut.facing-hut.`
 
-It moves in heaves: as each foot comes down it all but stops, settling its weight, then pushes on. Turning about, it hardly moves: it turns on the spot. It turns about only once it is truly walking the other way (0.7 a frame), and then slowly, over a second and a half.
+Moves in heaves: nearly stops as each foot lands and its weight settles, then pushes on. Turns on the spot, barely moving; turns only once truly walking the other way (|walk| > 0.7), over about 1.5s.
 
 **hut.lua:24** `hut.sway_speed=(hut.sway_speed+(-walk*lantern_trail-hut.sway`
 
-The lantern is a weight on a chain: it trails behind by as much as the hut is moving and is pulled back like a spring, swinging past and back when the hut changes speed.
+Lantern: a sprung pendulum that trails by walk speed and swings past plumb when speed changes. Tested in tests/test_title.lua.
 
 **hut.lua:26** `local running=mid(0,(abs(hut.walk)-hut_speed)/(hut_run-hut_s`
 
-How much of a run it is in, 0 at a walk to 1 flat out: running, its steps are quicker (`hut_step_frames` at a walk, 14 flat out).
+Run amount, 0 walking to 1 flat out. Step time drops from hut_step_frames to 14.
 
 **hut.lua:30** `local standing_x,mirror=hut.x+foot.hip*4,2*hut.x-other.x`
 
-Where a foot belongs when the hut stands: its own place, or better, as far the other side of the middle as the other foot is, so its weight is between them, if that is not too close or too far. Where she is has nothing to do with it: a planted foot never moves because she comes near it, or it would seem to weigh nothing.
+A standing foot's place: mirror the other foot across the middle (weight between them) if that gives a sensible spread, else its own hip place.
+Keep: independent of the witch; a planted foot never moves because she comes near (it would look weightless).
 
 **hut.lua:32** `if foot.step>0 then`
 
-A swinging foot moves on with the hut and hurries if the hut has picked up its pace; where it lands was chosen when it lifted. Every footfall jolts the lantern forward and the hut settles onto it (less at a run, not at all flat out).
+A swinging foot travels with the hut and hurries if the hut speeds up. Its landing spot is fixed at lift-off. Each footfall jolts the lantern and starts a settle (less when running, none flat out).
 
 **hut.lua:41** `elseif other.step>0 or hut.settle>0 then`
 
-A foot lifts only while the other is planted and holding the hut up, never both at once, and not until its weight has settled.
+A foot lifts only while the other is planted and settled.
+Keep: never both feet up (tests/test_turns.lua counts frames with both up and requires 0).
 
 **hut.lua:42** `elseif abs(hut.walk)>0.2 and number!=hut.last_foot and (hut.`
 
-Walking, the feet take turns, even as it turns about (the foot that has just come down is not lifted again, which looked like a foot put down wrong and moved), and the other waits until the middle is over it or past it. It swings slowly through and comes down as far ahead of where the middle will be (if it keeps up half its pace: it may be slowing to turn) as the other is behind it, its weight between them, no less than 12 and no more than 24 ahead (48 flat out); coming to a stop, it comes down where it will stand, so that it does not have to be moved again; and never within 12 of the other foot.
+Walking: feet alternate, including through a turn; a foot waits until the middle is over or past it. It lands as far ahead of where the middle will be as the other foot is behind (`carried` = walk x step time is counted once), 12-24 ahead (48 flat out), never within 12 of the other foot. When stopping, it lands at its standing place.
+Keep: the foot that just landed never lifts again next (it read as a misplaced foot being moved; test_turns counts re-steps and requires 0). Do not count the hut's motion twice in the landing; that caused feet stepping together.
 
 **hut.lua:49** `local off_it=clear_of_mushrooms(foot.x,standing_x)`
 
-Stopped, it brings its feet back under itself, taking turns, or the same foot again after a pause; and once she has stood still at a mushroom for two seconds, a foot behind the mushroom, hiding it, steps calmly off it.
+Stopped: feet return under the body, alternating, or the same foot again after a pause (since > 40). After the witch stands still at a mushroom for 2s (still > 120), a foot hiding it steps off.
 
 **hut.lua:58** `local ground=(ground_top(hut.feet[1].x)+ground_top(hut.feet[`
 
-Over ground higher than the clearing's it lifts its body by as much and keeps its legs their length; it does not crouch. Over lower ground it stays put.
+Over ground higher than the clearing the body lifts by that much; legs keep their length (no crouch). Over lower ground it stays put.
 
 **hut.lua:60** `if rnd()<0.05 then add(hut.smoke,{x=hut.chimney_x,y=hut.chim`
 
-A puff of smoke every third of a second, let go into the world at the chimney's top, rising slowly and drifting lazily on the air whatever the hut does.
+Smoke: about 3 puffs/s, released into world space at the chimney top, rising slowly and drifting right whatever the hut does.
+Keep: puffs are growing circles (3+age/60), not sparks; the user missed the puffiness when it was changed.
 
 **hut.lua:69** `function draw_limb(x0,y0,x1,y1,from_radius,to_radius,colour,`
 
-A limb from one joint to another, solid: a row of filled circles close enough to run together, shrinking from one radius to the other, drawn first in `edge` and then a pixel smaller in `colour`, which leaves it a dark outline. Solid, so nothing shows through and nothing shimmers as it moves.
+A solid tapered limb: overlapping filled circles from one radius to the other, first in `edge`, then 1px smaller in `colour`, leaving a dark outline. Solid, so nothing shimmers.
 
 **hut.lua:79** `function draw_leg(hip_x,hip_y,foot_x,ankle_y,bend,size,toes,`
 
-A hen's leg from hip to ankle, at `size` (1 for the hut): a thick brown thigh and a pink shank, each `hut_bone` long, meeting at a knee worked out from the hip and ankle, standing off the line between them by what the bones have to spare and bending backwards as a hen's does, by as much as `bend` (the hut's turn, so the knees swing through straight as it comes round); feathers at the knee; and the foot, its toes spread (`toes` 0), half curled (8) or clenched (16), the three pictures one under another, the ankle 13 pixels in from the heel; with `toes` nil, no foot at all (a goat's leg). Also for the potions' appendages.
+Two-bone IK hen leg at `size`: a brown thigh and a pink shank, each hut_bone long. The knee bends backwards by `bend` (the hut's turn, so knees pass straight through a turn); feathers at the knee. Foot sprite (96,64): toes spread (0), half curled (8), clenched (16); ankle 13px in from the heel. `toes` nil means no foot (goat legs).
+Keep: shared with potion appendages (draw_potion), which recolour colours 14/4/2.
 
 **hut.lua:93** `function draw_feathers(x,y,turn,size)`
 
-A hen's tail: a fan of three brown feathers rising from x,y, swaying, at `size`. Also for the potions.
+Hen's tail: 3 swaying feathers from x,y at `size`. Shared with potions, recoloured the same way.
 
 **hut.lua:100** `function clear_of_mushrooms(x,from)`
 
-A place for a foot that is not behind the mushroom the witch is standing at, where a pink foot would make it hard to read: within `hut_clearance` of it is moved out to that distance, towards `from`. Only the mushroom she is at counts, and only once she has stood there a while (`hut.still`): feet come down on mushrooms freely as it walks, or a forest thick with them would have it striding far out to find room. Not on the title, where there are none.
+Moves a foot position out to hut_clearance from the mushroom the witch stands at (towards `from`), so a pink foot does not hide it. After a brew the witch herself counts as the mushroom. Not on the title.
+Keep: only that one mushroom, and only after she has stood still a while. Feet may land on mushrooms while walking; avoiding all of them made strides absurdly long (user).
 
 **hut.lua:112** `function draw_hut(camera_x,ground_y)`
 
-In a forest the hut stands on the forest's ground; on the title `ground_y` is a level line for its feet.
+Feet stand on the forest's ground, or on the title on the flat line `ground_y`.
 
 **hut.lua:114** `local flipped,square,sink=turn<0,abs(turn),0`
 
-It does not float: it hangs off its planted legs, which cannot stretch (each, bearing weight, taken as 44 long, its hip 30 above its ankle). Over a planted foot its body is at its height; as it goes on past the foot the leg slants and the body comes down with it, up to 8, and rises again over the next.
+No floating: the body hangs from planted legs of fixed length (44 under load, hip 30 above ankle). Over a planted foot it is at full height; as the leg slants the body drops up to 8, then rises over the next foot.
+Keep: the user flagged floating and reaching more than once.
 
 **hut.lua:122** `local floor_y=hut_floor+hut.rise+square*3+hut.settle/3+hut.s`
 
-The floor of the hut lifts as it turns and settles onto each footfall.
+The floor rises with the turn and dips onto each footfall.
 
 **hut.lua:126** `draw_leg(x+foot.hip*square+side*15*(1-square),floor_y-4,foot`
 
-Each leg: from the side one hip is just behind the other; from the front they are apart, and then the leg of the foot further left is the left one, so the legs never cross as it turns. A stepping foot is lifted, low, in an arc.
+From the side the hips nearly overlap; face-on they are apart, and the leftmost foot's leg is the left one, so legs never cross in a turn. A stepping foot lifts in a low arc.
 
 **hut.lua:130** `local side_width,front_width=42*square,48-20*square`
 
-The body is a box seen from three quarters: its side, 42 long with one window, as wide as the turn leaves it, and its front, 48 across, narrow at three quarters and full width face on, at the end it is walking towards. Each wall's picture has three columns at its ends that are empty on some row; the ends that meet are left off, so the walls join with no gap.
+Body box at three-quarters: a side wall (42 long, one window) as wide as the turn allows, and a front wall (48 face-on, narrower at three-quarters) at the end it walks towards. The wall sprites' facing edge columns are left off so the walls meet without a gap (checked in tests/test_turns.lua).
 
 **hut.lua:138** `draw_feathers(back_x,eave_y,turn,1)`
 
-Behind it all, at its back, the hen's tail.
+The hen's tail at the back, behind everything. The user liked it; keep it.
 
 **hut.lua:139** `local chimney_x=back_x+turn*8*square`
 
-A crooked stone chimney over the back: four courses of stones, each set further over than the one below, leaning back. On the far slope of the roof when the hut faces left, drawn before the roof so only its top shows over the ridge; facing right, on the near slope.
+Crooked stone chimney over the back: 4 courses, each offset further, leaning back. Facing left it is on the far slope, drawn before the roof so only its top shows; facing right, on the near slope after the roof.
+Keep: always on the back side (user).
 
 **hut.lua:152** `for puff in all(hut.smoke) do`
 
-Its smoke, drawn where it is in the world.
+Smoke drawn at its world position.
 
 **hut.lua:157** `for y=top_y,eave_y do`
 
-The roof: one low, broad thatch of straw, wider as it comes down, overhanging and covering the walls' tops, down to just over the windows (a hut of one storey: above the windows only roof and chimney); a long ridge with rounded shoulders; strands from ridge to eave, fanning out, dark and pale, ending raggedly. No orange or yellow in it: on the title only those, and white, show through the black.
+Thatch roof: low, broad, widening downward, covering the wall tops down to just above the windows (one storey: only roof and chimney above the windows); rounded ridge; dark and pale straw strands from ridge to eave with ragged ends.
+Keep: no orange or yellow in the roof; on the title silhouette only those and white show through.
 
 **hut.lua:166** `local root_x=front_x+front_width/2`
 
-Its lantern, carried out in front as an angler fish carries its light: a wooden prow juts from the front wall with a brace under it, like the bracket of a tavern sign, and an iron lantern hangs from its tip on a chain. At three quarters the prow sticks out ahead; as the front comes round to the camera it draws in until the lantern hangs over the door.
+Lantern on a wooden prow with a brace, like an angler fish's light or a tavern sign; it hangs on a chain from the tip. The prow juts ahead at three-quarters and retracts until face-on, when the lantern hangs over the door.
 
 **hut.lua:174** `fillp(0x5a5a.8)`
 
-Its light is the amber of the hut's windows: a halo of every other pixel that breathes, and a flame that flickers between white and yellow.
+Lantern light: a breathing dithered amber halo and a flame flickering white and yellow.
 
 **hut.lua:180** `for pane=-1,1,2 do`
 
-The lantern is the hen's head: only the pane on the side it faces is lit, an eye; the other is iron. Face on, mid-turn, both are dark, and the other opens as it comes round.
+The lantern is the hen's head: only the pane on the facing side is lit, as an eye; both are dark face-on mid-turn.
+Keep: no beak, comb or wattle; removed at the user's request.
 
 ## main.lua
 
 **main.lua:1** `cartdata("witchcap_1")`
 
-main.lua : the loop, the screens and the hud.
-
-mode is "title", "play", "brewed" (the recipe was delivered in time) or "cold" (the time ran out).
-
-there are nine levels. `level` is the one being played and `unlocked` the highest that may be: brewing a level unlocks the next. every level has level_seconds on the clock and a par to beat (level_par). cartdata slot 1 keeps `unlocked`, and slot 10+level the fastest brew of each level, in frames, 0 when it has not been brewed.
+The game loop, screens and HUD. `mode`: "title", "play", "brewed" (delivered in time) or "cold" (time ran out). 9 levels; brewing `level` unlocks the next, up to `unlocked`. Cartdata: 1 = unlocked; 10+level = best time in frames (0 = never brewed); 31-39 = potions found per colour; 41-49 = found lively.
+Keep: the cartdata layout; players' saves depend on it.
 
 **main.lua:9** `function start_run(from)`
 
-`intro` counts the frames of a run that began at the title, where the forest takes its shape as she arrives (unsettled, in forest.lua). `from` is the mode the run was started in, or nothing for a run from scratch.
+`from` is the mode the run starts from (nil = from scratch). `intro` counts frames since arriving from the title, when the level ripples into shape (unsettled).
 
 **main.lua:14** `local shift=witch.x-was+(from=="title" and title_view-64 or `
 
-the hut is not put back: it is where it was beside her, on the title or in the last forest, in the middle of whatever step it was taking, and does not have to stride in from off the screen (keeping its place on the screen: the title's view is title_view pixels to the left of the place it follows, the game's 64)
+The hut is not reset. It shifts by the witch's move, so it keeps its screen place and mid-step pose (title view offset title_view, game view 64) instead of striding in.
+Keep: on level 1 the hut starts where it stood on the title (user; checked in tests/test_title.lua).
 
 **main.lua:19** `foot.to_x=(foot.to_x or 0)+shift`
 
-and where a foot in the air is coming down
+Shifts a swinging foot's landing spot too.
 
 **main.lua:21** `for puff in all(hut.smoke) do puff.x+=shift end`
 
-and its smoke, and where it last saw her
+Shifts its smoke too, and resets where it last saw her.
 
 **main.lua:32** `function play_music(pattern)`
 
-the music: a pattern is started only when it is not the one already playing, so the play loop can ask for one every frame. it keeps the first three channels and leaves the fourth for the sound effects. the patterns (gen_cart.py's MUSIC): 0 the forest's tune, 4 the title's lullaby, 6 the brew's fanfare going on into the glow, 8 the pot gone cold, 9, 11 and 13 the trip's three stages, 15 the sit, 16 wearing off.
+Starts a music pattern only if it is not already playing, so callers can request one every frame. Music keeps channels 0-2; channel 3 is left for sound effects. Patterns (gen_cart.py MUSIC): 0 forest tune; 4 title lullaby; 6 brew fanfare, continuing into the 7 glow loop; 8 cold dirge; 9, 11, 13 trip stages 1-3; 15 sit; 16 wearing off.
+Keep: patterns use only 3 channels. tests/test_boot.lua checks which pattern each screen and trip stage plays.
 
 **main.lua:41** `function choose_level()`
 
-on the title and after a failure, up and down choose a level from those unlocked. not left and right, which are for moving.
+Up/down choose among unlocked levels on the title and after a cold pot. Left/right are for moving, so not used here.
 
 **main.lua:45** `function level_text()`
 
-the level, with pico-8's down arrow (131) before it when there is a lower one to choose and its up arrow (148) after it when a higher
+"level N", with PICO-8's down arrow (131) when lower is possible, up arrow (148) when higher, and a star (146) when all its potions are found.
 
 **main.lua:80** `play_music(witch.poison<1 and 0 or witch.sat and 15 or witch`
 
-the music follows the trip: the forest's tune with no poison in her; the sit's while she sits; wearing off once the trip is past (witch.trip 0) while the poison lasts; otherwise a stage for her dose, one for one or two, two for three to five, three from six.
+Music follows the trip: no poison = forest tune; sitting = sit; trip over but poison remaining = wearing off; else stage by dose: 1-2 stage 1, 3-5 stage 2, 6+ stage 3.
 
 **main.lua:86** `elseif frames_left==0 and #flights==0 then`
 
-time is up, unless what she has delivered is still in the air on its way to the pot: then the potion is brewed when it lands
+Time up only when no delivered mushroom is still in flight.
+Keep: a delivery started at or before 60s still completes the level (user).
 
 **main.lua:96** `if mode_frames>(mode=="brewed" and again_frame or 30) then`
 
-a press does not count until the screen has been seen
+Buttons are ignored until the end screen has been visible a moment.
 
 **main.lua:98** `if mode=="brewed" then level=min(level+1,unlocked) end`
 
-from a brewed potion, X goes on to the next level, O brews the same one again and down goes back to the title
+After a brew: X next level, O replay the same level, down to the title.
 
 **main.lua:111** `return flr(frames/6)/10 .."\147"`
 
-pico-8's hourglass (147) stands for seconds wherever a time is shown
+Times show with PICO-8's hourglass glyph (147) as the seconds sign.
 
 **main.lua:125** `function draw_hud()`
 
-the recipe runs along the bottom of the screen, over the earth, and leaves the sky to the hut and the moon
+The status bar along the bottom over the earth: recipe, pot direction, level, broom, clock. The sky stays clear for the hut and moon.
 
 **main.lua:130** `if slot.state>0 then`
 
-yellow once it is in the basket, green once it is in the pot
+Recipe slot colours: yellow in the basket, green in the pot.
 
 **main.lua:134** `local away=near(cauldron_x)-witch.x`
 
-which way the pot is: the cauldron, small, in a green glow, with an arrow on the side it lies
+Pot direction: a small cauldron in a green glow, with an arrow on the side the pot lies.
 
 **main.lua:144** `print("l"..level,83,121,6)`
 
-the level, between the pot and the broom
+The level, between the pot and the broom.
 
 **main.lua:145** `local rested=1-witch.broom_wait/broom_rest`
 
-the broom, and under it how rested it is (grey while it rests)
+Broom icon with a recharge bar under it, grey while resting.
 
 **main.lua:167** `draw_banner("the pot went cold",8,5,"\151 try again "..level`
 
-try again, or pick another level that is unlocked
+Cold screen via draw_banner (shared with the victory screen): X retries; up/down choose another unlocked level. Shows how many were delivered.
 
 **main.lua:179** `draw_backdrop(camera_x,frames_left/60/level_seconds)`
 
-from the back: stars, the moon, the trees and far bats; then the hut; then the world; then the leaves and bats nearest the eye
+Draw order, back to front: stars, moon, trees, far bats; the hut; the world; the trip; mushrooms and witch; effects and words; the leaves and near bats; the HUD.
 
 **main.lua:180** `if mode=="brewed" then silhouette() end`
 
-after a brew the world is silhouettes (silhouette, in effects.lua): only the windows, the lantern and the potion's light show. it is set again after the trip's ripples, which change the palette.
+After a brew the world is a silhouette (effects.lua silhouette: colours 1-15 to black except 7, 9, 10), so only windows, lantern and potion glow show. It is reapplied after draw_trip, which resets the palette.
 
 **main.lua:182** `local view_x,view_y=camera_x+rnd(shake/4)-shake/8,rnd(shake/`
 
-the world is drawn `view_drop` pixels down the screen, which also leaves room below it for the view to be shaken
+The world is drawn view_drop px down, leaving room to shake.
 
 **main.lua:186** `draw_trip()`
 
-what poison does to all of that: its ripples go over the sky, the hut and the ground, and behind the mushrooms and the witch
+Trip ripples over sky, hut and ground, behind mushrooms and witch.
+Keep: this layer order (user request).
 
 **main.lua:193** `if message_frames>0 then`
 
-what she says, over her head, in the world with her
+Speech above the witch, in world space.
 
 **main.lua:198** `x,y=message_x+age*0.35+sin(age/50+letter/7)*2,`
 
-each letter rising, drifting off with the breeze and wavering, a little out of step with the one before it
+Drifting speech ("hee hee hee"): released where said, each letter rising and drifting right like smoke, slightly out of step with the one before.
 
 ## potion.lua
 
 **potion.lua:1** `family_colours=split"8,12,10,7,13,11,4"`
 
-potion.lua : the recipe, and what picking and delivering do to it.
-
-mushrooms are kinds 1..28: seven families of four forms, kind family*4+form+1. the forms of a family are nearly alike, and none is the good one: each run the recipe names its own kinds, all different, and the other forms of their families are the lookalikes. exactly one of each wanted kind grows.
-
-the recipe is a list of slots, each a mushroom kind and a state: 0 still wanted, 1 in the basket, 3 in the air on its way to the cauldron, 2 in the cauldron. nothing is ever taken back out: picking the wrong mushroom poisons her, which slows her, grounds her broom and sets the mushrooms dancing faster (see `dance` in effects.lua).
-
-the colour each family is mostly made of: redcaps, bluecaps, goldcups, moonpuffs, duskbells, mosshoods, morels
+The recipe and picking. Kinds 1-28: 7 families x 4 forms, kind = family*4+form+1. Forms in a family look alike; each run's recipe names its own kinds, and the family's other forms are the lookalikes. Exactly one of each wanted kind grows. Slot states: 0 wanted, 1 in basket, 3 flying, 2 in pot. Nothing is ever taken back out. This list is each family's main colour: redcaps, bluecaps, goldcups, moonpuffs, duskbells, mosshoods, morels.
+Keep: these colours are distinct from the hut legs' pink (user recoloured them to tell apart).
 
 **potion.lua:3** `function new_recipe()`
 
-as many mushrooms as the level wants, no two the same and no more than two of a family. one family, picked at random, is left out of every recipe, so that there is always something that is plainly not wanted.
+level_wanted kinds, all different, at most 2 per family. One random family is left out of every recipe, so something is always plainly unwanted.
+Keep: gen_cart.py potion_masks mirrors these rules to precompute each level's potions; change both together.
 
 **potion.lua:18** `function say(text,colour,drifts)`
 
-words over her head. with `drifts`, they are let go where she said them and waft away on the breeze like smoke, letter by letter; otherwise they stay over her as she goes.
+Words over the witch. With `drifts` they are released where said and waft away letter by letter; otherwise they follow her.
 
 **potion.lua:23** `function slot_in(state,kind)`
 
-the first slot in a state (or in any, given nil), of one kind or of any
+The first recipe slot in `state` (nil = any) of `kind` (nil = any).
 
 **potion.lua:35** `if wanted and witch.confused then`
 
-while the mushrooms are shape-shifting she cannot pick a right one: it is eaten and poisons her like any other. but it was the only one of its kind, so some mushroom the recipe does not want turns into one, somewhere in the forest. (if there is none left to turn, she has it after all.)
+While confused even a correct pick poisons her. Since it was the only one of its kind, an unwanted mushroom elsewhere turns into that kind; if none is left, she keeps it.
+Keep: eating everything must never complete a level (tests/test_greed.lua).
 
 **potion.lua:48** `burst(witch.x,witch.y-6,"12,10,1.2,5,7,0.7")`
 
-a good one goes off in gold, with a few white sparks
+Correct pick: gold and white sparks.
 
 **potion.lua:51** `witch.dose=witch.poison>0 and witch.dose+1 or 1`
 
-a bad one poisons her: it bursts in a sick green cloud and jolts the view. it costs her the time the poison lasts and nothing else; what she has gathered is safe. another within the eleven seconds it stays in her is a bigger dose, with no ceiling, and starts the eleven seconds again; left alone that long she is clean, and the next is a first dose
+Wrong pick: a green burst and a view jolt. Costs time only; the basket is safe. Another within the 11s poison raises the dose (no cap) and restarts the 11s; after 11s clean, the next is dose 1. The 9th wrong pick is still eaten and starts the sit (user); no picking while sat.
+Keep: dose thresholds: 1 ripples, 3 witch colours and soft ripple, 6 shape-shifting and screen-edge ripple, 9 sit (user-specified).
 
 **potion.lua:63** `function deliver()`
 
-at the cauldron the basket empties: each mushroom flies from her pocket to the pot, one after another. anywhere over the pot will do, in the air as well as on the ground, so that she cannot jump or fly past it by mistake: the broom covers 3.2 pixels a frame, and the pot is 24 across. true once every mushroom of the recipe has landed in it.
+At the pot the basket empties: each mushroom flies in turn. Counts anywhere over the pot's column, in the air too.
+Keep: column-based (pot is 24 wide, broom 3.2px/frame) so she cannot overshoot on the broom (user). Returns true once every recipe slot has landed.
 
 ## title.lua
 
 **title.lua:1** `function reset_title()`
 
-title.lua : the title screen. it is made of pieces, each with a function of its own that draw_title calls in turn, back to front. take a piece out, or put one in, and the rest still stand.
-
-the scene is the game's own hut, walking for ever after a place that moves steadily to the right, with the view following; so the swamp scrolls past as it walks. `witch` on the title is only that place.
+Title screen, built of independent pieces that draw_title calls back to front. The scene is the game's own hut walking forever after a point moving right (`witch` is only that point), with the swamp scrolling past. Also counts stars and starts the lullaby.
+Keep: tests/stub_title.lua stands in for this module in carts that do not need it.
 
 **title.lua:6** `local start=witch.x-title_pace*hut_keenness`
 
-where it would be if it had been walking all along
+Places the hut where it would be had it always been walking.
 
 **title.lua:10** `title_family=flr(rnd(7))`
 
-the family of mushrooms shown along the bottom this time
+The mushroom family shown along the bottom this visit.
 
 **title.lua:11** `for frame=1,120 do update_title() end`
 
-two seconds of walking before it is ever seen, so that it opens in its stride and not shuffling into it
+2s of walking before the first frame, so it opens mid-stride.
+Keep: the hut must not step-together on the title (tests/test_title.lua checks each landing passes the other foot).
 
 **title.lua:17** `if btnp(4) then cabinet_open=not cabinet_open end`
 
-o opens the cabinet of potions brewed, and shuts it; in it up and down turn a screen of shelves, left and right a level
+O toggles the potion cabinet. Inside: up/down page a screen of shelves, left/right change level.
 
 **title.lua:22** `local far=cabinet_open and 2.4 or 1`
 
-the doors (cabinet_door): 0 open, 1 shut. turning to another level (cabinet_next) shuts them, and the door then counts on past 1 while they stay shut: a fifth of a second still, then along to the next cabinet (draw_cabinet slides from 1.72 to 2.34), and at 2.4 the page turns, the door is 1 again and they open on it.
+cabinet_door: 0 open, 1 shut, and beyond 1 while shut and switching levels: still to 1.72 (0.2s), sliding to the next cabinet until 2.34, page turns at 2.4 (door back to 1, then opening).
+Keep: doors close fully, pause, slide, then open (user).
 
 **title.lua:27** `function draw_title_hut(camera_x)`
 
-the hut as a black shape against the night, with only what glows let through: the yellow and orange of its windows and lantern, and what is bone white
+The hut as a black silhouette; only window and lantern yellows and oranges and bone white show.
 
 **title.lua:34** `function draw_title_mushrooms(camera_x)`
 
-a taste of the game along the bottom: mushrooms as they are in the forest, in clusters of three that the walk scrolls past, under a warning. each is a black shape with only its markings let through, which is where the forms of a family differ. three clusters in four are of the one family picked for this visit to the title, running through its four forms; the fourth is of another.
+Mushrooms in clusters of 3 along the bottom, under the warning. Black silhouettes with only their markings showing (where a family's forms differ). 3 of 4 clusters are this visit's family cycling through its forms; the 4th is another family.
 
 **title.lua:38** `local dark=family_colours[family+1]`
 
-the colour most of this family is made of
+The family's main colour, turned black.
 
 **title.lua:41** `local beat=t()*2+cluster+place/3`
 
-they dance as they do in the forest
+Same dance as in the forest.
 
 **title.lua:54** `rectfill(0,title_ground,127,127,0)`
 
-the ground it walks on, which is also what the words below are on
+The ground line the hut walks on; the text below sits on it.
 
 **title.lua:58** `print_all("\^w\^t itchcap|33|10|2;\^w\^t itchcap|32|9|7;harv`
 
-the fixed words, all in one print_all: the name in letters twice the size with a purple shadow (its w left as a space, drawn by draw_title_logo); under it what there is to do; the warning, in red with a black edge so that it reads over the hut's legs and over the sky alike; what the buttons do, with the buttons as pico-8 draws them (139 and 145 are left and right, 142 is o, 151 is x, 148 is up); and the cabinet's button
+All fixed title text in one print_all string (text|x|y|colour; records split by `;`): the double-size name with a purple shadow (the W is a space, drawn by draw_title_logo), the tagline, the red-on-black warning, the controls with PICO-8 button glyphs (139/145 left/right, 142 O, 151 X, 148 up), and the cabinet prompt.
 
 **title.lua:61** `title_w="xx....xxxx....xxxx....xxxx....xxxx.xx.xxxx.xx.xxxxx`
 
-pico-8's own w, three pixels wide, doubled reads as a u: the logo's w is drawn by hand from this string, eight wide and ten tall like the doubled letters, x for a pixel, in white over its purple shadow. then a witch's hat on the first letter and a mushroom growing from the second, for the two things it is named after
+A hand-drawn W, 8x10 (x = pixel), because PICO-8's doubled w reads as a U (user). White over a purple shadow. Then a witch hat on the first letter and a mushroom growing from the second.
 
 **title.lua:76** `spr(21,113,107)`
 
-a broom for the word in the buttons' line; then the level, and the invitation to play
+A broom icon for the up button in the controls line.
 
 **title.lua:77** `print(level_text(),9,115,10)`
 
-the level, chosen with up and down, and beside it the time to beat or, turn about, her own best
+The level (up/down), alternating par and best when a best exists.
 
 **title.lua:81** `if t()%1<0.6 then print("\151 to play",44,122,7) end`
 
-flashing, like "insert coin"
+Flashing "X to play".
 
 ## victory.lua
 
 **victory.lua:1** `potion_wheel=split"8,9,10,11,11,12,12,13,2,14"`
 
-The potion brewed, the sequence that shows it off, and the cabinet. Test carts that have no need of it include `tests/stub_victory.lua` in its place. A potion's colour is the mushrooms' colours mixed as paints mix, round a wheel of hues (`potion_wheel`, ten spokes): each family has its hue (`family_hues`, in family order; the moonpuffs, white, have none, -1), and the potion is the hue between them, so red and blue brew plum, blue and gold green, red and gold amber, moss and violet blue. Its glints are the colour across the wheel. The nine colours there are, in the cabinet's order (`potion_order`), and their words (`potion_colour_words`); and ten kinds of potion (`potion_types`), which with the colour make its name, 90 in all.
+Potions, the victory sequence and the cabinet. A potion's colour mixes the mushrooms' hues like paint around a 10-spoke wheel (`family_hues` per family; moonpuffs -1 = none): red+blue = plum, blue+gold = green, red+gold = amber, moss+violet = blue. Glint = the opposite spoke. 9 colours in cabinet order (`potion_order`, `potion_colour_words`) x 10 kinds (`potion_types`) = 90 potions.
+Keep: gen_cart.py reads these lists (lua_list) to precompute masks; keep each on one line as `name=split"..."`. tests/stub_victory.lua stands in for this module.
 
 **victory.lua:7** `function settle_potion()`
 
-Settles the potion from the recipe: `potion_kinds`, the sum of its mushrooms' kinds mod 10, is its kind (and so its name's second word, its bottle, its strangeness and its thickness); `potion_mix` the colours of the mushrooms that went in, for its bubbles and swirls; `potion_mushroom` the first of them, which may float in it; `potion_colour` and `potion_glint`; and `potion_slot`, its colour's place in the cabinet. Moonpuffs alone, or hues that cancel out, brew moonlight.
+From the recipe: `potion_kinds` = sum of kinds mod 10 (bottle, appendage, thickness, name); `potion_mix` = ingredient colours (bubbles, swirls); `potion_mushroom` = the first, which may float inside; `potion_colour`, `potion_glint`; `potion_slot` = the colour's cabinet index. Moonpuffs alone or cancelling hues give moonlight.
 
 **victory.lua:31** `boil_frames,words_frame,again_frame=70,115,150`
 
-The victory, by mode_frames: the pot boils over in the potion's colour for boil_frames, then goes up in a burst and the bottle rises out of it, and then the words come; the buttons answer after again_frame.
+Timeline by mode_frames: the pot boils over in the potion colour until 70, then a burst and the bottle rises; the name at 115; buttons active after 150.
+Keep: the fanfare (music 6) is timed so its first 16 steps end at the boil (frame 70).
 
 **victory.lua:44** `potion_shapes=split("12,11,6|7,12,9|15,8,5|10,11,10|12,9,7",`
 
-The five bottles: half the body's width, half its height, the neck's length.
+5 bottle shapes: half-width, half-height and neck length each.
 
 **victory.lua:46** `function draw_potion(x,y,size)`
 
-The potion, its cork's top middle at x,y, at `size` (1 on the victory screen, smaller in the cabinet). Its kind settles its bottle (kind mod 5), its strangeness (kind mod 4: a hen's tail, hen's legs stepping in place, an eye that looks about and blinks, or a mushroom floating in it) and how thick it is (thin, its bubbles race and its swirls turn quickly; thick, they crawl). How fast it was brewed settles its mood: under par it is lively, full to the shoulder, bobbing, frothing at the top, its bubbles quick; over, drowsy, half full, swaying, slow. Each potion keeps its own time, offset by where it is drawn, so that a shelf of them is not in step.
+Potion with its cork top at x,y, scaled by `size` (1 victory, 0.45 cabinet). kind%5 bottle; kind%4 oddity: hen tail, stepping legs, a blinking eye, a floating mushroom; kind%3 thickness (bubble and swirl speed). Lively (under par): full, bobbing, frothy, quick bubbles. Drowsy: half full, swaying, slow. Each potion's clock is offset by its position, so shelves are not in sync.
+Keep: `size` is required.
 
 **victory.lua:54** `local skin=split(split("14,4,2|11,3,1|6,5,13","|")[potion_ki`
 
-Its appendages are the hut's own: the tail (draw_feathers) and the legs (draw_leg), at a size to suit the bottle.
+Appendages reuse the hut's draw_feathers and draw_leg, recoloured by kind group: hen (pink/brown), lizard (green), goat (grey, no feet). Legged potions are drawn higher by the legs' height so the whole is centred.
 
 **victory.lua:69** `local surface=body_y+tall*(quick and 0.4 or 1)+sin(now*thin/`
 
-The liquid fills the glass from its surface down, wavering; two slow swirls run through it in the colours of the first and last mushrooms that went in, and its bubbles are the mushrooms' own colours.
+The liquid fills from a wavering surface down; two swirls in the first and last ingredient colours; bubbles in ingredient colours.
 
 **victory.lua:106** `function draw_victory(pot_x)`
 
-The victory screen, the world in silhouette behind it: the potion rises from the pot to the middle of the screen, high enough to leave the witch's silhouette in view under it, with the moon behind it at its phase when the brew went in (the time that was left), and from level 5 a glowing aura in its glint colour.
+Victory: world in silhouette; the potion rises from the pot to screen centre (y 34), high enough to leave the witch's silhouette visible below; the moon (radius 31) behind it at the phase when the brew landed; from level 5 a dithered aura in the glint colour.
 
 **victory.lua:120** `local name=(potion_quick and "lively " or "drowsy ")..potion`
 
-Its name, three words (lively or drowsy, its colour, its kind), on a plate across the top (draw_banner, shared with the pot gone cold) in the potion's colour, bordered in its glint. Behind the plate, a ribbon's tails: sprites at (96,88), a swallowtail or a slant cut by its kind, the left one and the right mirrored, tinted the first mushroom's colour with a fold in the glint. On the band above the status bar, X to gather on (the next level), O to brew this one again, down for the title, and the time, par and best, green under par and yellow for a new best.
+Three-word name on a draw_banner plate in the potion colour, bordered in the glint. Ribbon tails behind the plate: sprites at (96,88), a swallowtail or slant cut by kind%2, mirrored right, colour 14 tinted to the first ingredient, fold colour 2 tinted to the glint. On the band above the status bar: X gather on, O again, down title; time, par and best (green under par, yellow for a new best).
 
 **victory.lua:134** `function keep_potion()`
 
-The cabinet remembers every potion brewed: cartdata 30+slot has a bit for each kind of that colour brewed, and 40+slot a bit for each brewed lively.
+Records a brew: cartdata 30+slot gets the kind's bit; 40+slot too if lively.
 
 **victory.lua:140** `function potion_new()`
 
-Whether the potion this recipe would brew is one not yet found: make_forest tries recipes until it finds one that is.
+True if this recipe's potion is not yet found. make_forest uses it to prefer new potions.
 
 **victory.lua:145** `function count_stars()`
 
-A level's star: every potion the level can brew has been found. Which those are, gen_cart.py works out and stores in the map from 0x2800: for each level nine masks of two bytes, one for each colour, a bit for each kind.
+A level's star = every potion it can brew is found. Masks come from gen_cart.py in map memory at 0x2800: per level, 9 colours x 2 bytes, one bit per kind; read with %addr at 0x27ec+level*18+slot*2.
+Keep: call from reset_title, not end_run; in end_run it overwrote the victory potion's globals.
 
 **victory.lua:156** `function draw_cabinet()`
 
-The cabinet: a page for each level (cabinet_page), holding only the potions that level can brew, three to a shelf and two shelves to a screen, up and down turning a screen at a time (cabinet_row, eased into cabinet_y). A potion found is drawn as it would be, with its three-word name under it, lively in green and drowsy in grey; one not yet found is a question mark in its colour. The heading counts those found, with the level's star.
+One page per level (cabinet_page) showing only potions that level can brew: 3 per shelf, 2 shelves per screen; up/down move a whole screen (cabinet_row, eased into cabinet_y). Found: drawn with a 3-word name (lively green / drowsy grey, colour word in its colour, kind). Unfound: "?" in its colour. Header: found/total and the star.
+Keep: cabinet_last limits scrolling to the last screen (no scrolling past the end).
 
 **victory.lua:188** `local door,near=min(cabinet_door,1)*64,mid(0,cabinet_door*1.`
 
-Its two doors swing open and shut (cabinet_door, title.lua), each with a panel and a brass knob. Each level has a cabinet of its own, side by side: turning a page, the shut doors slide along to the next one (`near`, 0 to 1, from the door's count past 1). Each cabinet carries the moon in wood colours across its doors' seam, split as they open and waxing from level 1 to 9, and a band in its level's potion colour.
+Two doors with panels and knobs. Each level has its own cabinet side by side; switching slides the shut doors to the neighbour (`near` 0-1). Decor per cabinet: the moon in wood colours (pal 5 to 2, 6 to 4, 7 to 9) across the door seam, split as the doors open, waxing from level 1 to 9; a band in the level's potion_order colour.
 
 ## witch.lua
 
 **witch.lua:1** `function reset_witch()`
 
-witch.lua : the player. x is her middle and y her feet, in pixels.
-
-the ground is solid all the way down, so a single point at her feet is enough to stop her at a step; branches never block, they only catch her when she comes down onto them from above.
+The player. x = middle, y = feet, in world pixels. Ground is solid all the way down, so a single foot point stops her at steps; branches only catch her landing from above.
 
 **witch.lua:2** `witch=parse_record("vx=0,vy=0,facing=1,air_frames=0,jump_buf`
 
-her starting numbers, read by parse_record. poison counts down from poison_frames; dose is how many wrong mushrooms deep she is
+Starting fields via parse_record. `poison` counts down from poison_frames (660 = 11s); `dose` = mistakes within that window.
 
 **witch.lua:9** `w.trip=max(w.poison/poison_frames*4-1)/3`
 
-the poison is in her for eleven seconds, and another wrong mushroom in that time is a bigger dose; but what it does to her trails off and is gone in the last quarter of it. trip is how strongly she feels it, from 1 down to 0.
+`trip` = how strongly she feels the poison, 1 down to 0; it reaches 0 with the last quarter (2.75s) of the poison left. That tail is "wearing off" (faint ripples, wearing-off music).
 
 **witch.lua:11** `local top_speed=run_speed/(1+w.trip*deep/4)`
 
-it slows her, a little at one dose and to a third at eight
+Poison slows her: slightly at dose 1, to a third at dose 8.
 
 **witch.lua:12** `w.sat=w.dose>=9 and w.poison>poison_frames-sit_frames`
 
-and at nine doses she has had too much: she sits down where she is, and can not walk, jump, fly or pick for five seconds
+At dose 9 she sits for 5s: no walking, jumping, flying or picking.
+Keep: 5s, not 15 (the user called 15 a death sentence).
 
 **witch.lua:13** `w.confused=w.trip>0 and w.dose>5 and (w.dose<9 or w.sat)`
 
-from six doses, for as long as she feels it, she cannot tell one mushroom from another (draw_mushrooms, pick_mushroom); but once she has sat out nine, her head has cleared enough to tell them again
+From dose 6, while the trip lasts, mushrooms shape-shift and picks fail. After sitting out dose 9 she can identify mushrooms again.
 
 **witch.lua:14** `local idle=w.sat or mode!="play"`
 
-idle, she takes no orders: while she sits, and once the run is over (brewed or gone cold) while she lands and comes to rest
+Idle (sitting, or after the run ends while she lands and rests) ignores input.
 
 **witch.lua:15** `w.unsteady=w.confused and 1 or w.trip>0 and w.dose>2 and 0.4`
 
-and how unsteady the world about her is (unsettled, in forest.lua): a little from three doses, wholly when she is confused
+World unsteadiness for unsettled(): 0.4 from dose 3, 1 when confused.
 
 **witch.lua:17** `if btnp(3) and not idle then`
 
-down: a cackle, for the joy of it
+Down: cackle ("hee hee hee!", drifting).
 
 **witch.lua:23** `if btnp(2) and w.broom_wait==0 and not idle then`
 
-up: the broom. it carries her a screen's width the way she faces, skimming the ground, and then has to rest.
+Up: the broom carries her about a screen's width the way she faces, skimming the ground, then rests (broom_rest).
 
 **witch.lua:24** `w.flying,w.broom_wait,w.fly_y=broom_frames,broom_rest,w.y`
 
-it flies level, at the height she was at when she called it
+Flight starts level at her current height.
 
 **witch.lua:30** `if w.trip>0 then`
 
-poisoned, she flies drunk: the broom goes no faster than she walks unpoisoned, and wobbles up and down over the ground, more with the dose, before it sets her down. it keeps the way she was facing and still clears what is ahead.
+Drunk flight while tripping: no faster than her sober walk, bobbing more with dose; same direction, still clears obstacles.
 
 **witch.lua:32** `weave=(1-cos(w.flying/20))*(3+deep*1.5)`
 
-two smooth swells in a flight, with no corner at the bottom
+Two smooth swells per flight, no corner at the bottom.
 
 **witch.lua:35** `w.fly_y=min(w.fly_y,min(ground_top(w.x),ground_top(w.x+w.fac`
 
-it lifts only for ground that is in its way, just enough to skim it, and does not come down again until the flight is over. it looks two tiles and more ahead, and she is eased towards the height it wants, so that she swoops over a step and does not jump.
+Climbs only for ground in the way, looking 28px ahead, eased so she swoops over steps; never descends mid-flight.
 
 **witch.lua:44** `w.vx*=0.8`
 
-to a stop: left to itself a leftward speed shrinks to the smallest number below zero and stays there, and she creeps for ever
+Friction, snapped to 0 below 0.05. Without the snap a leftward speed decays to the smallest negative number and she creeps forever.
 
 **witch.lua:57** `if btnp(4) and not idle then w.jump_buffer=6 end`
 
-a jump pressed just before landing, or just after walking off an edge, still counts
+Jump buffer (6 frames) plus coyote time: a press just before landing or just after leaving an edge counts.
 
 **witch.lua:63** `if not btn(4) and w.vy<-1 then w.vy=-1 end`
 
-letting go early makes a short hop
+Releasing jump early cuts it to a short hop.
 
 **witch.lua:82** `local w,frame=witch,0`
 
-frame 0 stands, 1..4 walk, 5 rises and 6 falls
+Frames: 0 stand, 1-4 walk, 5 rise, 6 fall.
 
 **witch.lua:88** `if w.flying>0 then`
 
-on the broom she sits as she falls, and the broom is drawn under her: a brown stick with a yellow brush at its tail
+On the broom: the falling frame, with a brown stick and yellow bristles drawn under her.
 
 **witch.lua:96** `if w.trip>0 and w.dose>2 then`
 
-while she feels a third dose or more her face is green, and her hat and dress and their shadow pulse through the bright colours, out of step
+From dose 3 while tripping: green face, and hat, dress and shadow cycling bright colours out of step.
 
 **witch.lua:101** `spr(w.sat and 170 or 32+frame*2,w.x-8,w.y-16,2,2,w.facing<0)`
 
-sat down, she has a picture of her own
+Sitting has its own sprite (170).
 
 **witch.lua:103** `if w.sat then`
 
-and a ring of little mushrooms goes round her head, one of each family, each changing from form to form of its family as it goes: the confusion has gone to her head
+While sat: little mushrooms orbit her head, one per family, each cycling through its family's forms.
