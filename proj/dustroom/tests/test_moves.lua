@@ -90,6 +90,22 @@ case("wall jump",function()
  expect("jumping on a left wall pushes right and up",hero.vx>0 and hero.vy<0 and hero.facing==1,"vx "..hero.vx.." vy "..hero.vy)
 end)
 
+case("heavy fall",function()
+ local results={}
+ for mask in all{0,8} do
+  local hero,frames,fastest=new_hero(40,20),0,0
+  hero.state="air"
+  while hero.state!="ground" and frames<200 do
+   update_hero(hero,mask)
+   frames+=1
+   fastest=max(fastest,hero.vy)
+  end
+  add(results,{frames,fastest})
+ end
+ printh("measure heavy fall: from y 20, "..results[1][1].." frames at up to "..results[1][2].." falling, "..results[2][1].." at up to "..results[2][2].." holding down")
+ expect("holding down falls faster",results[2][1]<results[1][1] and results[2][2]==heavy_fall_max,results[2][1].." against "..results[1][1].." frames")
+end)
+
 case("dust",function()
  start_room()
  local total=filth_left

@@ -59,7 +59,8 @@ function update_hero(hero,input)
    hero.vy=-wall_run_speed
    hero.state="wall_run"
   else
-   hero.vy=ground and hero.vy>=0 and 0 or min(hero.vy+(jump_held and hero.vy<0 and hover_accel or fall_accel),into_wall and wall_slide_speed or fall_max)
+   local heavy=input&8>0 and not into_wall
+   hero.vy=ground and hero.vy>=0 and 0 or min(hero.vy+(heavy and heavy_fall_accel or jump_held and hero.vy<0 and hover_accel or fall_accel),into_wall and wall_slide_speed or heavy and heavy_fall_max or fall_max)
    hero.state=ground and (x_intent==0 and "ground" or "run") or into_wall and hero.vy>0 and "wall_slide" or "air"
   end
   if hero.buffer>0 then
