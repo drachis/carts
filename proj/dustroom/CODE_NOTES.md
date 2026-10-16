@@ -12,6 +12,7 @@ Read only the file for the module you are changing.
 | [notes/world.md](notes/world.md) | solid tiles and box collision |
 | [notes/filth.md](notes/filth.md) | dust and leaves on surfaces, cleaned by touch, kept in map rows 16..31 |
 | [notes/hero.md](notes/hero.md) | the hero's movement: run, jump, dash, wall slide, wall run, wall jump |
+| [notes/attack.md](notes/attack.md) | X: light and heavy attacks, aimed, cleaning what they reach |
 | [notes/camera.md](notes/camera.md) | follow camera with lookahead, held in the room |
 | [notes/replay.md](notes/replay.md) | input recording and replay, the pause menu |
 | [notes/main.md](notes/main.md) | spawn, loop order, drawing and HUD |

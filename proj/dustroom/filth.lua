@@ -30,6 +30,17 @@ function clean_around(hero)
  end
 end
 
+function clean_box(x0,y0,x1,y1)
+ for tx=max(x0\8,0),min(x1\8,room_w\8-1) do
+  for ty=max(y0\8,0),min(y1\8,room_h\8-1) do
+   for face in all(filth_faces) do
+    local fx,fy=tx*8+face[2],ty*8+face[3]
+    if x1>=fx and x0<=tx*8+face[4] and y1>=fy and y0<=ty*8+face[5] then touch(fx,fy,face[1]) end
+   end
+  end
+ end
+end
+
 function update_puffs()
  for puff in all(puffs) do
   puff.x+=puff.vx+(puff.leaves and sin(puff.life/24)*.3 or 0)

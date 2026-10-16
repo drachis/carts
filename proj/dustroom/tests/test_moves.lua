@@ -144,6 +144,22 @@ case("dust",function()
  expect("a reset restores the dust",filth_left==total,filth_left)
 end)
 
+local function pillar_face(row) return mget(20,row+16)&4 end
+
+case("attacks",function()
+ start_room()
+ local hero=new_hero(150,50)
+ for frame=1,light_frames+2 do update_attack(hero,frame==1 and 32 or 0) end
+ printh("measure light attack: pillar face rows 5-9 dirty "..pillar_face(5)..pillar_face(6)..pillar_face(7)..pillar_face(8)..pillar_face(9))
+ expect("a light attack cleans the face beside the hero",pillar_face(6)==0 and pillar_face(7)==0,"rows 6,7: "..pillar_face(6)..","..pillar_face(7))
+ expect("a light attack does not reach rows above or below",pillar_face(5)==4 and pillar_face(9)==4,"rows 5,9: "..pillar_face(5)..","..pillar_face(9))
+ reset_filth()
+ hero=new_hero(150,50)
+ for frame=1,heavy_hold+heavy_frames+4 do update_attack(hero,frame<=heavy_hold+1 and 32 or 0) end
+ printh("measure heavy attack: pillar face rows 5-9 dirty "..pillar_face(5)..pillar_face(6)..pillar_face(7)..pillar_face(8)..pillar_face(9))
+ expect("a held X makes a heavy attack that reaches further",pillar_face(5)==0,"row 5: "..pillar_face(5))
+end)
+
 case("menu press",function()
  local real_btn=btn
  btn=function(i) if i then return i==4 end return 16 end

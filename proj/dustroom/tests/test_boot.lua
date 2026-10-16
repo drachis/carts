@@ -17,7 +17,7 @@ function btnp(i) return i and false or 0 end
 function sfx() end
 music=sfx
 
-local script=split("1,2,70,18,112,2,118,18,130,1,170,17,185,1,220,25,240,0,260,2,300,26,320,0")
+local script=split("1,2,70,18,112,2,118,18,130,1,170,17,185,1,220,25,240,0,250,34,252,2,260,2,300,26,320,0")
 local function scripted(frame)
  local mask=0
  for i=1,#script,2 do
@@ -39,6 +39,7 @@ function _update60()
   game_draw()
   if n==60 then dump_screen("boot_run") end
   if n==100 then dump_screen("boot_wall") printh("frame 100: "..hero.state) end
+  if n==254 then dump_screen("boot_attack") end
   if n==124 then dump_screen("boot_wall_jump") printh("frame 124: "..hero.state.." vx "..hero.vx) end
   if n==run_length then
    live_end=hero.x..","..hero.y..", dust "..filth_left

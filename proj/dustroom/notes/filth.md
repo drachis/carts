@@ -12,8 +12,11 @@ Cleans one face of the solid tile under pixel x,y if it is dirty, and throws fiv
 **filth.lua:21** `function clean_around(hero)`
 Every pixel just outside the hero's box: below it cleans top faces, above it bottom faces, left of it right faces, right of it left faces. So standing, running, sliding and wall running all clean what they touch.
 
-**filth.lua:33** `function update_puffs()`
+**filth.lua:33** `function clean_box(x0,y0,x1,y1)`
+Cleans every dirty face whose 2px strip (the same rectangles draw_filth paints, filth_faces) overlaps the box: what an attack has to touch is exactly what is drawn.
+
+**filth.lua:44** `function update_puffs()`
 Dust puffs drift up and settle; leaves sway as they fall.
 
-**filth.lua:43** `function draw_filth(view)`
+**filth.lua:54** `function draw_filth(view)`
 Only the tiles in view. A 2px strip along each dirty face: dust in colour 13 with a white fleck on top faces, leaves as an orange and brown checker (fillp 0x5a5a with the two-colour 0x49). Neither colour is the hero's (12, 15, 8).

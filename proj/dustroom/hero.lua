@@ -1,5 +1,5 @@
 function new_hero(x,y)
- return {x=x,y=y,vx=0,vy=0,facing=1,coyote=0,buffer=0,dashes=dash_max,dash_timer=0,wall_run=wall_run_length,roof_run=roof_run_length,held=0,state="ground"}
+ return {x=x,y=y,vx=0,vy=0,facing=1,coyote=0,buffer=0,dashes=dash_max,dash_timer=0,wall_run=wall_run_length,roof_run=roof_run_length,held=0,charge=0,state="ground"}
 end
 
 function slide(hero,dx,dy)

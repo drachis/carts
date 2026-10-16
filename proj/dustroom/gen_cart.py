@@ -83,6 +83,57 @@ c.....c.
 ........
 """,
 }
+# attack slashes: a crescent facing right; the up-facing versions are the
+# same art turned a quarter (pico-8 flips sprites but cannot turn them)
+LIGHT_SLASH = """
+..777...
+....777.
+......77
+......76
+......76
+......77
+....777.
+..777...
+"""
+HEAVY_SLASH = """
+...777777.......
+.......77777....
+..........7777..
+............777.
+.............777
+.............799
+..............79
+..............79
+..............79
+..............79
+.............799
+.............777
+............777.
+..........7777..
+.......77777....
+...777777.......
+"""
+
+
+def turned_up(text):
+    """the art turned a quarter anticlockwise: what faced right faces up"""
+    rows = text.strip().split("\n")
+    size = len(rows)
+    return "\n".join("".join(rows[y][size - 1 - x] for y in range(size)) for x in range(size))
+
+
+def split_big(text, first):
+    """a 16x16 picture as four 8x8 sprites: first, first+1, first+16, first+17"""
+    rows = text.strip().split("\n")
+    return {first + dy * 16 + dx: "\n".join(row[dx * 8:dx * 8 + 8] for row in rows[dy * 8:dy * 8 + 8])
+            for dy in (0, 1) for dx in (0, 1)}
+
+
+SPRITES[21] = LIGHT_SLASH
+SPRITES[22] = turned_up(LIGHT_SLASH)
+SPRITES.update(split_big(HEAVY_SLASH, 32))
+SPRITES.update(split_big(turned_up(HEAVY_SLASH), 34))
+
 # sprite number -> flag byte (1 is flag 0, 2 is flag 1, ...); flag 0 is solid
 FLAGS = {1: 1}
 
