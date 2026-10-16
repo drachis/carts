@@ -1,0 +1,38 @@
+function parse_record(text,separator,into)
+ local record=into or {}
+ for line in all(split(text,separator or "\n")) do
+  local pair=split(line,"=")
+  if pair[2] then record[pair[1]]=pair[2] end
+ end
+ return record
+end
+
+parse_record([[
+run_max=1.6
+run_start=0.5
+run_accel=0.12
+idle_fric=0.22
+skid_fric=0.34
+air_accel=0.09
+fall_accel=0.24
+hover_accel=0.12
+fall_max=3.6
+jump_a=3.3
+jump_buffer=5
+coyote_frames=4
+dash_speed=3.4
+dash_frames=9
+dash_max=1
+wall_slide_speed=0.9
+wall_run_speed=1.7
+wall_run_length=22
+wall_jump_x=1.9
+hero_w=6
+hero_h=7
+room_w=256
+room_h=128
+camera_speed_change=0.12
+camera_lookahead=28
+camera_lookahead_speed=0.04
+replay_max=7200
+]],nil,_ENV)

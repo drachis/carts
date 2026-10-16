@@ -1,0 +1,123 @@
+-- test_moves.lua : each movement on its own, from rest on the floor, with
+-- its measured numbers printed ("measure ...") so tuning can be compared
+-- run to run, and each checked against what the tuning says it should do.
+
+local cases={}
+local function case(name,work) add(cases,{name=name,work=work}) end
+
+local function expect(what,ok,detail)
+ printh((ok and "pass: " or "error: ")..what.." ("..detail..")")
+end
+
+local function run(hero,frames,mask_of)
+ for frame=1,frames do update_hero(hero,mask_of(frame)) end
+end
+
+case("run",function()
+ local hero,frames=new_hero(spawn_x,spawn_y),0
+ while hero.vx<run_max and frames<120 do
+  update_hero(hero,2)
+  frames+=1
+ end
+ printh("measure run: top speed "..hero.vx.." after "..frames.." frames")
+ expect("running reaches run_max and no more",hero.vx==run_max,hero.vx.." in "..frames.." frames")
+end)
+
+local function apex(hold_frames)
+ local hero=new_hero(spawn_x,spawn_y)
+ local top=hero.y
+ for frame=1,90 do
+  update_hero(hero,frame<=hold_frames and 16 or 0)
+  top=min(top,hero.y)
+ end
+ return spawn_y-top,hero.y
+end
+
+case("jump",function()
+ local full,landed=apex(90)
+ local tap=apex(1)
+ printh("measure jump: held "..full.."px, tapped "..tap.."px")
+ expect("holding jump goes higher than a tap",full>tap+8,full.." against "..tap)
+ expect("a jump lands back on the floor",landed==spawn_y,"lands at "..landed)
+end)
+
+case("dash",function()
+ local hero=new_hero(spawn_x,spawn_y)
+ run(hero,dash_frames,function(frame) return frame==1 and 32 or 0 end)
+ local distance=hero.x-spawn_x
+ printh("measure dash: "..distance.."px in "..dash_frames.." frames")
+ expect("a ground dash covers dash_speed a frame",abs(distance-dash_speed*dash_frames)<1,distance)
+ local air=new_hero(spawn_x,spawn_y)
+ run(air,6,function(frame) return frame==1 and 16 or 0 end)
+ update_hero(air,32)
+ run(air,dash_frames+2,function() return 0 end)
+ update_hero(air,32)
+ expect("an air dash spends the one charge",air.dashes==0 and air.dash_timer==0,"charges "..air.dashes..", timer "..air.dash_timer)
+end)
+
+case("wall slide",function()
+ local hero=new_hero(8,40)
+ local fastest,frames=0,0
+ run(hero,60,function()
+  if hero.state=="wall_slide" then fastest,frames=max(fastest,hero.vy),frames+1 end
+  return 1
+ end)
+ printh("measure wall slide: "..frames.." frames sliding")
+ expect("pressing into a wall slides on it",frames>30,frames.." frames")
+ printh("measure wall slide: fastest fall "..fastest.." pressing into the left wall")
+ expect("pressing into a wall caps the fall at wall_slide_speed",fastest<=wall_slide_speed,fastest)
+end)
+
+case("wall run",function()
+ local hero=new_hero(154,70)
+ hero.vy=-2
+ local start_y,frames=hero.y,0
+ run(hero,40,function()
+  if hero.state=="wall_run" then frames+=1 end
+  return 2
+ end)
+ local climbed=start_y-hero.y
+ printh("measure wall run: "..frames.." frames up the pillar")
+ expect("moving up into a wall runs up it for wall_run_length frames",frames==wall_run_length,frames.." frames")
+ expect("the wall run climbs",climbed>wall_run_length*wall_run_speed*0.8,climbed.."px")
+end)
+
+case("wall jump",function()
+ local hero=new_hero(8,60)
+ update_hero(hero,1)
+ update_hero(hero,17)
+ printh("measure wall jump: vx "..hero.vx..", vy "..hero.vy)
+ expect("jumping on a left wall pushes right and up",hero.vx>0 and hero.vy<0 and hero.facing==1,"vx "..hero.vx.." vy "..hero.vy)
+end)
+
+case("menu press",function()
+ local real_btn=btn
+ btn=function(i) if i then return i==4 end return 16 end
+ start_room()
+ for frame=1,20 do update_hero(hero,next_input()) end
+ btn=real_btn
+ expect("O still held from the pause menu does not jump on restart",hero.y==spawn_y,"y "..hero.y)
+end)
+
+case("camera",function()
+ for spot in all{{8,0},{248,room_w-128}} do
+  local hero=new_hero(spot[1],spawn_y)
+  local view=new_camera(hero)
+  for frame=1,240 do update_camera(view,hero) end
+  expect("the camera stays inside the room with the hero at x "..spot[1],abs(view.x-spot[2])<0.5,view.x)
+ end
+end)
+
+local index=0
+function _update60()
+ run_frame(function()
+  index+=1
+  local this=cases[index]
+  if not this then
+   printh("ok moves")
+   extcmd("shutdown")
+   return
+  end
+  this.work()
+ end)
+end

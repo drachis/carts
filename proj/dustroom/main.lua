@@ -1,0 +1,31 @@
+spawn_x,spawn_y=16,105
+
+hero_sprites=parse_record[[
+ground=16
+run=17
+air=18
+wall_slide=19
+wall_run=19
+dash=20
+]]
+
+function _init()
+ setup_menu()
+ start_room()
+end
+
+function _update60()
+ update_hero(hero,next_input())
+ update_camera(view,hero)
+end
+
+function _draw()
+ cls(1)
+ camera(view.x,view.y)
+ map(0,0,0,0,room_w\8,room_h\8)
+ spr(hero_sprites[hero.state],hero.x-1,hero.y-1,1,1,hero.facing<0)
+ camera()
+ rectfill(0,0,66,15,0)
+ print(mode.." "..frame,2,2,mode=="replay" and 8 or 6)
+ print(hero.state.." "..flr(hero.vx*10)/10 .." "..flr(hero.vy*10)/10,2,9,6)
+end
