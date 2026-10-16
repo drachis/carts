@@ -129,13 +129,24 @@ def split_big(text, first):
             for dy in (0, 1) for dx in (0, 1)}
 
 
+def sloped(text, rising_right):
+    """the wall tile cut along its diagonal: solid below the slope's surface,
+    the same test as solid_at in world.lua"""
+    rows = text.strip().split("\n")
+    return "\n".join("".join(c if (y >= 7 - x if rising_right else y >= x) else "." for x, c in enumerate(row))
+                     for y, row in enumerate(rows))
+
+
+SPRITES[2] = sloped(SPRITES[1], True)
+SPRITES[3] = sloped(SPRITES[1], False)
 SPRITES[21] = LIGHT_SLASH
 SPRITES[22] = turned_up(LIGHT_SLASH)
 SPRITES.update(split_big(HEAVY_SLASH, 32))
 SPRITES.update(split_big(turned_up(HEAVY_SLASH), 34))
 
-# sprite number -> flag byte (1 is flag 0, 2 is flag 1, ...); flag 0 is solid
-FLAGS = {1: 1}
+# sprite number -> flag byte (1 is flag 0, 2 is flag 1, ...); flag 0 marks a
+# tile with something solid in it (the slopes only below their diagonal)
+FLAGS = {1: 1, 2: 1, 3: 1}
 
 # the room: 32 x 16 tiles (two screens wide), stamped from rectangles
 # (left, top, right, bottom) in tiles, inclusive, all solid
@@ -151,6 +162,13 @@ ROOM_SOLIDS = [
     (24, 11, 27, 11),   # step, right
     (27, 7, 30, 7),     # ledge, right
     (22, 4, 24, 4),     # high ledge beside the pillar
+    (22, 13, 23, 13),   # under the ramp up to the step
+    (23, 12, 23, 12),
+]
+# 45 degree slopes: (x, y, tile) in tiles; tile 2 rises to the right, 3 to the left
+ROOM_SLOPES = [
+    (14, 13, 2), (15, 13, 3),             # a hill in the middle of the floor
+    (21, 13, 2), (22, 12, 2), (23, 11, 2),  # a ramp from the right floor up to the step
 ]
 
 # filth on the room's surfaces: (left, top, right, bottom, kind) in tiles;
@@ -163,6 +181,8 @@ FILTH = [
     (13, 0, 19, 0, "dust"),      # the ceiling's middle
     (20, 3, 20, 10, "dust"),     # both faces of the pillar
     (24, 11, 27, 11, "dust"),    # the right step
+    (14, 13, 15, 13, "dust"),    # the hill
+    (21, 11, 23, 13, "leaves"),  # the ramp
     (21, 14, 30, 14, "leaves"),  # the right floor
     (9, 6, 12, 6, "leaves"),     # the high left platform
     (27, 7, 30, 7, "leaves"),    # the right ledge
@@ -228,6 +248,8 @@ def build_room():
         for y in range(top, bottom + 1):
             for x in range(left, right + 1):
                 tiles[y][x] = 1
+    for x, y, tile in ROOM_SLOPES:
+        tiles[y][x] = tile
     return tiles
 
 
@@ -240,8 +262,8 @@ def build_filth(tiles):
                 if not tiles[y][x]:
                     continue
                 for bit, dx, dy in FACES:
-                    if kind == "leaves" and bit != 1:
-                        continue  # leaves settle on top of things only
+                    if (kind == "leaves" or tiles[y][x] > 1) and bit != 1:
+                        continue  # leaves settle on top of things only; a slope has only its top
                     nx, ny = x + dx, y + dy
                     if 0 <= nx < ROOM_W and 0 <= ny < ROOM_H and not tiles[ny][nx]:
                         filth[y][x] |= bit

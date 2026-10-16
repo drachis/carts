@@ -19,7 +19,7 @@ finish.
 2. The hero takes one input bitmask a frame (btn()'s), and nothing in an
    update reads the clock or rnd: a replay is the same inputs from the
    same start, and must end on the same pixel.
-3. The room is stamped from rectangles in gen_cart.py, not drawn by hand.
+3. The room is stamped from rectangles and slope tiles in gen_cart.py, not drawn by hand.
 4. No comments in the Lua; notes in notes/<module>.md (CODE_NOTES.md).
 5. PICO-8 is the only token counter (`py count_tokens.py dustroom.p8`).
 
@@ -27,10 +27,10 @@ finish.
 
 | Where | Holds |
 |---|---|
-| Map cells 0..31 x 0..15 | the room (tile 1 is solid) |
+| Map cells 0..31 x 0..15 | the room: tile 1 solid, 2 and 3 slopes (45 degrees, rising right and left; solid on and below the diagonal) |
 | Map cells 0..31 x 16..31 | the room's filth, a byte a tile: 1 top, 2 bottom, 4 left, 8 right face, 16 leaves (reloaded from the cart at each start) |
-| Sprite flags | flag 0: solid |
-| Sprites | 1 the wall tile; 16-20 the hero's poses (ground, run, air, wall, dash); 21-22 the light slash (side, up); 32-35 and 48-51 the heavy slash (side, up; 16x16) |
+| Sprite flags | flag 0: a tile with something solid in it (1, 2, 3) |
+| Sprites | 1 the wall tile; 2-3 the slopes (the wall tile cut by gen_cart.py); 16-20 the hero's poses (ground, run, air, wall, dash); 21-22 the light slash (side, up); 32-35 and 48-51 the heavy slash (side, up; 16x16) |
 | `cartdata` | nothing |
 
 ## The game
@@ -42,6 +42,8 @@ finish.
   and moving up into it runs up it for a moment; O on a wall jumps off;
   down in the air falls faster (a heavy fall); up into a ceiling clings
   to it and runs along it for a moment (a roof run).
+- The floor has a one-tile hill and a ramp up to the right step: the
+  hero runs up and down 45 degree slopes on the ground without leaving them.
 - Dust lies on the room's surfaces (floors, walls, the ceiling) and
   leaves on top of some; the hero cleans whatever it touches, with a puff.
   The HUD counts the dirty faces left.
@@ -69,7 +71,8 @@ finish.
   the dust restored at its start and as much left at its end.
 - test_moves: each move alone, with its numbers printed as "measure"
   lines: frames to top speed, held against tapped jump height, landing
-  flush, heavy fall against a plain fall, ground and air dash, wall slide speed, wall run length and climb, roof run length and cling,
+  flush, running over the hill and up and down the ramp without leaving
+  the ground, heavy fall against a plain fall, ground and air dash, wall slide speed, wall run length and climb, roof run length and cling,
   wall jump direction, dust cleaned under a run and restored by a reset, light and heavy
   attacks' reach on the pillar, each move's sound, a held menu press at restart, and the camera at
   both ends of the room.
@@ -79,7 +82,8 @@ finish.
 - Nobody has played this build; the feel of the values is untested.
 - The values are this cart's own, not Dustforce's: its real numbers are in
   its compiled scripts, not read yet, and in other units.
-- No slopes yet: next.
+- Slopes are one angle (45 degrees) and do not change the run speed
+  (Dustforce's slopes do, unmeasured); no roof run or wall run on them.
 - The sounds have not been heard by anyone: they are written as data,
   and the tests check only that each move plays its sound.
 - No enemies: attacks only clean.

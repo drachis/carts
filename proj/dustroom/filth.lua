@@ -9,7 +9,7 @@ function reset_filth()
 end
 
 function touch(x,y,face)
- if x<0 or x>=room_w or y<0 or y>=room_h or not solid_at(x,y) then return end
+ if x<0 or x>=room_w or y<0 or y>=room_h or not fget(mget(x\8,y\8),0) then return end
  local tx,ty=x\8,y\8
  local bits=mget(tx,ty+16)
  if bits&face==0 then return end
@@ -55,15 +55,19 @@ end
 function draw_filth(view)
  for tx=view.x\8,view.x\8+16 do
   for ty=0,room_h\8-1 do
-   local bits,px,py=mget(tx,ty+16),tx*8,ty*8
+   local bits,px,py,tile=mget(tx,ty+16),tx*8,ty*8,mget(tx,ty)
    if bits>0 then
     local colour=bits&16>0 and 0x49 or 13
     fillp(bits&16>0 and 0x5a5a or 0)
-    for face in all(filth_faces) do
-     if bits&face[1]>0 then rectfill(px+face[2],py+face[3],px+face[4],py+face[5],colour) end
+    if tile>1 then
+     for depth=0,1 do line(px,py+depth+(tile==2 and 7 or 0),px+7,py+depth+(tile==2 and 0 or 7),colour) end
+    else
+     for face in all(filth_faces) do
+      if bits&face[1]>0 then rectfill(px+face[2],py+face[3],px+face[4],py+face[5],colour) end
+     end
+     if bits&17==1 then pset(px+2+tx%4,py,7) end
     end
     fillp()
-    if bits&17==1 then pset(px+2+tx%4,py,7) end
    end
   end
  end

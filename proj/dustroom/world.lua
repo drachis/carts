@@ -1,6 +1,7 @@
 function solid_at(x,y)
  if x<0 or x>=room_w or y<0 or y>=room_h then return true end
- return fget(mget(x\8,y\8),0)
+ local tile=mget(x\8,y\8)
+ return tile==1 or tile==2 and y%8>=7-x%8 or tile==3 and y%8>=x%8
 end
 
 function box_hits(x,y,w,h)

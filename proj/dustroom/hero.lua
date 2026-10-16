@@ -2,12 +2,13 @@ function new_hero(x,y)
  return {x=x,y=y,vx=0,vy=0,facing=1,coyote=0,buffer=0,dashes=dash_max,dash_timer=0,wall_run=wall_run_length,roof_run=roof_run_length,held=0,charge=0,state="ground"}
 end
 
-function slide(hero,dx,dy)
+function slide(hero,dx,dy,climb)
  local amount=dx+dy
  while amount!=0 do
   local part=mid(-1,amount,1)
   amount-=part
   local x,y=hero.x+(dx!=0 and part or 0),hero.y+(dy!=0 and part or 0)
+  if climb and box_hits(x,y,hero_w,hero_h) and not box_hits(x,y-1,hero_w,hero_h) then y-=1 end
   if box_hits(x,y,hero_w,hero_h) then
    if dx!=0 then hero.x=flr(hero.x) else hero.y=flr(hero.y) end
    return true
@@ -26,7 +27,7 @@ function update_hero(hero,input)
  local x_intent=(input&2>0 and 1 or 0)-(input&1>0 and 1 or 0)
  local jump_held=input&16>0
  local ground=box_hits(hero.x,hero.y+1,hero_w,hero_h)
- local wall=box_hits(hero.x-1,hero.y,hero_w,hero_h) and -1 or box_hits(hero.x+1,hero.y,hero_w,hero_h) and 1 or 0
+ local wall=box_hits(hero.x-1,hero.y,hero_w,hero_h-2) and -1 or box_hits(hero.x+1,hero.y,hero_w,hero_h-2) and 1 or 0
  local on_roof=not ground and input&4>0 and hero.roof_run>0 and box_hits(hero.x,hero.y-1,hero_w,hero_h)
  if x_intent!=0 then hero.facing=x_intent end
  if ground then
@@ -81,6 +82,7 @@ function update_hero(hero,input)
    end
   end
  end
- if slide(hero,hero.vx,0) then hero.vx=0 end
+ if slide(hero,hero.vx,0,ground) then hero.vx=0 end
+ if ground and hero.vy>=0 and box_hits(hero.x,hero.y+3,hero_w,hero_h) then hero.vy=3 end
  if slide(hero,0,hero.vy) then hero.vy=0 end
 end

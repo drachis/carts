@@ -130,7 +130,7 @@ case("dust",function()
  local total=filth_left
  printh("measure dust: the room starts with "..total.." dirty faces")
  expect("the room starts dirty",total>40,total)
- expect("the right floor carries leaves",mget(22,30)&17==17,mget(22,30))
+ expect("the right floor carries leaves",mget(25,30)&17==17,mget(25,30))
  for frame=1,40 do
   update_hero(hero,2)
   clean_around(hero)
@@ -142,6 +142,32 @@ case("dust",function()
  expect("running leaves the floor beyond the path",untouched==1,"tile 12: "..untouched)
  reset_filth()
  expect("a reset restores the dust",filth_left==total,filth_left)
+end)
+
+local function walk(x,mask,frames)
+ local hero,airborne,top=new_hero(x,spawn_y),0,spawn_y
+ for frame=1,frames do
+  update_hero(hero,mask)
+  if hero.state=="air" then airborne+=1 end
+  top=min(top,hero.y)
+ end
+ return hero,airborne,top
+end
+
+case("slopes",function()
+ local hero,airborne,top=walk(90,2,40)
+ printh("measure slopes: over the hill to x "..hero.x..", highest y "..top..", "..airborne.." frames off the ground")
+ expect("running over the hill keeps to its surface",airborne==0 and top==spawn_y-8 and hero.y==spawn_y,"top "..top..", ends y "..hero.y)
+ hero,airborne=walk(140,2,50)
+ printh("measure slopes: up the ramp to x "..hero.x..", y "..hero.y..", "..airborne.." frames off the ground")
+ expect("running up the ramp ends on the step",airborne==0 and hero.y==81,"y "..hero.y)
+ hero,airborne=new_hero(hero.x,81),0
+ for frame=1,40 do
+  update_hero(hero,1)
+  if hero.state=="air" then airborne+=1 end
+ end
+ printh("measure slopes: down the ramp to x "..hero.x..", y "..hero.y..", "..airborne.." frames off the ground")
+ expect("running down the ramp keeps to it",airborne==0 and hero.y==spawn_y,airborne.." frames off, y "..hero.y)
 end)
 
 local function pillar_face(row) return mget(20,row+16)&4 end
