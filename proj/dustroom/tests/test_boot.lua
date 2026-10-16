@@ -32,6 +32,7 @@ local live_end,run_length=nil,360
 function _update60()
  run_frame(function()
   n+=1
+  if n==1 then start_filth=filth_left end
   held=mode=="play" and scripted(n) or n<=run_length+6 and 16 or 0
   game_update()
   game_draw()
@@ -39,15 +40,16 @@ function _update60()
   if n==100 then dump_screen("boot_wall") printh("frame 100: "..hero.state) end
   if n==124 then dump_screen("boot_wall_jump") printh("frame 124: "..hero.state.." vx "..hero.vx) end
   if n==run_length then
-   live_end=hero.x..","..hero.y
+   live_end=hero.x..","..hero.y..", dust "..filth_left
    printh("live run ends at "..live_end.." after "..#recording.." recorded frames")
    held=16
    start_room("replay")
+   printh((filth_left==start_filth and "pass" or "error")..": the replay starts with the dust back ("..filth_left.." of "..start_filth..")")
   end
   if n==run_length+20 and mode!="replay" then printh("error: the menu's O press, still held as replay began, interrupted it") end
   if n==run_length+50 then dump_screen("boot_replay") end
   if n==run_length*2 then
-   local replay_end=hero.x..","..hero.y
+   local replay_end=hero.x..","..hero.y..", dust "..filth_left
    printh((replay_end==live_end and "pass" or "error")..": replay ends at "..replay_end..", live at "..live_end)
    printh("ok boot")
    extcmd("shutdown")

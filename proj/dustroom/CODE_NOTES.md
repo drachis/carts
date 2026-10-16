@@ -10,6 +10,7 @@ Read only the file for the module you are changing.
 |---|---|
 | [notes/data.md](notes/data.md) | the tuning record (Dustforce's field names) and its parser |
 | [notes/world.md](notes/world.md) | solid tiles and box collision |
+| [notes/filth.md](notes/filth.md) | dust and leaves on surfaces, cleaned by touch, kept in map rows 16..31 |
 | [notes/hero.md](notes/hero.md) | the hero's movement: run, jump, dash, wall slide, wall run, wall jump |
 | [notes/camera.md](notes/camera.md) | follow camera with lookahead, held in the room |
 | [notes/replay.md](notes/replay.md) | input recording and replay, the pause menu |

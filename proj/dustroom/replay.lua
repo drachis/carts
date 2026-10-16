@@ -1,6 +1,7 @@
 function start_room(next_mode)
  hero=new_hero(spawn_x,spawn_y)
  view=new_camera(hero)
+ reset_filth()
  mode,frame,menu_held=next_mode or "play",0,btn()
  if mode=="play" then recording={held=menu_held} end
  hero.held=recording.held

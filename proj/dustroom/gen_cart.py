@@ -102,6 +102,22 @@ ROOM_SOLIDS = [
     (22, 4, 24, 4),     # high ledge beside the pillar
 ]
 
+# filth on the room's surfaces: (left, top, right, bottom, kind) in tiles;
+# every exposed face of every solid tile in the rectangle gets dust; leaves
+# only lie on top faces (round a platform they read as a lit frame). The game
+# keeps it one byte a tile in map rows 16..31 (the room's rows plus 16):
+# bit 1 top, 2 bottom, 4 left, 8 right face; 16 means leaves, not dust.
+FILTH = [
+    (1, 14, 12, 14, "dust"),     # the left floor
+    (13, 0, 19, 0, "dust"),      # the ceiling's middle
+    (20, 3, 20, 10, "dust"),     # both faces of the pillar
+    (24, 11, 27, 11, "dust"),    # the right step
+    (21, 14, 30, 14, "leaves"),  # the right floor
+    (9, 6, 12, 6, "leaves"),     # the high left platform
+    (27, 7, 30, 7, "leaves"),    # the right ledge
+]
+FACES = ((1, 0, -1), (2, 0, 1), (4, -1, 0), (8, 1, 0))
+
 # (speed, notes); a note is (pitch 0..63, waveform, volume, effect)
 SOUNDS = []
 # a pattern is "FF AABBCCDD": flags (1 loop start, 2 loop end), then the
@@ -153,11 +169,31 @@ def build_room():
     return tiles
 
 
-def build_map(tiles):
-    """the __map__ section: 32 rows of 128 tiles, two hex digits each"""
+def build_filth(tiles):
+    """one byte a room tile: which faces carry filth, and whether it is leaves"""
+    filth = [[0] * ROOM_W for _ in range(ROOM_H)]
+    for left, top, right, bottom, kind in FILTH:
+        for y in range(top, bottom + 1):
+            for x in range(left, right + 1):
+                if not tiles[y][x]:
+                    continue
+                for bit, dx, dy in FACES:
+                    if kind == "leaves" and bit != 1:
+                        continue  # leaves settle on top of things only
+                    nx, ny = x + dx, y + dy
+                    if 0 <= nx < ROOM_W and 0 <= ny < ROOM_H and not tiles[ny][nx]:
+                        filth[y][x] |= bit
+                if filth[y][x] and kind == "leaves":
+                    filth[y][x] |= 16
+    return filth
+
+
+def build_map(tiles, filth):
+    """the __map__ section: 32 rows of 128 cells, two hex digits each;
+    rows 0..15 the room, rows 16..31 its filth"""
     rows = []
     for y in range(32):
-        row = tiles[y] if y < len(tiles) else []
+        row = tiles[y] if y < ROOM_H else filth[y - ROOM_H]
         rows.append("".join("%02x" % row[x] if x < len(row) else "00" for x in range(128)))
     return rows
 
@@ -180,8 +216,13 @@ def main():
     gfx = build_gfx()
     write_png(os.path.join(HERE, "sheet.png"), gfx[:64])
     room = build_room()
-    write_png(os.path.join(HERE, "room.png"), ["".join("5" if tile else "1" for tile in row) for row in room])
-    tail = "\n".join(["__gfx__"] + gfx + ["__gff__"] + build_flags() + ["__map__"] + build_map(room)
+    filth = build_filth(room)
+    faces = sum(bin(cell & 15).count("1") for row in filth for cell in row)
+    print("filth on %d faces" % faces)
+    write_png(os.path.join(HERE, "room.png"), ["".join(
+        ("9" if filth[y][x] & 16 else "d") if filth[y][x] else "5" if room[y][x] else "1"
+        for x in range(ROOM_W)) for y in range(ROOM_H)])
+    tail = "\n".join(["__gfx__"] + gfx + ["__gff__"] + build_flags() + ["__map__"] + build_map(room, filth)
                      + ["__sfx__"] + build_sfx() + ["__music__"] + MUSIC) + "\n"
     carts = [GAME] + sorted(glob.glob(os.path.join(HERE, "tests", "*.p8")))
     written = 0

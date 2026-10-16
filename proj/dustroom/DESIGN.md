@@ -28,6 +28,7 @@ finish.
 | Where | Holds |
 |---|---|
 | Map cells 0..31 x 0..15 | the room (tile 1 is solid) |
+| Map cells 0..31 x 16..31 | the room's filth, a byte a tile: 1 top, 2 bottom, 4 left, 8 right face, 16 leaves (reloaded from the cart at each start) |
 | Sprite flags | flag 0: solid |
 | Sprites | 1 the wall tile; 16-20 the hero's poses (ground, run, air, wall, dash) |
 | `cartdata` | nothing |
@@ -37,6 +38,9 @@ finish.
 - Left and right run; O jumps (hold for height); X dashes (on the ground,
   or once in the air until landing); pressing into a wall slides down it,
   and moving up into it runs up it for a moment; O on a wall jumps off.
+- Dust lies on the room's surfaces (floors, walls, the ceiling) and
+  leaves on top of some; the hero cleans whatever it touches, with a puff.
+  The HUD counts the dirty faces left.
 - The camera eases after the hero, leads in the direction of travel, and
   stops at the room's ends.
 - Every run is recorded from the room's start. The pause menu has
@@ -54,11 +58,12 @@ finish.
 - test_boot: the real cart from its first frame through a scripted run
   (run, jump into the pillar, wall run, wall jump, dashes), then the
   replay of that run, started with O held as from the menu, which must
-  not be interrupted and must end on the live run's exact position.
+  not be interrupted and must end on the live run's exact position, with
+  the dust restored at its start and as much left at its end.
 - test_moves: each move alone, with its numbers printed as "measure"
   lines: frames to top speed, held against tapped jump height, landing
   flush, ground and air dash, wall slide speed, wall run length and climb,
-  wall jump direction, a held menu press at restart, and the camera at
+  wall jump direction, dust cleaned under a run and restored by a reset, a held menu press at restart, and the camera at
   both ends of the room.
 
 ## Not built yet, or not checked
@@ -67,5 +72,9 @@ finish.
 - The values are this cart's own, not Dustforce's: its real numbers are in
   its compiled scripts, not read yet, and in other units.
 - No sound, no slopes, no attacks (Dustforce's light and heavy attacks),
-  no heavy fall, no roof run, no dust to clean.
-- Replays live only in memory: they are lost when the cart restarts.
+  no heavy fall, no roof run: next, in that order of priority (attacks
+  before sound, slopes last).
+- Cleaning by touch is my reading of Dustforce, not checked against it.
+- Replays live only in memory: they are lost when the cart restarts. They
+  will not fit PICO-8's 256 bytes of cartdata (a replay is up to 7200
+  frames of input).

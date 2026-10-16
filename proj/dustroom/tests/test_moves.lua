@@ -90,6 +90,25 @@ case("wall jump",function()
  expect("jumping on a left wall pushes right and up",hero.vx>0 and hero.vy<0 and hero.facing==1,"vx "..hero.vx.." vy "..hero.vy)
 end)
 
+case("dust",function()
+ start_room()
+ local total=filth_left
+ printh("measure dust: the room starts with "..total.." dirty faces")
+ expect("the room starts dirty",total>40,total)
+ expect("the right floor carries leaves",mget(22,30)&17==17,mget(22,30))
+ for frame=1,40 do
+  update_hero(hero,2)
+  clean_around(hero)
+ end
+ local cleaned,untouched=0,mget(12,30)&1
+ for tx=2,6 do cleaned+=1-mget(tx,30)&1 end
+ printh("measure dust: "..total-filth_left.." faces cleaned running 40 frames along the left floor, hero at x "..hero.x)
+ expect("running cleans the floor under the path",cleaned==5,cleaned.." of 5 tiles")
+ expect("running leaves the floor beyond the path",untouched==1,"tile 12: "..untouched)
+ reset_filth()
+ expect("a reset restores the dust",filth_left==total,filth_left)
+end)
+
 case("menu press",function()
  local real_btn=btn
  btn=function(i) if i then return i==4 end return 16 end
