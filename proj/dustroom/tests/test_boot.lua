@@ -5,7 +5,8 @@
 -- the replay starts with O held, as when it is chosen from the pause menu,
 -- and that held press must not interrupt it (the menu owns that press).
 -- the script is frame,buttons pairs; buttons are btn()'s bitmask:
--- 1 left, 2 right, 16 jump (O), 32 dash (X).
+-- 1 left, 2 right, 8 down, 16 O (jump; down+O on the ground and O in
+-- the air dash).
 
 local held,n=0,0
 function btn(i)
@@ -16,7 +17,7 @@ function btnp(i) return i and false or 0 end
 function sfx() end
 music=sfx
 
-local script=split("1,2,70,18,112,2,118,18,130,1,170,17,185,1,220,33,240,0,260,2,300,34,320,0")
+local script=split("1,2,70,18,112,2,118,18,130,1,170,17,185,1,220,25,240,0,260,2,300,26,320,0")
 local function scripted(frame)
  local mask=0
  for i=1,#script,2 do

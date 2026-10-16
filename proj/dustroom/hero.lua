@@ -34,8 +34,9 @@ function update_hero(hero,input)
  else
   hero.coyote=max(hero.coyote-1,0)
  end
- hero.buffer=pressed&16>0 and jump_buffer or max(hero.buffer-1,0)
- if pressed&32>0 and hero.dash_timer==0 and (ground or hero.dashes>0) then
+ local dash=pressed&16>0 and hero.dash_timer==0 and (ground and input&8>0 or not ground and hero.coyote==0 and wall==0 and hero.dashes>0)
+ hero.buffer=pressed&16>0 and not dash and jump_buffer or max(hero.buffer-1,0)
+ if dash then
   if not ground then hero.dashes-=1 end
   hero.dash_timer,hero.vx,hero.vy=dash_frames,(x_intent!=0 and x_intent or hero.facing)*dash_speed,0
  end

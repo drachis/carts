@@ -35,8 +35,9 @@ finish.
 
 ## The game
 
-- Left and right run; O jumps (hold for height); X dashes (on the ground,
-  or once in the air until landing); pressing into a wall slides down it,
+- Left and right run; O jumps (hold for height), and O in mid-air or
+  down+O on the ground dashes (once in the air until landing); X is for
+  attacks; pressing into a wall slides down it,
   and moving up into it runs up it for a moment; O on a wall jumps off;
   down in the air falls faster (a heavy fall); up into a ceiling clings
   to it and runs along it for a moment (a roof run).
