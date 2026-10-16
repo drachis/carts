@@ -82,6 +82,21 @@ case("wall run",function()
  expect("the wall run climbs",climbed>wall_run_length*wall_run_speed*0.8,climbed.."px")
 end)
 
+case("roof run",function()
+ local hero=new_hero(84,41)
+ local frames,start_x,cling_y=0,hero.x
+ run(hero,90,function(frame)
+  if hero.state=="roof_run" then
+   frames+=1
+   cling_y=cling_y or hero.y
+  end  return frame<30 and 20 or 6
+ end)
+ printh("measure roof run: "..frames.." frames on the ceiling at y "..tostr(cling_y)..", from x "..start_x.." to "..hero.x..", ending "..hero.state)
+ expect("jumping into the ceiling holding up runs along it for roof_run_length frames",frames==roof_run_length,frames.." frames")
+ expect("the roof run clings to the ceiling's underside",cling_y==8,tostr(cling_y))
+ expect("then drops away from it",hero.y>8,"y "..hero.y)
+end)
+
 case("wall jump",function()
  local hero=new_hero(8,60)
  update_hero(hero,1)

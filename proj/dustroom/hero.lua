@@ -1,5 +1,5 @@
 function new_hero(x,y)
- return {x=x,y=y,vx=0,vy=0,facing=1,coyote=0,buffer=0,dashes=dash_max,dash_timer=0,wall_run=wall_run_length,held=0,state="ground"}
+ return {x=x,y=y,vx=0,vy=0,facing=1,coyote=0,buffer=0,dashes=dash_max,dash_timer=0,wall_run=wall_run_length,roof_run=roof_run_length,held=0,state="ground"}
 end
 
 function slide(hero,dx,dy)
@@ -9,7 +9,7 @@ function slide(hero,dx,dy)
   amount-=part
   local x,y=hero.x+(dx!=0 and part or 0),hero.y+(dy!=0 and part or 0)
   if box_hits(x,y,hero_w,hero_h) then
-   if dx!=0 then hero.x=part>0 and flr(hero.x) or ceil(hero.x) else hero.y=part>0 and flr(hero.y) or ceil(hero.y) end
+   if dx!=0 then hero.x=flr(hero.x) else hero.y=flr(hero.y) end
    return true
   end
   hero.x,hero.y=x,y
@@ -27,9 +27,10 @@ function update_hero(hero,input)
  local jump_held=input&16>0
  local ground=box_hits(hero.x,hero.y+1,hero_w,hero_h)
  local wall=box_hits(hero.x-1,hero.y,hero_w,hero_h) and -1 or box_hits(hero.x+1,hero.y,hero_w,hero_h) and 1 or 0
+ local on_roof=not ground and input&4>0 and hero.roof_run>0 and box_hits(hero.x,hero.y-1,hero_w,hero_h)
  if x_intent!=0 then hero.facing=x_intent end
  if ground then
-  hero.coyote,hero.dashes,hero.wall_run,hero.y=coyote_frames,dash_max,wall_run_length,flr(hero.y)
+  hero.coyote,hero.dashes,hero.wall_run,hero.roof_run,hero.y=coyote_frames,dash_max,wall_run_length,roof_run_length,flr(hero.y)
  else
   hero.coyote=max(hero.coyote-1,0)
  end
@@ -43,7 +44,7 @@ function update_hero(hero,input)
   hero.dash_timer-=1
   hero.state="dash"
  else
-  if ground then
+  if ground or on_roof then
    if x_intent==0 then
     hero.vx=toward(hero.vx,0,idle_fric)
    elseif hero.vx*x_intent<0 then
@@ -54,7 +55,11 @@ function update_hero(hero,input)
   elseif x_intent!=0 and hero.vx*x_intent<run_max then
    hero.vx=mid(-run_max,hero.vx+x_intent*air_accel,run_max)
   end
-  if into_wall and hero.vy<0 and hero.wall_run>0 then
+  if on_roof then
+   hero.roof_run-=1
+   hero.vy=0
+   hero.state="roof_run"
+  elseif into_wall and hero.vy<0 and hero.wall_run>0 then
    hero.wall_run-=1
    hero.vy=-wall_run_speed
    hero.state="wall_run"

@@ -29,6 +29,7 @@ wall_slide_speed=0.9
 wall_run_speed=1.7
 wall_run_length=22
 wall_jump_x=1.9
+roof_run_length=45
 hero_w=6
 hero_h=7
 room_w=256

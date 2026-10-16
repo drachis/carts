@@ -38,7 +38,8 @@ finish.
 - Left and right run; O jumps (hold for height); X dashes (on the ground,
   or once in the air until landing); pressing into a wall slides down it,
   and moving up into it runs up it for a moment; O on a wall jumps off;
-  down in the air falls faster (a heavy fall).
+  down in the air falls faster (a heavy fall); up into a ceiling clings
+  to it and runs along it for a moment (a roof run).
 - Dust lies on the room's surfaces (floors, walls, the ceiling) and
   leaves on top of some; the hero cleans whatever it touches, with a puff.
   The HUD counts the dirty faces left.
@@ -63,7 +64,7 @@ finish.
   the dust restored at its start and as much left at its end.
 - test_moves: each move alone, with its numbers printed as "measure"
   lines: frames to top speed, held against tapped jump height, landing
-  flush, heavy fall against a plain fall, ground and air dash, wall slide speed, wall run length and climb,
+  flush, heavy fall against a plain fall, ground and air dash, wall slide speed, wall run length and climb, roof run length and cling,
   wall jump direction, dust cleaned under a run and restored by a reset, a held menu press at restart, and the camera at
   both ends of the room.
 
@@ -73,7 +74,7 @@ finish.
 - The values are this cart's own, not Dustforce's: its real numbers are in
   its compiled scripts, not read yet, and in other units.
 - No sound, no slopes, no attacks (Dustforce's light and heavy attacks),
-  no roof run: next, in that order of priority (attacks
+  next, in that order of priority (attacks
   before sound, slopes last).
 - Cleaning by touch is my reading of Dustforce, not checked against it.
 - Replays live only in memory: they are lost when the cart restarts. They

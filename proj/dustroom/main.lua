@@ -6,6 +6,7 @@ run=17
 air=18
 wall_slide=19
 wall_run=19
+roof_run=17
 dash=20
 ]]
 
@@ -26,7 +27,7 @@ function _draw()
  camera(view.x,view.y)
  map(0,0,0,0,room_w\8,room_h\8)
  draw_filth(view)
- spr(hero_sprites[hero.state],hero.x-1,hero.y-1,1,1,hero.facing<0)
+ spr(hero_sprites[hero.state],hero.x-1,hero.y-1,1,1,hero.facing<0,hero.state=="roof_run")
  camera()
  rectfill(0,0,84,15,0)
  print(mode.." "..frame.."  dust "..filth_left,2,2,mode=="replay" and 8 or 6)
