@@ -15,6 +15,7 @@ function touch(x,y,face)
  if bits&face==0 then return end
  mset(tx,ty+16,bits&~face)
  filth_left-=1
+ sfx(bits&16>0 and snd_leaves or snd_dust)
  for i=1,5 do add(puffs,{x=x,y=y,vx=(i-3)*.3,vy=-.3-i%2*.4,life=24,leaves=bits&16>0}) end
 end
 

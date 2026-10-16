@@ -45,4 +45,12 @@ camera_speed_change=0.12
 camera_lookahead=28
 camera_lookahead_speed=0.04
 replay_max=7200
+snd_jump=0
+snd_wall_jump=1
+snd_dash=2
+snd_land=3
+snd_light=4
+snd_heavy=5
+snd_dust=6
+snd_leaves=7
 ]],nil,_ENV)

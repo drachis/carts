@@ -7,16 +7,16 @@ reload copies the filth rows back from the cart (map memory 0x2000, row 16 at +0
 Keep: replays depend on it; tests/test_boot.lua checks a replay starts with all of it back and ends with as much left as the live run.
 
 **filth.lua:11** `function touch(x,y,face)`
-Cleans one face of the solid tile under pixel x,y if it is dirty, and throws five puffs (fixed spreads, not rnd, so nothing random runs in an update).
+Cleans one face of the solid tile under pixel x,y if it is dirty, throws five puffs (fixed spreads, not rnd, so nothing random runs in an update), and plays snd_dust or snd_leaves.
 
-**filth.lua:21** `function clean_around(hero)`
+**filth.lua:22** `function clean_around(hero)`
 Every pixel just outside the hero's box: below it cleans top faces, above it bottom faces, left of it right faces, right of it left faces. So standing, running, sliding and wall running all clean what they touch.
 
-**filth.lua:33** `function clean_box(x0,y0,x1,y1)`
+**filth.lua:34** `function clean_box(x0,y0,x1,y1)`
 Cleans every dirty face whose 2px strip (the same rectangles draw_filth paints, filth_faces) overlaps the box: what an attack has to touch is exactly what is drawn.
 
-**filth.lua:44** `function update_puffs()`
+**filth.lua:45** `function update_puffs()`
 Dust puffs drift up and settle; leaves sway as they fall.
 
-**filth.lua:54** `function draw_filth(view)`
+**filth.lua:55** `function draw_filth(view)`
 Only the tiles in view. A 2px strip along each dirty face: dust in colour 13 with a white fleck on top faces, leaves as an orange and brown checker (fillp 0x5a5a with the two-colour 0x49). Neither colour is the hero's (12, 15, 8).

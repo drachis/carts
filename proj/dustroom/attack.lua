@@ -1,4 +1,5 @@
 function start_attack(hero,input,heavy)
+ sfx(heavy and snd_heavy or snd_light)
  hero.attack={
   frames=heavy and heavy_frames or light_frames,
   reach=heavy and heavy_reach or light_reach,

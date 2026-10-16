@@ -169,8 +169,19 @@ FILTH = [
 ]
 FACES = ((1, 0, -1), (2, 0, 1), (4, -1, 0), (8, 1, 0))
 
-# (speed, notes); a note is (pitch 0..63, waveform, volume, effect)
-SOUNDS = []
+# (speed, notes); a note is (pitch 0..63, waveform, volume, effect).
+# waveforms: 4 pulse, 6 noise; effects: 1 slide, 2 vibrato, 3 drop, 5 fade out.
+# the order is the snd_ numbers in data.lua
+SOUNDS = [
+    (2, [(24, 4, 4, 1), (30, 4, 3, 1), (36, 4, 2, 5)]),      # 0 jump: a rising blip
+    (2, [(28, 4, 4, 1), (36, 4, 3, 1), (43, 4, 2, 5)]),      # 1 wall jump: higher
+    (2, [(40, 6, 3, 3), (34, 6, 3, 3), (28, 6, 2, 5)]),      # 2 dash: a falling whoosh
+    (3, [(12, 6, 4, 3), (8, 6, 2, 5)]),                      # 3 land: a low thud
+    (1, [(50, 6, 3, 3), (44, 6, 2, 5)]),                     # 4 light attack: a quick swish
+    (2, [(42, 6, 5, 3), (35, 6, 4, 3), (27, 6, 2, 5)]),      # 5 heavy attack: a longer one
+    (3, [(60, 6, 1, 5)]),                                    # 6 dust swept: faint
+    (4, [(55, 6, 1, 2), (51, 6, 1, 5)]),                     # 7 leaves swept: a rustle
+]
 # a pattern is "FF AABBCCDD": flags (1 loop start, 2 loop end), then the
 # sfx on each of four channels, 0x40 and over meaning silent
 MUSIC = []

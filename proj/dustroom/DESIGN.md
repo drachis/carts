@@ -51,6 +51,9 @@ finish.
   "replay run" (play the recording back; any fresh press ends it) and
   "restart room". The press that chooses a menu item belongs to the menu:
   it neither jumps nor interrupts a replay.
+- Sounds: a jump, a higher wall jump, a dash whoosh, a landing thud, a
+  light and a heavy swish, a faint sweep for dust and a rustle for leaves
+  (sfx 0-7, written by gen_cart.py).
 - The HUD shows the mode and frame, and the hero's state and speeds, for
   tuning.
 
@@ -68,7 +71,7 @@ finish.
   lines: frames to top speed, held against tapped jump height, landing
   flush, heavy fall against a plain fall, ground and air dash, wall slide speed, wall run length and climb, roof run length and cling,
   wall jump direction, dust cleaned under a run and restored by a reset, light and heavy
-  attacks' reach on the pillar, a held menu press at restart, and the camera at
+  attacks' reach on the pillar, each move's sound, a held menu press at restart, and the camera at
   both ends of the room.
 
 ## Not built yet, or not checked
@@ -76,7 +79,9 @@ finish.
 - Nobody has played this build; the feel of the values is untested.
 - The values are this cart's own, not Dustforce's: its real numbers are in
   its compiled scripts, not read yet, and in other units.
-- No sound and no slopes yet: next, sound first, slopes last.
+- No slopes yet: next.
+- The sounds have not been heard by anyone: they are written as data,
+  and the tests check only that each move plays its sound.
 - No enemies: attacks only clean.
 - Cleaning by touch is my reading of Dustforce, not checked against it.
 - Replays live only in memory: they are lost when the cart restarts. They

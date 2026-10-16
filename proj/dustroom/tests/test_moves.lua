@@ -160,6 +160,26 @@ case("attacks",function()
  expect("a held X makes a heavy attack that reaches further",pillar_face(5)==0,"row 5: "..pillar_face(5))
 end)
 
+case("sounds",function()
+ local played,real_sfx={},sfx
+ sfx=function(n) played[n]=true end
+ start_room()
+ run(hero,40,function(frame) return frame==1 and 16 or 0 end)
+ run(hero,10,function(frame) return (frame==1 or frame==6) and 16 or 0 end)
+ run(hero,30,function() return 0 end)
+ hero=new_hero(spawn_x,spawn_y)
+ update_attack(hero,32)
+ update_attack(hero,0)
+ hero=new_hero(8,60)
+ update_hero(hero,1)
+ update_hero(hero,17)
+ local wanted=split"snd_jump,snd_wall_jump,snd_dash,snd_land,snd_light,snd_dust"
+ local missing=""
+ for name in all(wanted) do if not played[_ENV[name]] then missing..=name.." " end end
+ sfx=real_sfx
+ expect("each move plays its sound",missing=="","missing: "..missing)
+end)
+
 case("menu press",function()
  local real_btn=btn
  btn=function(i) if i then return i==4 end return 16 end

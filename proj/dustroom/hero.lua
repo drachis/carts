@@ -30,6 +30,7 @@ function update_hero(hero,input)
  local on_roof=not ground and input&4>0 and hero.roof_run>0 and box_hits(hero.x,hero.y-1,hero_w,hero_h)
  if x_intent!=0 then hero.facing=x_intent end
  if ground then
+  if hero.state=="air" then sfx(snd_land) end
   hero.coyote,hero.dashes,hero.wall_run,hero.roof_run,hero.y=coyote_frames,dash_max,wall_run_length,roof_run_length,flr(hero.y)
  else
   hero.coyote=max(hero.coyote-1,0)
@@ -38,6 +39,7 @@ function update_hero(hero,input)
  hero.buffer=pressed&16>0 and not dash and jump_buffer or max(hero.buffer-1,0)
  if dash then
   if not ground then hero.dashes-=1 end
+  sfx(snd_dash)
   hero.dash_timer,hero.vx,hero.vy=dash_frames,(x_intent!=0 and x_intent or hero.facing)*dash_speed,0
  end
  local into_wall=wall!=0 and x_intent==wall and not ground
@@ -72,8 +74,10 @@ function update_hero(hero,input)
   if hero.buffer>0 then
    if hero.coyote>0 then
     hero.vy,hero.coyote,hero.buffer=-jump_a,0,0
+    sfx(snd_jump)
    elseif wall!=0 and not ground then
     hero.vy,hero.vx,hero.buffer,hero.facing=-jump_a,-wall*wall_jump_x,0,-wall
+    sfx(snd_wall_jump)
    end
   end
  end
