@@ -11,7 +11,7 @@ function update_view(view,dragon)
 end
 
 function project(x,y,z)
- return 64+(x-view.x)*pixels_per_metre,
+ return 64+(x-view.x)*pixels_per_metre+shake_x,
   view_y+((z-view.z)*depth_squash-y*height_squash)*pixels_per_metre
 end
 

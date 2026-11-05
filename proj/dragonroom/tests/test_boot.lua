@@ -65,8 +65,14 @@ function boot_frame()
  if n==310 then dump_screen("boot_breath") end
  if n==425 then dump_screen("boot_dash") end
  if n==350 then dump_screen("boot_walk") end
- if n>=500 and n<650 then
-  local t=n-500
+ if n==490 then
+  live_x,live_z=dragon.x,dragon.z
+  start_play("replay")
+  set_colour(1)
+ end
+ local tour=replay_end and replay_end+10 or 9999
+ if n>=tour and n<tour+150 then
+  local t=n-tour
   if t%30==0 then
    set_colour(t\30+1)
    reset_breath()
@@ -74,24 +80,23 @@ function boot_frame()
   if t%30<23 then held[4]=true held[0]=t%60<30 held[3]=true end
   if t%30==20 then dump_screen("breath_"..breath.name) end
  end
- if n==650 then
-  live_x,live_z,replay_end=dragon.x,dragon.z,649+#recording
-  start_play("replay")
-  set_colour(1)
- end
  game_update()
  game_draw()
  if dumped then since_dump=0 end
  since_dump+=1
  if since_dump>6 and stat(1)>worst_cpu then worst_cpu,worst_at=stat(1),n end
  dumped=false
- if n==replay_end then
-  expect_mode("replay")
+ if not replay_end and mode=="replay" and frame==#recording then
+  replay_end=n
   if abs(dragon.x-live_x)>0.001 or abs(dragon.z-live_z)>0.001 then
    printh("error: replay ended at "..dragon.x..","..dragon.z.." not "..live_x..","..live_z)
   end
  end
- if replay_end and n==replay_end+6 then
+ if replay_end and n==replay_end+165 then
+  start_play()
+  game_draw()
+ end
+ if replay_end and n==replay_end+170 then
   expect_mode("play")
   printh("measure worst cpu "..worst_cpu.." at frame "..worst_at)
   if worst_cpu>0.9 then printh("error: a frame took "..worst_cpu.." of the cpu") end

@@ -20,6 +20,7 @@ function update_breath(dragon,breath)
     sin(angle)*speed+sin(dragon.heading)*dragon.speed)
   end
  end
+ heat_at={}
  for puff in all(puffs) do
   local kind=puff.kind
   puff.life-=1
@@ -45,9 +46,11 @@ function update_breath(dragon,breath)
    harm_building(kind)
    if kind.sticks>0 then puff.life=0 end
   end
-  if not puff.hit and foe.dead==0 and puff.y<2.2 and dist(puff.x,puff.z,foe.x,foe.z)<0.7+max(abs(puff.vx),abs(puff.vz))/2 then
-   puff.hit=true
-   wound_knight(kind)
+  if kind.wounds>0 and puff.y<2.2 then
+   for back=0,kind.streak*0.5,0.5 do
+    local cell=flr(puff.x-puff.vx*back)+flr(puff.z-puff.vz*back)*32
+    heat_at[cell]=(heat_at[cell] or 0)+kind.wounds
+   end
   end
   if puff.life<=0 then del(puffs,puff) end
  end

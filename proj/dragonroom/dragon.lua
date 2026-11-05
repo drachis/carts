@@ -138,7 +138,7 @@ function step_legs(dragon)
    leg.step-=1
    if leg.step==0 then
     if leg.side>0 then sfx(step_sound) end
-    crush_knight(leg)
+    crush_swarm(leg)
    end
    local through=1-leg.step/leg.frames
    leg.x=leg.from_x+(to_x-leg.from_x)*through
@@ -175,7 +175,7 @@ end
 function head_of(dragon)
  local forward=head_forward+dragon.jaw*0.3+dragon.crouch*0.5-sin(dragon.lunge/lunge_frames/2)*lunge_reach
  return dragon.x+cos(dragon.heading)*forward,
-  head_y+dragon.bob*1.5-dragon.jaw*0.4,
+  head_y+dragon.bob*1.5-dragon.jaw*head_drop,
   dragon.z+sin(dragon.heading)*forward
 end
 

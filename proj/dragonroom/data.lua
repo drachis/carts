@@ -79,7 +79,11 @@ breath_sound_every=4
 step_sound=5
 flap_sound=6
 collapse_sound=7
-knight_sound=8
+scream_sound=8
+impact_stop=2
+impact_max=4
+impact_shake=1.5
+shake_decay=0.8
 hit_sound=9
 dragon_hp=100
 fall_banner=60
@@ -94,6 +98,7 @@ dash_turn=0.006
 dash_brake=0.2
 dash_wings=0.6
 crouch_drop=0.7
+head_drop=2
 lunge_sound=10
 ]],nil,_ENV)
 
@@ -108,11 +113,11 @@ black,0,5,13,2,acid,12
 
 breaths=parse_table[[
 name,speed,spread,dip,life,gravity,drag,size,grow,rate,colour1,colour2,colour3,colour4,mark,mark_size,cloud,streak,sticks,sound,harms,ignites,douses,above,wounds,chill
-fire,0.52,0.09,0.45,16,-0.004,0.9,0.12,0.024,8,7,10,9,8,5,0.5,0,0,0,0,0.08,1,0,0,0.5,0
-lightning,1.8,0.015,0.45,5,0,1,0.06,0,8,7,7,12,12,5,0.35,0,1,1,1,0.08,1,0,0,0.5,0
-poison,0.22,0.09,0.2,50,0.004,0.94,0.25,0.034,2,11,11,3,3,0,0,1,0,0,2,0,0,0,0,0.5,0
-frost,0.4,0.07,0.4,22,0.004,0.92,0.1,0.012,6,7,7,6,12,7,0.6,0,0,0,3,0.02,0,1,0,0.4,30
-acid,0.48,0.025,0.12,30,0.04,0.99,0.12,0,4,11,10,11,3,11,0.45,0,0,1,4,0.15,0,0,0,1.2,0
+fire,0.52,0.09,0.45,16,-0.004,0.9,0.12,0.024,8,7,10,9,8,5,0.5,0,0,0,0,0.08,1,0,0,0.05,0
+lightning,1.8,0.015,0.45,5,0,1,0.06,0,8,7,7,12,12,5,0.35,0,1,1,1,0.08,1,0,0,0.1,0
+poison,0.22,0.09,0.2,50,0.004,0.94,0.25,0.034,2,11,11,3,3,0,0,1,0,0,2,0,0,0,0,0.05,0
+frost,0.4,0.07,0.4,22,0.004,0.92,0.1,0.012,6,7,7,6,12,7,0.6,0,0,0,3,0.02,0,1,0,0.03,30
+acid,0.48,0.025,0.12,30,0.04,0.99,0.12,0,4,11,10,11,3,11,0.45,0,0,1,4,0.15,0,0,0,0.08,0
 flame,0.1,0.3,-2,16,-0.006,0.9,0.35,0.03,1,10,9,8,5,0,0,0,0,0,0,0,0,0,1,0,0
 smoke,0.06,0.5,-1,40,-0.003,0.9,0.25,0.03,1,5,5,13,6,0,0,1,0,0,0,0,0,0,1,0,0
 ]]
@@ -131,22 +136,27 @@ fall_frames=30
 ruin_wall=0.8
 ]]
 
-knight=parse_record[[
-max_hp=30
-speed=0.07
-reach=0.9
-strike_every=15
-damage=3
-lunge_speed=0.35
-guard_block=0.2
-respawn=90
-crush=0.9
-chill_slow=0.5
-cycle=100
-guard_at=55
-gather_at=80
-back_off=0.8
-lunge_at=92
+
+swarm=parse_record[[
+count=36
+hp=3
+speed=0.06
+ring=3.4
+strike_every=45
+damage=0.5
+throw=1.4
+air_drag=0.95
+scatter=0.15
+lift=0.15
+gravity=0.02
+knock_speed=0.18
+reach=0.4
+bump=0.7
+burn_frames=45
+corpse_frames=120
+crush=0.8
+drag=0.03
+impact=1
 ]]
 
 wing_folded=split"-0.5,0.35,1.3,-2.6,0.45,0.9,-2.3,0.4,0.4,-1.9,0.35,0.1,-1.8,0.3,0"

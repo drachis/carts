@@ -37,7 +37,7 @@ finish yet.
 |---|---|
 | Sprites, map, flags | nothing yet |
 | sfx 0-4 | the five breaths (fire, lightning, poison, frost, acid), noise, retriggered while breathing |
-| sfx 5-9 | a footstep, a wing beat, the cottage falling in, the knight falling, a blow on the dragon |
+| sfx 5-10 | a footstep, a wing beat, the cottage falling in, a scream, a blow on the dragon, the lunge's snap |
 | `cartdata` | nothing |
 
 ## The game
@@ -78,17 +78,18 @@ finish yet.
   it. Burning, flame rises off its roof and its windows glow; below a
   third of its health it chars; at none it falls in to a smoking shell
   that can be walked over. Restart rebuilds it.
-- **The knight** comes out of the cottage's door (a corner of the plane
-  once it has fallen) and walks to the dragon's nearest foot, after
-  wyrmfire's legends: he strikes, raises his shield (a fifth of the harm
-  gets through), flashes white and backs off, then lunges for a triple
-  blow. Fire, lightning and acid fell him in under a second or so at the
-  range the breath lands, poison and frost more slowly; frost slows him. A
-  foot landing on him crushes him; at the front foot he is behind the
-  breath, so up close the dragon stamps or steps back. He comes back three
-  seconds after falling. His tabard contrasts with the dragon's colour.
+- **The swarm:** 36 soldiers march in from the plane's edges and mob the
+  dragon, each keeping his own distance on a ring round it, and jab at it.
+  A dash or lunge through them throws them flying, tumbling, and a thrown
+  body knocks down whoever it lands among; each hit freezes the frame for
+  a moment, shakes the view side to side and costs the dragon a little
+  speed. Walking only shoves them aside. Fire and lightning set them
+  running in circles, burning and screaming, before they drop charred;
+  poison, frost and acid kill them where they stand, frost slowing them
+  first. A foot landing on one crushes him. The fallen are replaced from
+  the edges two or three seconds later.
 - **Health:** the dragon has 100; a blow makes it flash white. At 0 "the
-  knight wins" and the scene restarts.
+  horde wins" and the scene restarts.
 - **O** breathes: the jaw opens and the head lowers, and it walks and turns
   more slowly. **X** tapped is a lunge: a crouched burst of about 4 m
   with the head darting forward and the jaws snapping. **X** held is a
@@ -122,11 +123,12 @@ finish yet.
   health lost, whether it burns; fire left alone must burn it down
   (dumps lit, burning, ruin); frost must put a fire out; poison must do
   nothing to it; the dragon walking into it must stay outside it.
-- test_knight: he must reach the dragon and strike without walking into
-  its foot; each breath must fell him at one of 3.5, 5 or 7 m (frames
-  measured at each); guarding he must outlast 60 frames of fire; frost
-  must chill him; a foot landing on him must crush him; at 0 health the
-  scene must restart. Dumps each step of his rhythm.
+- test_swarm: the swarm must gather round and wound the dragon; a dash
+  through a column of ten must fling at least eight and freeze frames;
+  walking into them must throw no one; a thrown body must knock another
+  down; each breath must fell some of six in front of it, and fire and
+  lightning must set them burning; a foot must crush; at 0 health the
+  scene must restart. Dumps the mob, the charge and the burning.
 - test_turn: a U-turn, filmed (turn_1..8), with each spine joint's worst
   bend measured; fails if the tail's first joint bends as much as its tip.
 
@@ -138,5 +140,5 @@ finish yet.
 - No flying: the wings only open and beat.
 - The dragon is all shapes; no sprite parts yet. Its look has not been
   compared with a reference picture.
-- One knight, one cottage.
+- One cottage. No captain or other kinds of soldier.
 - Replays live only in memory.
