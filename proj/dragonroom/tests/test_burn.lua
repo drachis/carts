@@ -42,6 +42,8 @@ end
 
 local function burn(colour)
  fresh(colour)
+ dragon=new_dragon(12.5,12.5,0.625)
+ view=new_view(dragon)
  line_up(6,3,0.5)
  local burning,frames=0
  play(120,16,function(frame)
@@ -56,6 +58,13 @@ local function burn(colour)
  hottest,lowest=nil,nil
  if not frames then printh("error: "..breath.name.." felled no one") end
  if breath.ignites>0 and burning==0 then printh("error: "..breath.name.." set no one burning") end
+ for at=1,6 do
+  local soldier=soldiers[at]
+  if soldier.state=="dead" and soldier.corpse!=breath.corpse then printh("error: "..breath.name.." left corpse "..soldier.corpse) end
+ end
+ play(45)
+ game_draw()
+ dump_screen("corpse_"..breath.name)
 end
 
 local function crushed()
@@ -65,7 +74,7 @@ local function crushed()
  play(40,2,function()
   if leg.step==1 and soldiers[1].state=="march" then soldiers[1].x,soldiers[1].z=leg.x,leg.z end
  end)
- if soldiers[1].state!="dead" then printh("error: a foot came down on a soldier and he stood") end
+ if soldiers[1].state!="dead" or soldiers[1].corpse!=crush_corpse then printh("error: a foot came down on a soldier and did not crush him") end
 end
 
 local function overrun()

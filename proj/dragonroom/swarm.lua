@@ -21,14 +21,14 @@ function throw_soldier(soldier,vx,vz)
  sfx(scream_sound)
 end
 
-function fell_soldier(soldier,burnt)
- soldier.state,soldier.clock,soldier.burnt="dead",swarm.corpse_frames,burnt
+function fell_soldier(soldier,corpse)
+ soldier.state,soldier.clock,soldier.corpse="dead",swarm.corpse_frames,corpse or 70
 end
 
 function crush_swarm(leg)
  for soldier in all(soldiers) do
   if soldier.state!="dead" and dist(soldier.x,soldier.z,leg.x,leg.z)<swarm.crush then
-   fell_soldier(soldier)
+   fell_soldier(soldier,crush_corpse)
    impact(1)
   end
  end
@@ -69,7 +69,7 @@ function update_swarm(dragon)
    if state=="burning" then
     soldier.clock-=1
     if soldier.clock%4==0 then add_puff(breaths.flame,soldier.x,1,soldier.z,0,0.05,0) end
-    if soldier.clock<=0 then fell_soldier(soldier,true) end
+    if soldier.clock<=0 then fell_soldier(soldier,breath.corpse) end
    else
     local heat=heat_at[cell_of(soldier.x,0,soldier.z)]
     if heat then
@@ -80,7 +80,7 @@ function update_swarm(dragon)
       sfx(scream_sound)
      end
     end
-    if soldier.hp<=0 then fell_soldier(soldier) end
+    if soldier.hp<=0 then fell_soldier(soldier,breath.corpse) end
    end
    soldier.chill=max(soldier.chill-1,0)
    if (soldier.slot*swarm.count+dragon.age)%swarm.think<1 then
@@ -137,9 +137,8 @@ function draw_soldier(soldier)
  local x,y=project(soldier.x,0,soldier.z)
  local state=soldier.state
  pal(12,state=="burning" and 8+soldier.clock%3 or colours.foe)
- if soldier.burnt then pal{[12]=0,[6]=5,[7]=5,[15]=5,[13]=0,[5]=0,[4]=0} end
  if state=="dead" then
-  spr(70,x-8,y-11,2,2)
+  spr(soldier.corpse,x-8,y-11,2,2)
   return
  end
  fillp(0x5a5a.8)

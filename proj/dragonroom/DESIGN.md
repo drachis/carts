@@ -38,7 +38,8 @@ finish yet.
 | Where | Holds |
 |---|---|
 | Sprites 64-67 (and 80-83 below) | the soldier, 8x16: two walk frames, a spear thrust, burning |
-| Sprites 68-75 and 84-91 | the soldier tumbling, turned by quarters in 16x16 cells; 70 is the corpse |
+| Sprites 68-75 and 84-91 | the soldier tumbling, turned by quarters in 16x16 cells; 70 is the thrown corpse |
+| Sprites 96-107 and 112-123 | corpses by cause, 16x16: charred, lightning skeleton, poisoned, frozen in ice, acid puddle, crushed |
 | Map, flags | nothing |
 | sfx 0-4 | the five breaths (fire, lightning, poison, frost, acid), noise, retriggered while breathing |
 | sfx 5-10 | a footstep, a wing beat, a block breaking, a scream, a blow on the dragon, the lunge's snap |
@@ -94,8 +95,11 @@ finish yet.
   speed. Walking only shoves them aside. Fire and lightning set them
   running in circles, burning and screaming, before they drop charred;
   poison, frost and acid kill them where they stand, frost slowing them
-  first. A foot landing on one crushes him. The fallen are replaced from
-  the edges two or three seconds later.
+  first. A foot landing on one crushes him. Each leaves a body that shows
+  what killed him: charred, a lightning skeleton, green and bloated,
+  frozen standing in a block of ice, a puddle of acid with bones in it,
+  flattened, or thrown. The fallen are replaced from the edges eight
+  seconds later.
 - **Health:** the dragon has 100; a blow makes it flash white. At 0 "the
   horde wins" and the scene restarts.
 - **O** breathes: the jaw opens and the head lowers, and it walks and turns
@@ -138,7 +142,8 @@ finish yet.
   walking into them must throw no one; a thrown body must knock another
   down. Dumps the mob and the charge.
 - test_burn: each breath must fell some of six in front of it, and fire
-  and lightning must set them burning; a foot must crush; at 0 health the
+  and lightning must set them burning, and each must leave its own corpse
+  (dumps corpse_<breath>); a foot must crush flat; at 0 health the
   scene must restart. (Split from test_swarm: the game and both together
   pass 8192 tokens.)
 - tests/golden.p8 (not in the suite): the whole game through the picker

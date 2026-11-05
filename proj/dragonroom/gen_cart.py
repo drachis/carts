@@ -116,6 +116,66 @@ FLAGS = {}
 
 NOISE = 6
 
+# corpses by what killed them, 16x16 with the ground on row 11 (the game
+# draws them 11 pixels above the ground). c is the tabard, swapped as above;
+# b is green skin or acid, 1 the outline (0 is transparent).
+BLANK = "................"
+CORPSES = {
+    96: [BLANK] * 5 + [          # fire: a charred lump, ribs showing, embers
+        "........9.......",
+        "...8.......9....",
+        ".1111..1.1.1....",
+        "1555515555555511",
+        "1565515757575151",
+        "1555515555555511",
+        ".1111.1111111.11",
+    ],
+    98: [BLANK] * 5 + [          # lightning: an x-ray skeleton, sparks
+        "....a.......7...",
+        ".111......a.....",
+        "17771.7.7.7.....",
+        "1717777777777777",
+        "17771.7.7.7.7.7.",
+        ".111............",
+    ],
+    100: [BLANK] * 5 + [         # poison: green and bloated, bubbles
+        "......3....b....",
+        "..........3.....",
+        ".111.1111111....",
+        "1bbb1ccccccc1111",
+        "1b1b1cc7cccc1551",
+        "1bbb1ccccccc1111",
+        ".111.1111111....",
+    ],
+    102: [                       # frost: frozen standing in a block of white ice
+        "..111111111111..",
+        "..176777777771..",
+        "..1677ddd77771..",
+        "..177d55d77771..",
+        "..1777dd777771..",
+        "..177dddd7d771..",
+        "..17ddddd7d771..",
+        "..177dddd7d771..",
+        "..1777d7d77771..",
+        "..1777d7d77761..",
+        "..177777777661..",
+        "..111111111111..",
+    ],
+    104: [BLANK] * 8 + [         # acid: a puddle, a helmet and bones in it
+        "....6........3..",
+        "..3bbb66bbb7bb3.",
+        ".3bbbbbbb7bbbbb3",
+        "..33bbbbbbbbb33.",
+    ],
+    106: [BLANK] * 9 + [         # crushed flat
+        "..2.......2.....",
+        ".18888cc88c8881.",
+        "..1111111111111.",
+    ],
+}
+for number, rows in CORPSES.items():
+    SPRITES[number] = "\n".join((rows + [BLANK] * 16)[:16])
+
 
 def roar(pitches, volume, speed):
     """A noise sound, one note a pitch, at one volume."""
