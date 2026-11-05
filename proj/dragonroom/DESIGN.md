@@ -60,7 +60,8 @@ There is nothing to collect or finish yet.
   its rest spot, landing ahead of it; once stopped, the feet settle back
   under the body.
 - **Body:** neck, torso and tail are tapered tubes with back spikes; head,
-  snout and jaw are spheres, with horns and eyes. Each of three pieces
+  snout and jaw are spheres, with horns and eyes. A band in the belly
+  colour runs along the underside from the chin to the tail. Each of three pieces
   (torso, tail, neck with head) has one outline round its shape and no
   lines between its sections, and no line where tail and neck join the
   torso; the pieces and the legs are drawn nearest last, so the tail goes

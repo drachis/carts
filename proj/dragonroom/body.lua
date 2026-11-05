@@ -24,7 +24,7 @@ function add_group(x,z)
  parts={}
 end
 
-function add_sphere(x,y,z,radius)
+function add_sphere(x,y,z,radius,chin)
  local sx,sy=project(x,y,z)
  local size=radius*pixels_per_metre
  add_part(x,y,z,function()
@@ -32,6 +32,7 @@ function add_sphere(x,y,z,radius)
  end,function()
   circfill(sx,sy,size,8)
   circfill(sx-size*0.3,sy-size*0.4,size*0.3,14)
+  if chin then circfill(sx,sy+size*0.5,size*0.45,9) end
  end)
 end
 
@@ -43,8 +44,10 @@ function limb_pass(x0,y0,x1,y1,from_radius,to_radius,pass,first)
   local x,y=x0+(x1-x0)*share,y0+(y1-y0)*share
   if pass<2 then
    circfill(x,y,radius-pass,pass==0 and 2 or 8)
-  else
+  elseif pass==2 then
    circfill(x-radius*0.2,y-radius*0.5,radius*0.3,14)
+  else
+   circfill(x+radius*0.1,y+radius*0.58,radius*0.3,9)
   end
  end
 end
@@ -59,8 +62,7 @@ function add_chain(points,joined)
    limb_pass(x0,y0,x1,y1,radius,end_radius,0,at==1 and joined)
    line(x0,y0-radius,x0+1,y0-radius-4,2)
   end,function()
-   limb_pass(x0,y0,x1,y1,radius,end_radius,1)
-   limb_pass(x0,y0,x1,y1,radius,end_radius,2)
+   for pass=1,3 do limb_pass(x0,y0,x1,y1,radius,end_radius,pass) end
   end)
  end
 end
@@ -125,7 +127,7 @@ function add_head(dragon)
  local out_x,out_z=-forward_z,forward_x
  add_sphere(x,y,z,head_r)
  add_sphere(x+forward_x*0.55,y-0.1,z+forward_z*0.55,0.33)
- add_sphere(x+forward_x*0.45,y-0.32-dragon.jaw*0.3,z+forward_z*0.45,0.24)
+ add_sphere(x+forward_x*0.45,y-0.32-dragon.jaw*0.3,z+forward_z*0.45,0.24,true)
  for side=-1,1,2 do
   local horn_x,horn_z=x-forward_x*0.2+out_x*side*0.22,z-forward_z*0.2+out_z*side*0.22
   local tip_x,tip_z=x-forward_x*0.85+out_x*side*0.35,z-forward_z*0.85+out_z*side*0.35
