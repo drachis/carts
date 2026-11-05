@@ -14,6 +14,7 @@ Read only the file for the module you are changing.
 | [notes/body.md](notes/body.md) | drawing the dragon: sorted parts, tubes, legs, wings, head, palette swap |
 | [notes/breath.md](notes/breath.md) | breath puffs, ground marks, their drawing |
 | [notes/building.md](notes/building.md) | the cottage: burning, falling, blocking, drawing faces |
+| [notes/knight.md](notes/knight.md) | the knight: rhythm, wounds, crushing, the dragon's health, drawing |
 | [notes/main.md](notes/main.md) | picker, play and replay, input, HUD |
 
 **Format.** Each note is headed

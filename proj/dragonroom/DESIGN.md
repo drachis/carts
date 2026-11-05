@@ -37,7 +37,7 @@ finish yet.
 |---|---|
 | Sprites, map, flags | nothing yet |
 | sfx 0-4 | the five breaths (fire, lightning, poison, frost, acid), noise, retriggered while breathing |
-| sfx 5-7 | a footstep, a wing beat, the cottage falling in |
+| sfx 5-9 | a footstep, a wing beat, the cottage falling in, the knight falling, a blow on the dragon |
 | `cartdata` | nothing |
 
 ## The game
@@ -78,6 +78,17 @@ finish yet.
   it. Burning, flame rises off its roof and its windows glow; below a
   third of its health it chars; at none it falls in to a smoking shell
   that can be walked over. Restart rebuilds it.
+- **The knight** comes out of the cottage's door (a corner of the plane
+  once it has fallen) and walks to the dragon's nearest foot, after
+  wyrmfire's legends: he strikes, raises his shield (a fifth of the harm
+  gets through), flashes white and backs off, then lunges for a triple
+  blow. Fire, lightning and acid fell him in under a second or so at the
+  range the breath lands, poison and frost more slowly; frost slows him. A
+  foot landing on him crushes him; at the front foot he is behind the
+  breath, so up close the dragon stamps or steps back. He comes back three
+  seconds after falling. His tabard contrasts with the dragon's colour.
+- **Health:** the dragon has 100; a blow makes it flash white. At 0 "the
+  knight wins" and the scene restarts.
 - **O** breathes: the jaw opens and the head lowers, and it walks and turns
   more slowly. **X** opens the wings and beats them while held.
 - **Camera:** eases after the dragon and leads where it faces.
@@ -108,6 +119,11 @@ finish yet.
   health lost, whether it burns; fire left alone must burn it down
   (dumps lit, burning, ruin); frost must put a fire out; poison must do
   nothing to it; the dragon walking into it must stay outside it.
+- test_knight: he must reach the dragon and strike without walking into
+  its foot; each breath must fell him at one of 3.5, 5 or 7 m (frames
+  measured at each); guarding he must outlast 60 frames of fire; frost
+  must chill him; a foot landing on him must crush him; at 0 health the
+  scene must restart. Dumps each step of his rhythm.
 - test_turn: a U-turn, filmed (turn_1..8), with each spine joint's worst
   bend measured; fails if the tail's first joint bends as much as its tip.
 
@@ -119,6 +135,5 @@ finish yet.
 - No flying: the wings only open and beat.
 - The dragon is all shapes; no sprite parts yet. Its look has not been
   compared with a reference picture.
-- The breath does not yet harm the dragon itself or anything but the
-  cottage.
+- One knight, one cottage.
 - Replays live only in memory.

@@ -150,6 +150,7 @@ function draw_items(colours)
   pal()
   if not item.plain then
    pal{[2]=colours.dark,[8]=colours.main,[14]=colours.light,[9]=colours.belly}
+   if dragon.hurt>0 then pal{[2]=7,[8]=7,[14]=7,[9]=7} end
   end
   item.draw()
  end

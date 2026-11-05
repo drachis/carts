@@ -45,6 +45,10 @@ function update_breath(dragon,breath)
    harm_building(kind)
    if kind.sticks>0 then puff.life=0 end
   end
+  if not puff.hit and foe.dead==0 and puff.y<2.2 and dist(puff.x,puff.z,foe.x,foe.z)<0.7+max(abs(puff.vx),abs(puff.vz))/2 then
+   puff.hit=true
+   wound_knight(kind)
+  end
   if puff.life<=0 then del(puffs,puff) end
  end
  for mark in all(marks) do

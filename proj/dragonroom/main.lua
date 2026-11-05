@@ -15,6 +15,7 @@ function start_play(next_mode)
  reset_breath()
  reset_building()
  srand(0)
+ reset_knight()
  mode,frame,menu_held=next_mode or "play",0,btn()
  if mode=="play" then recording={} end
 end
@@ -71,6 +72,14 @@ function _update()
  push_out_of_building(dragon)
  update_breath(dragon,breath)
  update_building()
+ if mode!="pick" then update_knight(dragon) end
+ if dragon.hp<=0 then
+  fallen=(fallen or fall_banner)-1
+  if fallen<=0 then
+   fallen=nil
+   start_play()
+  end
+ end
  update_view(view,dragon)
 end
 
@@ -81,6 +90,7 @@ function _draw()
  items={}
  add_dragon(dragon)
  add_building()
+ if mode!="pick" then add_knight() end
  draw_puffs(false)
  draw_items(colours)
  draw_puffs(true)
@@ -96,6 +106,9 @@ function _draw()
   rectfill(0,0,127,14,0)
   print(mode.." "..frame.."  "..breath.name,1,1,mode=="replay" and 8 or 7)
   print("x "..flr(dragon.x*10)/10 .." z "..flr(dragon.z*10)/10 .." cpu "..flr(stat(1)*100).."%",1,8,6)
+  rect(86,9,127,13,5)
+  rectfill(87,10,87+39*dragon.hp/dragon_hp,12,8)
+  if dragon.hp<=0 then print("\#0the knight wins",34,60,8) end
   rectfill(0,120,127,127,0)
   print("🅾️ breathe   ❎ wings",26,121,6)
  end

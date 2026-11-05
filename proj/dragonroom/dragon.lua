@@ -1,6 +1,6 @@
 function new_dragon(x,z,heading)
  local dragon={x=x,z=z,heading=heading,speed=0,wings=0,flap=0,
-  wings_held=0,jaw=0,bob=0,age=0,spine={},legs={}}
+  wings_held=0,jaw=0,bob=0,age=0,hp=dragon_hp,hurt=0,spine={},legs={}}
  local back_x,back_z=-cos(heading),-sin(heading)
  for number=1,tail_nodes+1 do
   local gap=hips_gap+(number-1)*tail_gap
@@ -39,6 +39,7 @@ function update_dragon(dragon,input)
  if input&4>0 then move_z-=1 end
  if input&8>0 then move_z+=1 end
  dragon.age+=1
+ dragon.hurt=max(dragon.hurt-1,0)
  dragon.breathing=input&16>0
  local turn,top=dragon.breathing and breath_turn or turn_rate,0
  if move_x!=0 or move_z!=0 then
@@ -112,7 +113,10 @@ function step_legs(dragon)
    local to_x=rest_x+cos(dragon.heading)*lead
    local to_z=rest_z+sin(dragon.heading)*lead
    leg.step-=1
-   if leg.step==0 and leg.side>0 then sfx(step_sound) end
+   if leg.step==0 then
+    if leg.side>0 then sfx(step_sound) end
+    crush_knight(leg)
+   end
    local through=1-leg.step/step_frames
    leg.x=leg.from_x+(to_x-leg.from_x)*through
    leg.z=leg.from_z+(to_z-leg.from_z)*through
