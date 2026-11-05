@@ -13,6 +13,8 @@ function start_play(next_mode)
  dragon=new_dragon(plane_size/2,plane_size/2,0.875)
  view=new_view(dragon)
  reset_breath()
+ reset_building()
+ srand(0)
  mode,frame,menu_held=next_mode or "play",0,btn()
  if mode=="play" then recording={} end
 end
@@ -66,7 +68,9 @@ function _update()
  else
   update_dragon(dragon,next_input())
  end
+ push_out_of_building(dragon)
  update_breath(dragon,breath)
+ update_building()
  update_view(view,dragon)
 end
 
@@ -76,9 +80,10 @@ function _draw()
  draw_marks()
  items={}
  add_dragon(dragon)
- draw_puffs(breath,false)
+ add_building()
+ draw_puffs(false)
  draw_items(colours)
- draw_puffs(breath,true)
+ draw_puffs(true)
  if mode=="pick" then
   rectfill(0,103,127,127,0)
   circfill(8,112,4,colours.main)

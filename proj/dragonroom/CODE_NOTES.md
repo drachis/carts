@@ -13,6 +13,7 @@ Read only the file for the module you are changing.
 | [notes/dragon.md](notes/dragon.md) | movement, spine, stepping, leg IK, head and mouth |
 | [notes/body.md](notes/body.md) | drawing the dragon: sorted parts, tubes, legs, wings, head, palette swap |
 | [notes/breath.md](notes/breath.md) | breath puffs, ground marks, their drawing |
+| [notes/building.md](notes/building.md) | the cottage: burning, falling, blocking, drawing faces |
 | [notes/main.md](notes/main.md) | picker, play and replay, input, HUD |
 
 **Format.** Each note is headed

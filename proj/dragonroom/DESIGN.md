@@ -8,7 +8,9 @@ color and breath weapon type"; the scene is "3/4 view and a 25m x 25m
 plane to explore on". It pulls from dustroom (the tuning record, the
 easing camera with lookahead, recorded-input replays) and witchcap (the
 hut's planted feet, two-bone knees and solid drawn limbs, turning in 2.5D).
-There is nothing to collect or finish yet.
+From the wyrm carts (wyrmfire, wyrmdeep) it takes buildings that burn on
+their own once lit and leave a ruin. There is nothing to collect or
+finish yet.
 
 ## Rules of the build
 
@@ -21,9 +23,9 @@ There is nothing to collect or finish yet.
    colour is one line of data and sprite parts added later recolour too.
 4. Every tuning value is a named global in data.lua's record; colours and
    breaths are rows of a table. A new colour or breath is a line of data.
-5. The dragon takes one btn() bitmask a frame, and nothing that moves it
-   reads the clock or rnd: a replay is the same inputs from the same start
-   and ends on the same spot. Breath uses rnd; it does not move the dragon.
+5. The dragon takes one btn() bitmask a frame, and nothing reads the
+   clock; every run starts with `srand(0)`, so a replay is the same inputs
+   and the same dice from the same start and ends on the same spot.
 6. No comments in the Lua; notes in notes/<module>.md (CODE_NOTES.md).
 7. PICO-8 is the only token counter (`py count_tokens.py dragonroom.p8`).
 8. 30fps (`_update`), which the user chose for the frame time. Every frame stays under 90% of the CPU (test_cpu,
@@ -35,7 +37,7 @@ There is nothing to collect or finish yet.
 |---|---|
 | Sprites, map, flags | nothing yet |
 | sfx 0-4 | the five breaths (fire, lightning, poison, frost, acid), noise, retriggered while breathing |
-| sfx 5-6 | a footstep, a wing beat |
+| sfx 5-7 | a footstep, a wing beat, the cottage falling in |
 | `cartdata` | nothing |
 
 ## The game
@@ -67,6 +69,15 @@ There is nothing to collect or finish yet.
   torso; the pieces and the legs are drawn nearest last, so the tail goes
   behind a leg or the torso rather than through it. The standing head top is
   5 m up; it rises to about 5.2 m at the top of a step.
+- **The cottage** stands at (17, 7), turned so two walls show: a 5 by
+  4 m box with a thatched roof to 5.5 m, a door and windows, drawn as
+  faces that point at the camera. It blocks the dragon. Fire and
+  lightning set it alight and it burns down on its own about eight
+  seconds later, faster while breathed on; acid eats it without fire;
+  frost hardly scratches it and puts its fire out; poison does nothing to
+  it. Burning, flame rises off its roof and its windows glow; below a
+  third of its health it chars; at none it falls in to a smoking shell
+  that can be walked over. Restart rebuilds it.
 - **O** breathes: the jaw opens and the head lowers, and it walks and turns
   more slowly. **X** opens the wings and beats them while held.
 - **Camera:** eases after the dragon and leads where it faces.
@@ -93,6 +104,10 @@ There is nothing to collect or finish yet.
   few steps, or the standing height is not 5 m.
 - test_cpu: each breath for five seconds from a fresh start: the worst
   update and frame CPU, the puffs and marks alive; fails over 90%.
+- test_building: each breath on the cottage from the same spot: its
+  health lost, whether it burns; fire left alone must burn it down
+  (dumps lit, burning, ruin); frost must put a fire out; poison must do
+  nothing to it; the dragon walking into it must stay outside it.
 - test_turn: a U-turn, filmed (turn_1..8), with each spine joint's worst
   bend measured; fails if the tail's first joint bends as much as its tip.
 
@@ -104,5 +119,6 @@ There is nothing to collect or finish yet.
 - No flying: the wings only open and beat.
 - The dragon is all shapes; no sprite parts yet. Its look has not been
   compared with a reference picture.
-- The breath touches nothing: there is nothing in the scene to burn.
+- The breath does not yet harm the dragon itself or anything but the
+  cottage.
 - Replays live only in memory.

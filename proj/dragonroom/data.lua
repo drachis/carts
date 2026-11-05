@@ -78,6 +78,8 @@ mark_life=300
 breath_sound_every=4
 step_sound=5
 flap_sound=6
+collapse_sound=7
+building_pad=1.2
 ]],nil,_ENV)
 
 dragon_colours=parse_table[[
@@ -90,12 +92,28 @@ black,0,5,13,2,acid
 ]]
 
 breaths=parse_table[[
-name,speed,spread,dip,life,gravity,drag,size,grow,rate,colour1,colour2,colour3,colour4,mark,mark_size,cloud,streak,sticks,sound
-fire,0.52,0.09,0.45,16,-0.004,0.9,0.12,0.024,8,7,10,9,8,5,0.5,0,0,0,0
-lightning,1.8,0.015,0.45,5,0,1,0.06,0,8,7,7,12,12,5,0.35,0,1,1,1
-poison,0.22,0.09,0.05,50,-0.0024,0.94,0.25,0.034,2,11,11,3,3,0,0,1,0,0,2
-frost,0.4,0.07,0.4,22,0.004,0.92,0.1,0.012,6,7,7,6,12,7,0.6,0,0,0,3
-acid,0.48,0.025,0.12,30,0.04,0.99,0.12,0,4,11,10,11,3,11,0.45,0,0,1,4
+name,speed,spread,dip,life,gravity,drag,size,grow,rate,colour1,colour2,colour3,colour4,mark,mark_size,cloud,streak,sticks,sound,harms,ignites,douses,above
+fire,0.52,0.09,0.45,16,-0.004,0.9,0.12,0.024,8,7,10,9,8,5,0.5,0,0,0,0,0.08,1,0,0
+lightning,1.8,0.015,0.45,5,0,1,0.06,0,8,7,7,12,12,5,0.35,0,1,1,1,0.08,1,0,0
+poison,0.22,0.09,0.05,50,-0.0024,0.94,0.25,0.034,2,11,11,3,3,0,0,1,0,0,2,0,0,0,0
+frost,0.4,0.07,0.4,22,0.004,0.92,0.1,0.012,6,7,7,6,12,7,0.6,0,0,0,3,0.02,0,1,0
+acid,0.48,0.025,0.12,30,0.04,0.99,0.12,0,4,11,10,11,3,11,0.45,0,0,1,4,0.15,0,0,0
+flame,0.1,0.3,-2,16,-0.006,0.9,0.35,0.03,1,10,9,8,5,0,0,0,0,0,0,0,0,0,1
+smoke,0.06,0.5,-1,40,-0.003,0.9,0.25,0.03,1,5,5,13,6,0,0,1,0,0,0,0,0,0,1
+]]
+
+building=parse_record[[
+x=17
+z=7
+turn=0.07
+width=5
+depth=4
+wall=3
+ridge=5.5
+max_hp=150
+burn_rate=0.3
+fall_frames=30
+ruin_wall=0.8
 ]]
 
 wing_folded=split"-0.5,0.35,1.3,-2.6,0.45,0.9,-2.3,0.4,0.4,-1.9,0.35,0.1,-1.8,0.3,0"

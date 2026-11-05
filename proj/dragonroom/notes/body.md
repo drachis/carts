@@ -26,8 +26,8 @@ A wing is a fan of lines in the belly colour from the shoulder to every pixel al
 Head, snout and jaw are spheres; the jaw drops as `dragon.jaw` opens for breath. Horns are parts with no outline, sorted with the head so they go behind it when it faces the camera. An eye is drawn only on the side nearer the camera.
 
 **body.lua:148** `function draw_items(colours)`
-The dragon is drawn in red's ramp (2, 8, 14, 9) and the draw palette swaps it for the chosen colour: the engine's own way to recolour pixel art, and it will recolour sprite parts drawn later too.
+Each item resets the palette; the dragon's items (not `plain`) are drawn in red's ramp (2, 8, 14, 9), which the draw palette swaps for the chosen colour: the engine's own way to recolour pixel art, and it will recolour sprite parts drawn later too.
 **Keep:** 10 (eyes), 0, 4 and 15 are not swapped.
 
-**body.lua:154** `function add_dragon(dragon)`
+**body.lua:159** `function add_dragon(dragon)`
 Torso sorts at the middle of chest and hips, tail at its fourth node, neck at its middle.

@@ -5,8 +5,8 @@ function insert_sorted(list,thing,x,y,z)
  add(list,thing,at)
 end
 
-function add_item(x,y,z,draw)
- insert_sorted(items,{draw=draw},x,y,z)
+function add_item(x,y,z,draw,plain)
+ insert_sorted(items,{draw=draw,plain=plain},x,y,z)
 end
 
 function add_part(x,y,z,outline,fill)
@@ -146,8 +146,13 @@ function add_head(dragon)
 end
 
 function draw_items(colours)
- pal{[2]=colours.dark,[8]=colours.main,[14]=colours.light,[9]=colours.belly}
- for item in all(items) do item.draw() end
+ for item in all(items) do
+  pal()
+  if not item.plain then
+   pal{[2]=colours.dark,[8]=colours.main,[14]=colours.light,[9]=colours.belly}
+  end
+  item.draw()
+ end
  pal()
 end
 

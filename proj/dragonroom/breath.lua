@@ -2,6 +2,11 @@ function reset_breath()
  puffs,marks={},{}
 end
 
+function add_puff(kind,x,y,z,vx,vy,vz)
+ if #puffs>=max_puffs then deli(puffs,1) end
+ add(puffs,{kind=kind,x=x,y=y,z=z,vx=vx,vy=vy,vz=vz,life=kind.life,size=kind.size})
+end
+
 function update_breath(dragon,breath)
  if dragon.breathing and dragon.jaw>0.5 then
   local x,y,z=mouth_of(dragon)
@@ -9,29 +14,36 @@ function update_breath(dragon,breath)
   for number=1,breath.rate do
    local angle=dragon.heading+(rnd(2)-1)*breath.spread
    local speed=breath.speed*(0.8+rnd(0.4))
-   if #puffs>=max_puffs then deli(puffs,1) end
-   add(puffs,{x=x,y=y,z=z,life=breath.life,size=breath.size,
-    vx=cos(angle)*speed+cos(dragon.heading)*dragon.speed,
-    vy=-speed*(breath.dip+(rnd(2)-1)*breath.spread),
-    vz=sin(angle)*speed+sin(dragon.heading)*dragon.speed})
+   add_puff(breath,x,y,z,
+    cos(angle)*speed+cos(dragon.heading)*dragon.speed,
+    -speed*(breath.dip+(rnd(2)-1)*breath.spread),
+    sin(angle)*speed+sin(dragon.heading)*dragon.speed)
   end
  end
  for puff in all(puffs) do
+  local kind=puff.kind
   puff.life-=1
-  puff.vx*=breath.drag
-  puff.vz*=breath.drag
-  puff.vy-=breath.gravity
+  puff.vx*=kind.drag
+  puff.vz*=kind.drag
+  puff.vy-=kind.gravity
   puff.x+=puff.vx
   puff.y+=puff.vy
   puff.z+=puff.vz
-  puff.size+=breath.grow
+  puff.size+=kind.grow
   if puff.y<0 then
    puff.y,puff.vy=0,0
-   if breath.mark>0 and not puff.landed and (breath.sticks>0 or rnd()<0.25) then
-    add_mark(puff.x,puff.z,breath)
+   if kind.mark>0 and not puff.landed and (kind.sticks>0 or rnd()<0.25) then
+    add_mark(puff.x,puff.z,kind)
    end
    puff.landed=true
-   if breath.sticks>0 then puff.life=0 end
+   if kind.sticks>0 then puff.life=0 end
+  end
+  if not puff.hit and inside_building(puff.x,puff.y,puff.z) then
+   puff.hit=true
+   puff.vx*=-0.2
+   puff.vz*=-0.2
+   harm_building(kind)
+   if kind.sticks>0 then puff.life=0 end
   end
   if puff.life<=0 then del(puffs,puff) end
  end
@@ -41,27 +53,28 @@ function update_breath(dragon,breath)
  end
 end
 
-function add_mark(x,z,breath)
+function add_mark(x,z,kind)
  if x<0 or z<0 or x>plane_size or z>plane_size then return end
  if #marks>=max_marks then deli(marks,1) end
- add(marks,{x=x,z=z,colour=breath.mark,life=mark_life,
-  size=breath.mark_size*(0.6+rnd(0.8))})
+ add(marks,{x=x,z=z,colour=kind.mark,life=mark_life,
+  size=kind.mark_size*(0.6+rnd(0.8))})
 end
 
-function draw_puffs(breath,near)
+function draw_puffs(near)
  local middle=depth_of(dragon.x,chest_y,dragon.z)
  for puff in all(puffs) do
-  if (depth_of(puff.x,puff.y,puff.z)>middle)==near then
+  if (depth_of(puff.x,puff.y,puff.z)>middle or puff.kind.above>0)==near then
+   local kind=puff.kind
    local x,y=project(puff.x,puff.y,puff.z)
-   local age=1-puff.life/breath.life
-   local colour=breath["colour"..min(4,flr(age*4)+1)]
-   if breath.streak>0 then
+   local age=1-puff.life/kind.life
+   local colour=kind["colour"..min(4,flr(age*4)+1)]
+   if kind.streak>0 then
     local tail_x,tail_y=project(puff.x-puff.vx*0.75,puff.y-puff.vy*0.75,puff.z-puff.vz*0.75)
     local mid_x,mid_y=(x+tail_x)/2+rnd(4)-2,(y+tail_y)/2+rnd(4)-2
     line(tail_x,tail_y,mid_x,mid_y,colour)
     line(x,y,colour)
    else
-    if breath.cloud>0 then fillp(age<0.5 and 0x5a5a.8 or 0x7d7d.8) end
+    if kind.cloud>0 then fillp(age<0.5 and 0x5a5a.8 or 0x7d7d.8) end
     circfill(x,y,puff.size*pixels_per_metre,colour)
     fillp()
    end

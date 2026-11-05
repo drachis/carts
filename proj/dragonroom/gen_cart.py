@@ -45,6 +45,7 @@ SOUNDS = [
     roar([40, 37, 41, 36, 40, 37, 41, 36], 3, 2),             # 4 acid: a sizzle
     (4, [(14, 3, 5, 3), (10, 6, 3, 5), (0, 0, 0, 0)]),        # 5 footstep: a thud
     (6, [(16, NOISE, 2, 4), (14, NOISE, 3, 5), (0, 0, 0, 0)]),  # 6 wing beat: a whump
+    (8, [(12, NOISE, 7, 0), (10, NOISE, 6, 0), (8, NOISE, 5, 0), (6, NOISE, 4, 5)]),  # 7 a building falls in
 ]
 # a pattern is "FF AABBCCDD": flags (1 loop start, 2 loop end), then the
 # sfx on each of four channels, 0x40 and over meaning silent
