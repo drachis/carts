@@ -58,7 +58,7 @@ function update_dragon(dragon,input)
  local flap=dragon.flap+flap_speed*dragon.wings
  if flap>=1 then sfx(flap_sound) end
  dragon.flap=flap%1
- dragon.jaw+=((dragon.breathing and 1 or 0)-dragon.jaw)/5
+ dragon.jaw+=((dragon.breathing and 1 or 0)-dragon.jaw)/2.5
 end
 
 function follow_spine(dragon)
@@ -121,7 +121,7 @@ function step_legs(dragon)
   end
   lift+=leg.lift
  end
- dragon.bob=lift*0.08+sin(dragon.age/180)*0.03
+ dragon.bob=lift*0.08+sin(dragon.age/90)*0.03
 end
 
 function dist(x0,z0,x1,z1)

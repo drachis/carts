@@ -1,7 +1,7 @@
 # data.lua
 
 **data.lua:28** `parse_record([[`
-All tuning is one record parsed into globals. Distances are metres, speeds metres a frame at 60fps, angles PICO-8 turns. `pixels_per_metre`, `depth_squash` and `height_squash` are the camera: 0.6 and 0.8 are sin and cos of one tilt, so a sphere stays a circle on screen.
+All tuning is one record parsed into globals. Distances are metres, speeds metres a frame at 30fps (halve them to compare with the first 60fps build), angles PICO-8 turns. `pixels_per_metre`, `depth_squash` and `height_squash` are the camera: 0.6 and 0.8 are sin and cos of one tilt, so a sphere stays a circle on screen.
 **Keep:** `head_y+head_r` is 5: the user asked for a 5 m dragon; test_gait fails if the standing height drifts more than 0.15 from 5.
 
 **data.lua:81** `dragon_colours=parse_table[[`

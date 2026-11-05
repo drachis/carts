@@ -15,7 +15,7 @@ function sfx() end
 music=sfx
 
 local n,worst_cpu,since_dump,live_x,live_z,replay_end,worst_at,dumped=0,0,0
-local game_update,game_draw=_update60,_draw
+local game_update,game_draw=_update,_draw
 local real_dump=dump_screen
 function dump_screen(name)
  dumped=true
@@ -34,48 +34,48 @@ end
 
 function _draw() end
 
-function _update60()
+function _update()
  run_frame(boot_frame)
 end
 
 local walk={
- {1,0,120},{3,120,240},{0,240,330},{2,330,420},{1,420,470},{0,470,520},
+ {1,0,60},{3,60,120},{0,120,165},{2,165,210},{1,210,235},{0,235,260},
 }
 
 function boot_frame()
  n+=1
  for b=0,5 do was[b]=held[b] end
  held={}
- if n<=400 then
-  if n%80==40 then held[1]=true end
-  if n==30 then dump_screen("boot_pick") end
-  if n%80==75 then dump_screen("pick_"..colours.name) end
+ if n<=200 then
+  if n%40==20 then held[1]=true end
+  if n==15 then dump_screen("boot_pick") end
+  if n%40==37 then dump_screen("pick_"..colours.name) end
  end
- if n==410 then expect_mode("pick") held[4]=true end
- press(4,410,440)
- if n>=440 and n<960 then
-  local t=n-440
+ if n==205 then expect_mode("pick") held[4]=true end
+ press(4,205,220)
+ if n>=220 and n<480 then
+  local t=n-220
   for move in all(walk) do
    if t>=move[2] and t<move[3] then held[move[1]]=true end
   end
-  press(4,560,700)
-  press(5,760,900)
+  press(4,280,350)
+  press(5,380,450)
  end
- if n==450 then expect_mode("play") end
- if n==620 then dump_screen("boot_breath") end
- if n==850 then dump_screen("boot_wings") end
- if n==700 then dump_screen("boot_walk") end
- if n>=1000 and n<1300 then
-  local t=n-1000
-  if t%60==0 then
-   set_colour(t\60+1)
+ if n==225 then expect_mode("play") end
+ if n==310 then dump_screen("boot_breath") end
+ if n==425 then dump_screen("boot_wings") end
+ if n==350 then dump_screen("boot_walk") end
+ if n>=500 and n<650 then
+  local t=n-500
+  if t%30==0 then
+   set_colour(t\30+1)
    reset_breath()
   end
-  if t%60<45 then held[4]=true held[0]=t%120<60 held[3]=true end
-  if t%60==40 then dump_screen("breath_"..breath.name) end
+  if t%30<23 then held[4]=true held[0]=t%60<30 held[3]=true end
+  if t%30==20 then dump_screen("breath_"..breath.name) end
  end
- if n==1300 then
-  live_x,live_z,replay_end=dragon.x,dragon.z,1299+#recording
+ if n==650 then
+  live_x,live_z,replay_end=dragon.x,dragon.z,649+#recording
   start_play("replay")
   set_colour(1)
  end

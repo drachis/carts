@@ -46,9 +46,9 @@ function update_pick()
   start_play()
   return
  end
- dragon.heading+=0.0015
+ dragon.heading+=0.003
  showing=max(showing-1,0)
- update_dragon(dragon,showing>0 and showing<wing_show-10 and 16 or 0)
+ update_dragon(dragon,showing>0 and showing<wing_show-5 and 16 or 0)
 end
 
 function _init()
@@ -60,7 +60,7 @@ function _init()
  start_pick()
 end
 
-function _update60()
+function _update()
  if mode=="pick" then
   update_pick()
  else

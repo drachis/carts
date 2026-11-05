@@ -3,7 +3,7 @@ music=sfx
 
 local n,colour,worst_update,worst_total=0,0,0,0
 local held=0
-local game_update,game_draw=_update60,_draw
+local game_update,game_draw=_update,_draw
 function btn() return held end
 btnp=btn
 
@@ -24,16 +24,16 @@ end
 
 function cpu_frame()
  n+=1
- held=n%240<120 and 18 or 24
+ held=n%120<60 and 18 or 24
  game_update()
  local after_update=stat(1)
  game_draw()
  local after_draw=stat(1)
- if n>60 then
+ if n>30 then
   worst_update=max(worst_update,after_update)
   worst_total=max(worst_total,after_draw)
  end
- if n==300 then
+ if n==150 then
   printh("measure "..breath.name..": update "..flr(worst_update*100).."%, frame "..flr(worst_total*100)
    .."%, "..#puffs.." puffs, "..#marks.." marks")
   if worst_total>0.9 then printh("error: "..breath.name.." takes "..worst_total.." of a frame") end
@@ -42,7 +42,7 @@ function cpu_frame()
 end
 
 local started
-function _update60()
+function _update()
  if not started then
   started=true
   next_colour()

@@ -26,7 +26,7 @@ There is nothing to collect or finish yet.
    and ends on the same spot. Breath uses rnd; it does not move the dragon.
 6. No comments in the Lua; notes in notes/<module>.md (CODE_NOTES.md).
 7. PICO-8 is the only token counter (`py count_tokens.py dragonroom.p8`).
-8. 60fps (`_update60`). Every frame stays under 90% of the CPU (test_cpu,
+8. 30fps (`_update`), which the user chose for the frame time. Every frame stays under 90% of the CPU (test_cpu,
    test_boot).
 
 ## Memory map

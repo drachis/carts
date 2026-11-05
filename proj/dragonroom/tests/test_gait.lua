@@ -2,8 +2,8 @@ function sfx() end
 music=sfx
 
 local walks={
- {"straight",2,240},{"stop",0,90},{"turn back",1,200},{"diagonal",6,200},
- {"pivot",4,40},{"stop",0,120},{"turn round",9,400},{"stop",0,120},
+ {"straight",2,120},{"stop",0,45},{"turn back",1,100},{"diagonal",6,100},
+ {"pivot",4,20},{"stop",0,60},{"turn round",9,200},{"stop",0,60},
 }
 
 local function check_walk(name,input,frames)
@@ -48,7 +48,7 @@ local function check_walk(name,input,frames)
  end
 end
 
-function _update60()
+function _update()
  run_frame(function()
   set_colour(1)
   start_play()

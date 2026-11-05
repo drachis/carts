@@ -56,7 +56,7 @@ function draw_puffs(breath,near)
    local age=1-puff.life/breath.life
    local colour=breath["colour"..min(4,flr(age*4)+1)]
    if breath.streak>0 then
-    local tail_x,tail_y=project(puff.x-puff.vx*1.5,puff.y-puff.vy*1.5,puff.z-puff.vz*1.5)
+    local tail_x,tail_y=project(puff.x-puff.vx*0.75,puff.y-puff.vy*0.75,puff.z-puff.vz*0.75)
     local mid_x,mid_y=(x+tail_x)/2+rnd(4)-2,(y+tail_y)/2+rnd(4)-2
     line(tail_x,tail_y,mid_x,mid_y,colour)
     line(x,y,colour)
