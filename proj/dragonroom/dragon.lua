@@ -63,16 +63,17 @@ end
 
 function follow_spine(dragon)
  local leader_x,leader_z=dragon.x,dragon.z
+ local back_x,back_z=-cos(dragon.heading),-sin(dragon.heading)
  for number,node in ipairs(dragon.spine) do
-  local gap=number==1 and hips_gap or tail_gap
-  if number==1 then
-   node.x+=(dragon.x-cos(dragon.heading)*gap-node.x)*hips_follow
-   node.z+=(dragon.z-sin(dragon.heading)*gap-node.z)*hips_follow
-  end
+  local gap,pull=tail_gap,tail_stiffness*tail_loosen^(number-2)
+  if number==1 then gap,pull=hips_gap,hips_follow end
+  node.x+=(leader_x+back_x*gap-node.x)*pull
+  node.z+=(leader_z+back_z*gap-node.z)*pull
   local dx,dz=node.x-leader_x,node.z-leader_z
   local length=sqrt(dx*dx+dz*dz)
   if length>0 then
-   node.x,node.z=leader_x+dx/length*gap,leader_z+dz/length*gap
+   back_x,back_z=dx/length,dz/length
+   node.x,node.z=leader_x+back_x*gap,leader_z+back_z*gap
   end
   leader_x,leader_z=node.x,node.z
  end
