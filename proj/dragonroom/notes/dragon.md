@@ -11,13 +11,13 @@ Input is one btn() bitmask a frame and nothing here reads the clock or rnd, so a
 **Keep:** the user asked for X as lunge and held dash, for a dragon that "feels like a lizard hunting"; wings no longer have a button.
 **Keep:** `dragon.age` drives the idle bob instead of `t()`, for replays.
 
-**dragon.lua:87** `function follow_spine(dragon)`
+**dragon.lua:83** `function follow_spine(dragon)`
 Each node is pulled towards the straight continuation of the segment before it (the hips towards their place behind the chest, by `hips_follow`; tail joints by `tail_stiffness`, times `tail_loosen` for each joint further out), then put back `gap` from the one before. The tail leaves the hips in line with the spine and curves more towards its tip; the body swings round behind a turn.
 **Keep:** the user asked for the top joins stiff, losing stiffness as it thins; test_turn fails if the first tail joint bends as much as the tip (16 against 71 degrees in a U-turn, 105 against 55 without stiffness).
 
-**dragon.lua:105** `function step_legs(dragon)`
+**dragon.lua:101** `function step_legs(dragon)`
 Planted feet never move. A diagonal pair lifts together when either foot is `step_dist` from its rest spot (`settle_dist` once stopped), and only when the other pair is planted. A step lasts `step_frames` at walking speed and less the faster it goes (at least 3 frames), so the feet keep up at a dash, and it ends `step_lead` of a step's travel ahead of the rest spot, and lifts in an arc scaled by its length. `bob` raises the body a little while feet are up.
 **Keep:** test_gait counts a planted foot that moved, both pairs up at once, and a leg longer than its two bones; all must be 0.
 
-**dragon.lua:160** `function knee_of(dragon,leg)`
+**dragon.lua:156** `function knee_of(dragon,leg)`
 Two-bone IK in 3D: the knee sits off the hip-to-foot line by what the bones have to spare, towards `bend` with the part along the line removed. Front elbows bend back, hind knees forward, both splayed out a little. Returns the hip-to-foot length as well, for the test.

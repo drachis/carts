@@ -123,21 +123,22 @@ end
 
 function add_head(dragon)
  local x,y,z=head_of(dragon)
- local forward_x,forward_z=cos(dragon.heading),sin(dragon.heading)
- local out_x,out_z=-forward_z,forward_x
+ local function at(ahead,out) return turn_point(x,z,dragon.heading,ahead,out) end
  add_sphere(x,y,z,head_r)
- add_sphere(x+forward_x*0.55,y-0.1,z+forward_z*0.55,0.33)
- add_sphere(x+forward_x*0.45,y-0.32-dragon.jaw*0.3,z+forward_z*0.45,0.24,true)
+ local snout_x,snout_z=at(0.55,0)
+ add_sphere(snout_x,y-0.1,snout_z,0.33)
+ local jaw_x,jaw_z=at(0.45,0)
+ add_sphere(jaw_x,y-0.32-dragon.jaw*0.3,jaw_z,0.24,true)
  for side=-1,1,2 do
-  local horn_x,horn_z=x-forward_x*0.2+out_x*side*0.22,z-forward_z*0.2+out_z*side*0.22
-  local tip_x,tip_z=x-forward_x*0.85+out_x*side*0.35,z-forward_z*0.85+out_z*side*0.35
+  local horn_x,horn_z=at(-0.2,side*0.22)
+  local tip_x,tip_z=at(-0.85,side*0.35)
   local hx,hy=project(horn_x,y+0.35,horn_z)
   local tx,ty=project(tip_x,y+0.75,tip_z)
   add_part(tip_x,y+0.6,tip_z,no_outline,function()
    line(hx,hy,tx,ty,2)
    line(hx+1,hy,tx,ty,2)
   end)
-  local eye_x,eye_z=x+forward_x*0.28+out_x*side*0.3,z+forward_z*0.28+out_z*side*0.3
+  local eye_x,eye_z=at(0.28,side*0.3)
   if eye_z>z-0.1 then
    local ex,ey=project(eye_x,y+0.12,eye_z)
    add_part(eye_x,y+0.15,eye_z+0.3,no_outline,function() pset(ex,ey,10) end)

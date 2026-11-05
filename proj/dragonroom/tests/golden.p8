@@ -1,17 +1,17 @@
 pico-8 cartridge // http://www.pico-8.com
 version 42
 __lua__
-log_name="log_building"
+log_name="golden"
 #include ../data.lua
 #include ../view.lua
 #include ../dragon.lua
 #include ../body.lua
 #include ../breath.lua
-#include ../building.lua
+#include ../blocks.lua
 #include ../swarm.lua
 #include ../main.lua
 #include dump.lua
-#include test_building.lua
+#include golden.lua
 __gfx__
 00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000
 00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000

@@ -39,16 +39,15 @@ function update_breath(dragon,breath)
    puff.landed=true
    if kind.sticks>0 then puff.life=0 end
   end
-  if not puff.hit and inside_building(puff.x,puff.y,puff.z) then
+  if not puff.hit and block_at[cell_of(puff.x,puff.y,puff.z)] then
    puff.hit=true
    puff.vx*=-0.2
    puff.vz*=-0.2
-   harm_building(kind)
    if kind.sticks>0 then puff.life=0 end
   end
-  if kind.wounds>0 and puff.y<2.2 then
+  if kind.wounds>0 then
    for back=0,kind.streak*0.5,0.5 do
-    local cell=flr(puff.x-puff.vx*back)+flr(puff.z-puff.vz*back)*32
+    local cell=cell_of(puff.x-puff.vx*back,puff.y,puff.z-puff.vz*back)
     heat_at[cell]=(heat_at[cell] or 0)+kind.wounds
    end
   end

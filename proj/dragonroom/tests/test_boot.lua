@@ -95,6 +95,7 @@ function boot_frame()
  if replay_end and n==replay_end+165 then
   start_play()
   game_draw()
+  dumped=true
  end
  if replay_end and n==replay_end+170 then
   expect_mode("play")

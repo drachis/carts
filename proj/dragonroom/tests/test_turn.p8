@@ -7,7 +7,7 @@ log_name="log_turn"
 #include ../dragon.lua
 #include ../body.lua
 #include ../breath.lua
-#include ../building.lua
+#include ../blocks.lua
 #include ../swarm.lua
 #include ../main.lua
 #include dump.lua

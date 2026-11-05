@@ -13,7 +13,8 @@ function start_play(next_mode)
  dragon=new_dragon(plane_size/2,plane_size/2,0.875)
  view=new_view(dragon)
  reset_breath()
- reset_building()
+ block_at={}
+ reset_blocks()
  srand(0)
  reset_swarm()
  hitstop,shake=0,0
@@ -80,9 +81,8 @@ function _update()
  else
   update_dragon(dragon,next_input())
  end
- push_out_of_building(dragon)
  update_breath(dragon,breath)
- update_building()
+ update_blocks(dragon)
  if mode!="pick" then update_swarm(dragon) end
  if dragon.hp<=0 then
   fallen=(fallen or fall_banner)-1
@@ -101,7 +101,7 @@ function _draw()
  draw_marks()
  items={}
  add_dragon(dragon)
- add_building()
+ add_blocks()
  if mode!="pick" then add_soldiers() end
  draw_puffs(false)
  draw_items(colours)

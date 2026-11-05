@@ -9,7 +9,7 @@ plane to explore on". It pulls from dustroom (the tuning record, the
 easing camera with lookahead, recorded-input replays) and witchcap (the
 hut's planted feet, two-bone knees and solid drawn limbs, turning in 2.5D).
 From the wyrm carts (wyrmfire, wyrmdeep) it takes buildings that burn on
-their own once lit and leave a ruin. There is nothing to collect or
+their own once lit and leave a ruin, made of wood and stone blocks. There is nothing to collect or
 finish yet.
 
 ## Rules of the build
@@ -29,7 +29,9 @@ finish yet.
 6. No comments in the Lua; notes in notes/<module>.md (CODE_NOTES.md).
 7. PICO-8 is the only token counter (`py count_tokens.py dragonroom.p8`).
 8. 30fps (`_update`), which the user chose for the frame time. Every frame stays under 90% of the CPU (test_cpu,
-   test_boot).
+   test_boot). Work is spread across frames: resting blocks sleep until
+   something wakes them, soldiers rethink every few frames and keep
+   walking in between.
 
 ## Memory map
 
@@ -39,7 +41,7 @@ finish yet.
 | Sprites 68-75 and 84-91 | the soldier tumbling, turned by quarters in 16x16 cells; 70 is the corpse |
 | Map, flags | nothing |
 | sfx 0-4 | the five breaths (fire, lightning, poison, frost, acid), noise, retriggered while breathing |
-| sfx 5-10 | a footstep, a wing beat, the cottage falling in, a scream, a blow on the dragon, the lunge's snap |
+| sfx 5-10 | a footstep, a wing beat, a block breaking, a scream, a blow on the dragon, the lunge's snap |
 | `cartdata` | nothing |
 
 ## The game
@@ -71,15 +73,19 @@ finish yet.
   torso; the pieces and the legs are drawn nearest last, so the tail goes
   behind a leg or the torso rather than through it. The standing head top is
   5 m up; it rises to about 5.2 m at the top of a step.
-- **The cottage** stands at (17, 7), turned so two walls show: a 5 by
-  4 m box with a thatched roof to 5.5 m, a door and windows, drawn as
-  faces that point at the camera. It blocks the dragon. Fire and
-  lightning set it alight and it burns down on its own about eight
-  seconds later, faster while breathed on; acid eats it without fire;
-  frost hardly scratches it and puts its fire out; poison does nothing to
-  it. Burning, flame rises off its roof and its windows glow; below a
-  third of its health it chars; at none it falls in to a smoking shell
-  that can be walked over. Restart rebuilds it.
+- **Buildings** are stacked boxes of wood or stone, turned so two sides
+  show: a wooden cottage (walls and a roof) at (17, 7), a stone tower of
+  twelve blocks and a cap at (7, 7), a low stone wall at (18, 18). Walking
+  into them is blocked, and breath stops at their walls. A dash or lunge
+  knocks blocks flying with the dragon's momentum, spinning; the dragon
+  loses speed by their mass, so stone stops it dead where wood only slows
+  it, with an impact to match, and a wooden wall hit hard enough breaks
+  straight into struts. A block left with nothing under it falls, so
+  knocking out a tower's base brings it down. Blocks that land hard
+  break: wood into long struts, stone into rubble cubes, which lie where
+  they fall. Fire and lightning set wood alight; it spreads to touching
+  wood, chars, and falls to charred struts. Acid eats stone; fire barely
+  marks it; frost puts fires out. Flying blocks knock soldiers over.
 - **The swarm:** 36 soldiers march in from the plane's edges and mob the
   dragon, each keeping his own distance on a ring round it, and jab at it.
   A dash or lunge through them throws them flying, tumbling, and a thrown
@@ -121,16 +127,27 @@ finish yet.
   few steps, or the standing height is not 5 m.
 - test_cpu: each breath for five seconds from a fresh start: the worst
   update and frame CPU, the puffs and marks alive; fails over 90%.
-- test_building: each breath on the cottage from the same spot: its
-  health lost, whether it burns; fire left alone must burn it down
-  (dumps lit, burning, ruin); frost must put a fire out; poison must do
-  nothing to it; the dragon walking into it must stay outside it.
+- test_blocks: the buildings must stand untouched for five seconds; a
+  dash into the cottage must move blocks and break wood into debris; a
+  dash into the tower must stop the dragon harder than wood; fire must
+  spread through the cottage and burn it down in twenty seconds; acid must
+  eat stone more than three times as fast as fire; walking into the tower
+  must not knock it or enter it. Dumps both dashes, the fire and the ruin.
 - test_swarm: the swarm must gather round and wound the dragon; a dash
   through a column of ten must fling at least eight and freeze frames;
   walking into them must throw no one; a thrown body must knock another
-  down; each breath must fell some of six in front of it, and fire and
-  lightning must set them burning; a foot must crush; at 0 health the
-  scene must restart. Dumps the mob, the charge and the burning.
+  down. Dumps the mob and the charge.
+- test_burn: each breath must fell some of six in front of it, and fire
+  and lightning must set them burning; a foot must crush; at 0 health the
+  scene must restart. (Split from test_swarm: the game and both together
+  pass 8192 tokens.)
+- tests/golden.p8 (not in the suite): the whole game through the picker
+  and a scripted run for each colour, 2565 frames, one line a frame of
+  state and a screen checksum; `py golden_compare.py compare --run "py
+  run_tests.py tests/golden.p8" --log tests/golden.p8l --base
+  tests/golden.base` proves a refactor changed nothing (save the base
+  first on the code before it). tests/probe_cpu.p8 times each update and
+  draw part.
 - test_turn: a U-turn, filmed (turn_1..8), with each spine joint's worst
   bend measured; fails if the tail's first joint bends as much as its tip.
 
@@ -142,5 +159,6 @@ finish yet.
 - No flying: the wings only open and beat.
 - The dragon is all shapes; no sprite parts yet. Its look has not been
   compared with a reference picture.
-- One cottage. No captain or other kinds of soldier.
+- Blocks only turn about the vertical: they spin and fall but never tip.
+- No captain or other kinds of soldier.
 - Replays live only in memory.

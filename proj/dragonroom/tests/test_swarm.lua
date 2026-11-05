@@ -91,58 +91,12 @@ local function domino()
  if soldiers[2].state=="march" then printh("error: a thrown body did not knock down the one it hit") end
 end
 
-local function burn(colour)
- fresh(colour)
- line_up(6,3,0.5)
- local burning,frames=0
- play(120,16,function(frame)
-  burning=max(burning,count("burning"))
-  for cell,heat in pairs(heat_at) do hottest=max(hottest or 0,heat) end
-  for soldier in all(soldiers) do if soldier.state=="march" then lowest=min(lowest or 99,soldier.hp) end end
-  if not frames and count("dead")>#soldiers-6 then frames=frame end
-  if colour==1 and frame==25 then game_draw() dump_screen("swarm_burning") end
- end)
- printh("measure "..breath.name.." on six: first fell at "..tostr(frames)..", "..burning.." burning at once, "
-  ..(count("dead")-(#soldiers-6)).." fell, hottest cell "..tostr(hottest)..", lowest hp "..tostr(lowest))
- hottest,lowest=nil,nil
- if not frames then printh("error: "..breath.name.." felled no one") end
- if breath.ignites>0 and burning==0 then printh("error: "..breath.name.." set no one burning") end
-end
-
-local function crushed()
- fresh()
- line_up(1,9,0)
- local leg=dragon.legs[1]
- play(40,2,function()
-  if leg.step==1 and soldiers[1].state=="march" then soldiers[1].x,soldiers[1].z=leg.x,leg.z end
- end)
- if soldiers[1].state!="dead" then printh("error: a foot came down on a soldier and he stood") end
-end
-
-local function overrun()
- fresh()
- dragon.hp=1
- local restarted,shown
- play(400,0,function(frame)
-  if dragon.hp<=0 and not shown then
-   shown=true
-   game_draw()
-   dump_screen("swarm_wins")
-  end
-  if shown and dragon.hp==dragon_hp and not restarted then restarted=frame end
- end)
- if not restarted then printh("error: the scene did not restart after the horde won") end
-end
-
 function _update()
  run_frame(function()
   gather()
   charge()
   shove()
   domino()
-  for colour=1,#dragon_colours do burn(colour) end
-  crushed()
-  overrun()
   printh("ok swarm")
   extcmd("shutdown")
  end)

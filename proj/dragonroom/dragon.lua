@@ -1,6 +1,6 @@
 function new_dragon(x,z,heading)
- local dragon={x=x,z=z,heading=heading,speed=0,wings=0,flap=0,
-  wings_held=0,jaw=0,bob=0,age=0,charge=0,lunge=0,crouch=0,hp=dragon_hp,hurt=0,spine={},legs={}}
+ local dragon=parse_record("speed=0,wings=0,flap=0,wings_held=0,jaw=0,bob=0,age=0,charge=0,lunge=0,crouch=0,hurt=0",",",
+  {x=x,z=z,heading=heading,hp=dragon_hp,spine={},legs={}})
  local back_x,back_z=-cos(heading),-sin(heading)
  for number=1,tail_nodes+1 do
   local gap=hips_gap+(number-1)*tail_gap
@@ -33,11 +33,7 @@ function rest_of(dragon,leg)
 end
 
 function update_dragon(dragon,input)
- local move_x,move_z=0,0
- if input&1>0 then move_x-=1 end
- if input&2>0 then move_x+=1 end
- if input&4>0 then move_z-=1 end
- if input&8>0 then move_z+=1 end
+ local move_x,move_z=(input>>1&1)-(input&1),(input>>3&1)-(input>>2&1)
  dragon.age+=1
  dragon.hurt=max(dragon.hurt-1,0)
  dragon.breathing=input&16>0
@@ -177,6 +173,12 @@ function head_of(dragon)
  return dragon.x+cos(dragon.heading)*forward,
   head_y+dragon.bob*1.5-dragon.jaw*head_drop,
   dragon.z+sin(dragon.heading)*forward
+end
+
+function body_of(dragon)
+ local hips=dragon.spine[1]
+ local head_x,_,head_z=head_of(dragon)
+ return {{dragon.x,dragon.z,chest_r},{head_x,head_z,head_r+0.3},{hips.x,hips.z,hips_r}}
 end
 
 function mouth_of(dragon)

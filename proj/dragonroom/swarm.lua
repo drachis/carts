@@ -10,7 +10,7 @@ end
 function spawn_soldier(soldier)
  local edge,along=flr(rnd(4)),rnd(plane_size)
  soldier.x,soldier.z=({along,along,0.5,plane_size-0.5})[edge+1],({0.5,plane_size-0.5,along,along})[edge+1]
- soldier.y,soldier.vy,soldier.hp,soldier.state,soldier.chill,soldier.walk,soldier.swing=0,0,swarm.hp,"march",0,0,0
+ parse_record("y=0,vy=0,state=march,chill=0,walk=0,swing=0,step_x=0,step_z=0",",",soldier).hp=swarm.hp
  soldier.clock=flr(rnd(swarm.strike_every))
 end
 
@@ -41,9 +41,7 @@ function hurt_dragon(dragon,amount)
 end
 
 function update_swarm(dragon)
- local hips=dragon.spine[1]
- local head_x,_,head_z=head_of(dragon)
- local body={{dragon.x,dragon.z,chest_r},{head_x,head_z,head_r+0.3},{hips.x,hips.z,hips_r}}
+ local body=body_of(dragon)
  local charging=dragon.speed>swarm.knock_speed
  for soldier in all(soldiers) do
   local state=soldier.state
@@ -68,38 +66,40 @@ function update_swarm(dragon)
     fell_soldier(soldier)
    end
   else
-   local heat=heat_at[flr(soldier.x)+flr(soldier.z)*32]
-   if heat then
-    soldier.chill=max(soldier.chill,breath.chill)
-    if state!="burning" then soldier.hp-=heat end
-    if breath.ignites>0 and state!="burning" then
-     soldier.state,soldier.clock="burning",swarm.burn_frames
-     sfx(scream_sound)
-    end
-   end
-   soldier.chill=max(soldier.chill-1,0)
-   local speed=swarm.speed*(soldier.chill>0 and 0.5 or 1)
-   local to_x,to_z
    if state=="burning" then
     soldier.clock-=1
     if soldier.clock%4==0 then add_puff(breaths.flame,soldier.x,1,soldier.z,0,0.05,0) end
-    local angle=soldier.slot+soldier.clock/40
-    to_x,to_z=soldier.x+cos(angle),soldier.z+sin(angle)
-    speed*=2
-    if soldier.clock<=0 then soldier.hp=0 end
+    if soldier.clock<=0 then fell_soldier(soldier,true) end
    else
-    local angle=soldier.slot+dragon.age/900
-    local ring=swarm.ring*(0.8+soldier.slot*7%1*0.5)
-    to_x,to_z=dragon.x+cos(angle)*ring,dragon.z+sin(angle)*ring
+    local heat=heat_at[cell_of(soldier.x,0,soldier.z)]
+    if heat then
+     soldier.hp-=heat
+     soldier.chill=max(soldier.chill,breath.chill)
+     if breath.ignites>0 then
+      soldier.state,soldier.clock="burning",swarm.burn_frames
+      sfx(scream_sound)
+     end
+    end
+    if soldier.hp<=0 then fell_soldier(soldier) end
    end
-   if soldier.hp<=0 then fell_soldier(soldier,state=="burning" or breath.ignites>0) end
-   local dx,dz=to_x-soldier.x,to_z-soldier.z
-   local length=max(sqrt(dx*dx+dz*dz),0.01)
-   local step=min(speed,length)
-   soldier.x=mid(0.3,soldier.x+dx/length*step,plane_size-0.3)
-   soldier.z=mid(0.3,soldier.z+dz/length*step,plane_size-0.3)
-   soldier.walk+=step
-   soldier.heading=atan2(dragon.x-soldier.x,dragon.z-soldier.z)
+   soldier.chill=max(soldier.chill-1,0)
+   if (soldier.slot*swarm.count+dragon.age)%swarm.think<1 then
+    local speed,angle,ring=swarm.speed*(soldier.chill>0 and 0.5 or 1),soldier.slot+dragon.age/900,swarm.ring*(0.8+soldier.slot*7%1*0.5)
+    local to_x,to_z=dragon.x+cos(angle)*ring,dragon.z+sin(angle)*ring
+    if soldier.state=="burning" then
+     angle=soldier.slot+soldier.clock/40
+     to_x,to_z,speed=soldier.x+cos(angle),soldier.z+sin(angle),speed*2
+    end
+    local dx,dz=to_x-soldier.x,to_z-soldier.z
+    local length=max(sqrt(dx*dx+dz*dz),0.01)
+    local step=min(speed,length/swarm.think)/length
+    soldier.step_x,soldier.step_z=dx*step,dz*step
+    soldier.heading=atan2(dragon.x-soldier.x,dragon.z-soldier.z)
+   end
+   soldier.x=mid(0.3,soldier.x+soldier.step_x,plane_size-0.3)
+   soldier.z=mid(0.3,soldier.z+soldier.step_z,plane_size-0.3)
+   soldier.walk+=abs(soldier.step_x)+abs(soldier.step_z)
+   if dist(soldier.x,soldier.z,dragon.x,dragon.z)<6 then
    for part in all(body) do
     local px,pz,radius=unpack(part)
     local distance=dist(soldier.x,soldier.z,px,pz)
@@ -120,6 +120,7 @@ function update_swarm(dragon)
       end
      end
     end
+   end
    end
    soldier.swing=max(soldier.swing-1,0)
   end
