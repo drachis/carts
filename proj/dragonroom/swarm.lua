@@ -134,35 +134,21 @@ end
 
 function draw_soldier(soldier)
  local x,y=project(soldier.x,0,soldier.z)
- local state,tabard=soldier.state,colours.foe
- if state!="dead" then
-  fillp(0x5a5a.8)
-  ovalfill(x-2,y-1,x+2,y+1,4)
-  fillp()
- end
- if state=="burning" then tabard=8+soldier.clock%3 end
+ local state=soldier.state
+ pal(12,state=="burning" and 8+soldier.clock%3 or colours.foe)
+ if soldier.burnt then pal{[12]=0,[6]=5,[7]=5,[15]=5,[13]=0,[5]=0,[4]=0} end
  if state=="dead" then
-  local colour=soldier.burnt and 0 or tabard
-  line(x-3,y,x+2,y-1,soldier.burnt and 5 or 13)
-  circfill(x-1,y-1,1,colour)
+  spr(70,x-8,y-11,2,2)
   return
  end
- local _,top=project(soldier.x,soldier.y,soldier.z)
+ fillp(0x5a5a.8)
+ ovalfill(x-3,y-1,x+3,y+1,4)
+ fillp()
  if not state then
-  local spin=soldier.spin
-  local head_x,head_y=x+cos(spin)*8,top-sin(spin)*8
-  line(x,top,head_x,head_y,13)
-  circfill((x+head_x)/2,(top+head_y)/2,2,tabard)
-  circfill(head_x,head_y,1,6)
+  local _,top=project(soldier.x,soldier.y,soldier.z)
+  spr(68+flr(soldier.spin*16)%4*2,x-8,top-15,2,2)
   return
  end
- local forward_x,forward_z=cos(soldier.heading),sin(soldier.heading)
- local stride=sin(soldier.walk/0.9)*2
- line(x-1,y,x-1+stride,y-6,13)
- line(x+1,y,x+1-stride,y-6,13)
- circfill(x,y-9,2,0)
- circfill(x,y-9,1,tabard)
- circfill(x,y-13,1,6)
- local reach=soldier.swing>0 and 6 or 3
- line(x,y-10,x+forward_x*reach,y-10+forward_z*reach*depth_squash-4,7)
+ local frame=state=="burning" and 67 or soldier.swing>0 and 66 or 64+flr(soldier.walk*2)%2
+ spr(frame,x-4,y-15,1,2,cos(soldier.heading)<0)
 end

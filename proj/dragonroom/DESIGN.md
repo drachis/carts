@@ -35,7 +35,9 @@ finish yet.
 
 | Where | Holds |
 |---|---|
-| Sprites, map, flags | nothing yet |
+| Sprites 64-67 (and 80-83 below) | the soldier, 8x16: two walk frames, a spear thrust, burning |
+| Sprites 68-75 and 84-91 | the soldier tumbling, turned by quarters in 16x16 cells; 70 is the corpse |
+| Map, flags | nothing |
 | sfx 0-4 | the five breaths (fire, lightning, poison, frost, acid), noise, retriggered while breathing |
 | sfx 5-10 | a footstep, a wing beat, the cottage falling in, a scream, a blow on the dragon, the lunge's snap |
 | `cartdata` | nothing |

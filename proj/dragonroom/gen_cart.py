@@ -21,8 +21,96 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 GAME = "dragonroom.p8"
 
 # sprite number -> rows. a sprite wider or taller than 8 just has more.
-# the dragon is drawn from shapes in body.lua; nothing is on the sheet yet.
-SPRITES = {}
+# the dragon is drawn from shapes in body.lua. the soldier is a side view
+# facing right, 8x16, its tabard and shield in colour c (12), which the
+# game swaps for the colour row's foe; f is his face, 4 the spear's shaft.
+
+SOLDIER_TOP = """
+......7.
+..000.4.
+.066604.
+.0ff7f4.
+..000.4.
+.0ccc04.
+0cc7ccf.
+0c777c4.
+0cc7cc4.
+.0ccc04.
+.05550..
+"""
+LEGS_APART = """
+.05.50..
+.05.50..
+05..05..
+00..00..
+........
+"""
+LEGS_TOGETHER = """
+..050...
+..050...
+..050...
+..000...
+........
+"""
+SOLDIER_THRUST = """
+........
+..000...
+.06660..
+.0ff7f..
+..000...
+.0ccc0..
+0cc7c447
+0c777c..
+0cc7cc..
+.0ccc0..
+.05550..
+"""
+SOLDIER_BURNING = """
+.f....f.
+.f000f..
+.066604.
+.0ff7f..
+..000...
+.0ccc0..
+0cc7cc0.
+0c777c0.
+0cc7cc0.
+.0ccc0..
+.05550..
+"""
+
+
+def lines(text):
+    """The rows, outlined in 1: 0 is transparent when drawn."""
+    return [row.replace("0", "1") for row in text.strip().split("\n")]
+
+
+WALK_A = lines(SOLDIER_TOP) + lines(LEGS_APART)
+WALK_B = lines(SOLDIER_TOP) + lines(LEGS_TOGETHER)
+
+
+def turned(rows, quarters):
+    """The rows turned clockwise by quarter turns, centred in 16x16."""
+    for _ in range(quarters):
+        rows = ["".join(row[x] for row in reversed(rows)) for x in range(len(rows[0]))]
+    width, height = len(rows[0]), len(rows)
+    left, top = (16 - width) // 2, (16 - height) // 2
+    cell = ["." * 16 for _ in range(16)]
+    for y, row in enumerate(rows):
+        cell[top + y] = cell[top + y][:left] + row + cell[top + y][left + width:]
+    return "\n".join(cell)
+
+
+SPRITES = {
+    64: "\n".join(WALK_A),
+    65: "\n".join(WALK_B),
+    66: "\n".join(lines(SOLDIER_THRUST) + lines(LEGS_APART)),
+    67: "\n".join(lines(SOLDIER_BURNING) + lines(LEGS_TOGETHER)),
+}
+# 68, 70, 72, 74: the walk turned by 0..3 quarters, for tumbling; 70 lies
+# on its back, rows 4..11 of its cell, and is the corpse too
+for quarter in range(4):
+    SPRITES[68 + quarter * 2] = turned(WALK_A, quarter)
 # sprite number -> flag byte (1 is flag 0, 2 is flag 1, ...)
 FLAGS = {}
 

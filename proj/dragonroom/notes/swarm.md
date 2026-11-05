@@ -18,4 +18,5 @@ Flying soldiers fall under `gravity` with `air_drag`, and knock down any standin
 **Keep:** nothing here may change the dragon's motion except through `dragon.speed` and impacts, which are deterministic: replays stay exact (test_boot).
 
 **swarm.lua:135** `function draw_soldier(soldier)`
-Screen-space stick soldiers in the colour row's `foe` tabard: two legs swinging with the walk, a body, a helmet, a spear jabbing out on a blow; flying, a stick turning about its feet; burning, a flickering 8-10 tabard; dead, lying flat, black if burnt.
+Sprites from gen_cart.py, which the user asked for over drawn figures ("sprites over IK creatures would read better"): 64 and 65 walking, 66 thrusting the spear, 67 burning with arms up, each 8x16 side on and flipped to face left; 68 to 74 the walk turned by quarter turns in 16x16 cells for tumbling (by its spin); 70, lying, is the corpse. The tabard and shield are 12, swapped for the colour row's `foe` (flickering 8 to 10 while burning); a burnt corpse is swapped to 0 and 5. Outlines are 1, since 0 is transparent.
+**Keep:** sprite numbers here and in gen_cart.py's SPRITES go together.
