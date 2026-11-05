@@ -58,7 +58,7 @@ There is nothing to collect or finish yet.
   diagonal pairs step in turn (a trot) when a foot falls too far behind
   its rest spot, landing ahead of it; once stopped, the feet settle back
   under the body.
-- **Body:** neck, torso and tail are tapered tubes with back spikes; head,
+- **Body:** one outline round its whole shape (no lines between sections). Neck, torso and tail are tapered tubes with back spikes; head,
   snout and jaw are spheres, with horns and eyes. The standing head top is
   5 m up; it rises to about 5.2 m at the top of a step.
 - **O** breathes: the jaw opens and the head lowers, and it walks and turns

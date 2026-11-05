@@ -1,35 +1,41 @@
-function add_item(x,y,z,draw)
- local item={depth=depth_of(x,y,z),draw=draw}
- local at=#items+1
- while at>1 and items[at-1].depth>item.depth do at-=1 end
- add(items,item,at)
+function insert_sorted(list,thing,x,y,z)
+ thing.depth=depth_of(x,y,z)
+ local at=#list+1
+ while at>1 and list[at-1].depth>thing.depth do at-=1 end
+ add(list,thing,at)
 end
 
-function add_sphere(x,y,z,radius,spike)
- add_item(x,y,z,function()
-  local sx,sy=project(x,y,z)
-  local size=radius*pixels_per_metre
+function add_item(x,y,z,draw)
+ insert_sorted(items,{draw=draw},x,y,z)
+end
+
+function add_part(x,y,z,outline,fill)
+ insert_sorted(parts,{outline=outline,fill=fill},x,y,z)
+end
+
+function no_outline() end
+
+function add_sphere(x,y,z,radius)
+ local sx,sy=project(x,y,z)
+ local size=radius*pixels_per_metre
+ add_part(x,y,z,function()
   circfill(sx,sy,size+1,2)
-  circfill(sx-size*0.15,sy-size*0.2,size*0.78,8)
-  circfill(sx-size*0.35,sy-size*0.45,size*0.3,14)
-  if spike then
-   line(sx,sy-size,sx+1,sy-size-3,2)
-  end
+ end,function()
+  circfill(sx,sy,size,8)
+  circfill(sx-size*0.3,sy-size*0.4,size*0.3,14)
  end)
 end
 
-function draw_limb(x0,y0,x1,y1,from_radius,to_radius,shine)
+function limb_pass(x0,y0,x1,y1,from_radius,to_radius,pass)
  local steps=max(abs(x1-x0),abs(y1-y0))\2+1
- for pass=0,shine and 2 or 1 do
-  for step=0,steps do
-   local share=step/steps
-   local radius=from_radius+(to_radius-from_radius)*share
-   local x,y=x0+(x1-x0)*share,y0+(y1-y0)*share
-   if pass<2 then
-    circfill(x,y,radius-pass,pass==0 and 2 or 8)
-   else
-    circfill(x-radius*0.2,y-radius*0.5,radius*0.3,14)
-   end
+ for step=0,steps do
+  local share=step/steps
+  local radius=from_radius+(to_radius-from_radius)*share
+  local x,y=x0+(x1-x0)*share,y0+(y1-y0)*share
+  if pass<2 then
+   circfill(x,y,radius-pass,pass==0 and 2 or 8)
+  else
+   circfill(x-radius*0.2,y-radius*0.5,radius*0.3,14)
   end
  end
 end
@@ -37,12 +43,15 @@ end
 function add_chain(points)
  for at=1,#points-1 do
   local from,to=points[at],points[at+1]
-  add_item((from[1]+to[1])/2,(from[2]+to[2])/2,(from[3]+to[3])/2,function()
-   local x0,y0=project(unpack(from))
-   local x1,y1=project(unpack(to))
-   local radius=from[4]*pixels_per_metre
-   draw_limb(x0,y0,x1,y1,radius,to[4]*pixels_per_metre,true)
-   line(x0,y0-radius,x0+1,y0-radius-3,2)
+  local x0,y0=project(unpack(from))
+  local x1,y1=project(unpack(to))
+  local radius,end_radius=from[4]*pixels_per_metre,to[4]*pixels_per_metre
+  add_part((from[1]+to[1])/2,(from[2]+to[2])/2,(from[3]+to[3])/2,function()
+   limb_pass(x0,y0,x1,y1,radius,end_radius,0)
+   line(x0,y0-radius,x0+1,y0-radius-4,2)
+  end,function()
+   limb_pass(x0,y0,x1,y1,radius,end_radius,1)
+   limb_pass(x0,y0,x1,y1,radius,end_radius,2)
   end)
  end
 end
@@ -50,12 +59,14 @@ end
 function add_leg(dragon,leg)
  local x,y,z,heading=anchor_of(dragon,leg)
  local knee_x,knee_y,knee_z=knee_of(dragon,leg)
- add_item((x+leg.x)/2,y/2,(z+leg.z)/2,function()
+ add_item(leg.x,chest_y,leg.z,function()
   local hip_x,hip_y=project(x,y,z)
   local joint_x,joint_y=project(knee_x,knee_y,knee_z)
   local foot_x,foot_y=project(leg.x,leg.lift,leg.z)
-  draw_limb(hip_x,hip_y,joint_x,joint_y,4,2.5)
-  draw_limb(joint_x,joint_y,foot_x,foot_y,2.5,1.5)
+  for pass=0,1 do
+   limb_pass(hip_x,hip_y,joint_x,joint_y,4,2.5,pass)
+   limb_pass(joint_x,joint_y,foot_x,foot_y,2.5,1.5,pass)
+  end
   for toe=-1,1 do
    local toe_x,toe_y=project(leg.x+cos(heading+toe*0.08)*0.5,leg.lift,
     leg.z+sin(heading+toe*0.08)*0.5)
@@ -69,15 +80,19 @@ function add_wing(dragon,side)
  local forward_x,forward_z=cos(heading),sin(heading)
  local out_x,out_z=-forward_z*side,forward_x*side
  local root_x,root_y,root_z=dragon.x+out_x*0.45,chest_y+0.85+dragon.bob,dragon.z+out_z*0.45
- local points={}
+ local points,middle_x,middle_y,middle_z={},root_x,root_y,root_z
  for at=1,#wing_open,3 do
   local mix=function(n) return wing_folded[at+n]+(wing_open[at+n]-wing_folded[at+n])*open end
   local ahead,out=mix(0),mix(1)
   local up=mix(2)+sin(dragon.flap)*flap_height*open*out/4.6
-  add(points,{root_x+forward_x*ahead+out_x*out,root_y+up,root_z+forward_z*ahead+out_z*out})
+  local point={root_x+forward_x*ahead+out_x*out,root_y+up,root_z+forward_z*ahead+out_z*out}
+  add(points,point)
+  middle_x+=point[1]
+  middle_y+=point[2]
+  middle_z+=point[3]
  end
- local wrist=points[1]
- add_item((root_x+wrist[1])/2,root_y,(root_z+wrist[3])/2,function()
+ local count=#points+1
+ add_item(middle_x/count,middle_y/count,middle_z/count,function()
   local sx,sy=project(root_x,root_y,root_z)
   local screen={}
   for point in all(points) do add(screen,{project(unpack(point))}) end
@@ -105,18 +120,16 @@ function add_head(dragon)
  for side=-1,1,2 do
   local horn_x,horn_z=x-forward_x*0.2+out_x*side*0.22,z-forward_z*0.2+out_z*side*0.22
   local tip_x,tip_z=x-forward_x*0.85+out_x*side*0.35,z-forward_z*0.85+out_z*side*0.35
-  add_item(tip_x,y+0.6,tip_z,function()
-   local hx,hy=project(horn_x,y+0.35,horn_z)
-   local tx,ty=project(tip_x,y+0.75,tip_z)
+  local hx,hy=project(horn_x,y+0.35,horn_z)
+  local tx,ty=project(tip_x,y+0.75,tip_z)
+  add_part(tip_x,y+0.6,tip_z,no_outline,function()
    line(hx,hy,tx,ty,2)
    line(hx+1,hy,tx,ty,2)
   end)
   local eye_x,eye_z=x+forward_x*0.28+out_x*side*0.3,z+forward_z*0.28+out_z*side*0.3
   if eye_z>z-0.1 then
-   add_item(eye_x,y+0.15,eye_z+0.3,function()
-    local ex,ey=project(eye_x,y+0.12,eye_z)
-    pset(ex,ey,10)
-   end)
+   local ex,ey=project(eye_x,y+0.12,eye_z)
+   add_part(eye_x,y+0.15,eye_z+0.3,no_outline,function() pset(ex,ey,10) end)
   end
  end
 end
@@ -131,6 +144,7 @@ function add_dragon(dragon)
  local chest_x,chest_z,top=dragon.x,dragon.z,chest_y+dragon.bob
  local hips=dragon.spine[1]
  local forward_x,forward_z=cos(dragon.heading),sin(dragon.heading)
+ parts={}
  local body={{chest_x,top,chest_z,chest_r},
   {(chest_x+hips.x)/2,(top+hips_y)/2,(chest_z+hips.z)/2,belly_r}}
  for number,node in ipairs(dragon.spine) do
@@ -150,6 +164,11 @@ function add_dragon(dragon)
  end
  add_chain(neck)
  add_head(dragon)
+ local whole=parts
+ add_item((chest_x+hips.x)/2,chest_y,(chest_z+hips.z)/2,function()
+  for part in all(whole) do part.outline() end
+  for part in all(whole) do part.fill() end
+ end)
  for leg in all(dragon.legs) do add_leg(dragon,leg) end
  add_wing(dragon,1)
  add_wing(dragon,-1)
