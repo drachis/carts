@@ -88,6 +88,7 @@ function _draw()
   print("🅾️ begin",94,121,10)
   print("pick your dragon",33,2,7)
  else
+  rectfill(0,0,127,14,0)
   print(mode.." "..frame.."  "..breath.name,1,1,mode=="replay" and 8 or 7)
   print("x "..flr(dragon.x*10)/10 .." z "..flr(dragon.z*10)/10 .." cpu "..flr(stat(1)*100).."%",1,8,6)
   rectfill(0,120,127,127,0)
