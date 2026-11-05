@@ -110,6 +110,6 @@ function _draw()
   rectfill(87,10,87+39*dragon.hp/dragon_hp,12,8)
   if dragon.hp<=0 then print("\#0the knight wins",34,60,8) end
   rectfill(0,120,127,127,0)
-  print("🅾️ breathe   ❎ wings",26,121,6)
+  print("🅾️ breathe  ❎ lunge, hold: dash",0,121,6)
  end
 end

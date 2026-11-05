@@ -84,6 +84,17 @@ hit_sound=9
 dragon_hp=100
 fall_banner=60
 building_pad=1.2
+dash_hold=6
+lunge_frames=8
+lunge_speed=0.35
+lunge_reach=1.2
+dash_max=0.3
+dash_accel=0.02
+dash_turn=0.006
+dash_brake=0.2
+dash_wings=0.6
+crouch_drop=0.7
+lunge_sound=10
 ]],nil,_ENV)
 
 dragon_colours=parse_table[[

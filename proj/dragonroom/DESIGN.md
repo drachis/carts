@@ -90,12 +90,15 @@ finish yet.
 - **Health:** the dragon has 100; a blow makes it flash white. At 0 "the
   knight wins" and the scene restarts.
 - **O** breathes: the jaw opens and the head lowers, and it walks and turns
-  more slowly. **X** opens the wings and beats them while held.
+  more slowly. **X** tapped is a lunge: a crouched burst of about 4 m
+  with the head darting forward and the jaws snapping. **X** held is a
+  dash: low, at more than twice walking speed, steering stiffly, wings half
+  open; let go, it brakes but slides a little. The wings have no button.
 - **Camera:** eases after the dragon and leads where it faces.
 - **Pause menu:** change colour (back to the picker), replay run, restart.
   A replay plays the run since the last start; any fresh press ends it.
 - **HUD:** mode and frame, the breath, the dragon's position and the CPU
-  used; at the bottom the two buttons.
+  used; at the bottom the buttons.
 
 ## Tests
 
@@ -108,7 +111,7 @@ finish yet.
   Fails on any frame over 90% CPU (ignoring the frames after a screen
   dump, which read double). Dumps the picker for each colour and each
   breath.
-- test_gait: walks, stops, turns back, goes diagonally, pivots and turns
+- test_gait: walks, stops, turns back, goes diagonally, pivots, turns, dashes, dash-turns and lunges, and turns
   round, and fails if a planted foot moves, both pairs of feet are up at
   once, a leg is stretched past its bones, the dragon leaves the plane,
   the feet are not back at rest after stopping, a straight walk takes too

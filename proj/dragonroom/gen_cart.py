@@ -48,6 +48,7 @@ SOUNDS = [
     (8, [(12, NOISE, 7, 0), (10, NOISE, 6, 0), (8, NOISE, 5, 0), (6, NOISE, 4, 5)]),  # 7 a building falls in
     (3, [(30, 2, 5, 3), (22, 2, 4, 3), (14, 2, 3, 5), (0, 0, 0, 0)]),   # 8 the knight falls
     (2, [(40, 6, 5, 0), (34, 1, 4, 3), (0, 0, 0, 0)]),                  # 9 a sword strikes the dragon
+    (2, [(28, NOISE, 6, 0), (20, 4, 5, 3), (0, 0, 0, 0)]),             # 10 the lunge's snap
 ]
 # a pattern is "FF AABBCCDD": flags (1 loop start, 2 loop end), then the
 # sfx on each of four channels, 0x40 and over meaning silent

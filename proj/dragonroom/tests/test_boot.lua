@@ -63,7 +63,7 @@ function boot_frame()
  end
  if n==225 then expect_mode("play") end
  if n==310 then dump_screen("boot_breath") end
- if n==425 then dump_screen("boot_wings") end
+ if n==425 then dump_screen("boot_dash") end
  if n==350 then dump_screen("boot_walk") end
  if n>=500 and n<650 then
   local t=n-500

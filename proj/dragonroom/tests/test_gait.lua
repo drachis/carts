@@ -4,10 +4,12 @@ music=sfx
 local walks={
  {"straight",2,120},{"stop",0,45},{"turn back",1,100},{"diagonal",6,100},
  {"pivot",4,20},{"stop",0,60},{"turn round",9,200},{"stop",0,60},
+ {"dash",34,60},{"dash turn",40,40},{"stop",0,45},{"lunge",32,3},{"after lunge",0,40},
 }
 
 local function check_walk(name,input,frames)
  local slips,stretch,both,steps,lowest,highest=0,0,0,0,99,0
+ if name=="dash" or name=="lunge" then start_play() end
  local start_x,start_z=dragon.x,dragon.z
  for frame=1,frames do
   local before={}
@@ -38,6 +40,7 @@ local function check_walk(name,input,frames)
  if both>0 then printh("error: "..name..": both pairs of feet off the ground for "..both.." frames") end
  if stretch>1 then printh("error: "..name..": a leg was stretched to "..stretch.." of its length") end
  if name=="straight" and steps<8 then printh("error: straight walk took only "..steps.." foot lifts") end
+ if name=="after lunge" and travelled<2 then printh("error: the lunge carried the dragon only "..travelled.."m") end
  if name=="stop" then
   for leg in all(dragon.legs) do
    local rest_x,rest_z=rest_of(dragon,leg)
