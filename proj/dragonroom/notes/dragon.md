@@ -1,0 +1,21 @@
+# dragon.lua
+
+**dragon.lua:1** `function new_dragon(x,z,heading)`
+`dragon.x,z` is the chest, on the ground plane. `spine[1]` is the hips, `spine[2..]` the tail. Legs 1 and 2 are front, 3 and 4 back; `side` is 1 or -1; `group` pairs the diagonals (front left with back right) for a trot.
+
+**dragon.lua:18** `function frame_of(dragon,leg)`
+Front legs hang from the chest facing `heading`; back legs from the hips facing along hips to chest, so the back legs turn with the body and not the input.
+
+**dragon.lua:35** `function update_dragon(dragon,input)`
+Input is one btn() bitmask a frame and nothing here reads the clock or rnd, so a replay ends on the same spot (test_boot). The heading turns at most `turn_rate` a frame towards the stick; speed is held down by the cosine of how far it still has to turn, so a big turn pivots in place before walking. O breathes (slower turn and walk), X holds the wings open.
+**Keep:** `dragon.age` drives the idle bob instead of `t()`, for replays.
+
+**dragon.lua:64** `function follow_spine(dragon)`
+The hips are pulled towards their place behind the chest by `hips_follow` a frame, then every node is put back `gap` from the one before: the body swings round behind a turn and the tail trails.
+
+**dragon.lua:81** `function step_legs(dragon)`
+Planted feet never move. A diagonal pair lifts together when either foot is `step_dist` from its rest spot (`settle_dist` once stopped), and only when the other pair is planted. A step lasts `step_frames`, ends `step_lead` of a step's travel ahead of the rest spot, and lifts in an arc scaled by its length. `bob` raises the body a little while feet are up.
+**Keep:** test_gait counts a planted foot that moved, both pairs up at once, and a leg longer than its two bones; all must be 0.
+
+**dragon.lua:132** `function knee_of(dragon,leg)`
+Two-bone IK in 3D: the knee sits off the hip-to-foot line by what the bones have to spare, towards `bend` with the part along the line removed. Front elbows bend back, hind knees forward, both splayed out a little. Returns the hip-to-foot length as well, for the test.

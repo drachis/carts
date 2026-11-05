@@ -1,0 +1,100 @@
+# dragonroom
+
+A test scene for a dragon player character, to be built on before there is
+a game around it. The user asked for a dragon in "2.5d / 3d sprites" that
+"use[s] IK for movement on the ground", has a breath weapon and wings, is
+5 m tall, and whose colour the player picks, which "set[s] the pixel art
+color and breath weapon type"; the scene is "3/4 view and a 25m x 25m
+plane to explore on". It pulls from dustroom (the tuning record, the
+easing camera with lookahead, recorded-input replays) and witchcap (the
+hut's planted feet, two-bone knees and solid drawn limbs, turning in 2.5D).
+There is nothing to collect or finish yet.
+
+## Rules of the build
+
+1. The world is 3D in metres: x across, z towards the camera, y up. It is
+   drawn with one orthographic three quarter projection (`project`), so the
+   dragon turns to any angle with no extra art.
+2. The dragon is built from parts placed in 3D each frame (tubes, spheres,
+   solid limbs, membrane fans), sorted by nearness and drawn back to front.
+3. It is drawn in red's colours and recoloured by the draw palette, so a
+   colour is one line of data and sprite parts added later recolour too.
+4. Every tuning value is a named global in data.lua's record; colours and
+   breaths are rows of a table. A new colour or breath is a line of data.
+5. The dragon takes one btn() bitmask a frame, and nothing that moves it
+   reads the clock or rnd: a replay is the same inputs from the same start
+   and ends on the same spot. Breath uses rnd; it does not move the dragon.
+6. No comments in the Lua; notes in notes/<module>.md (CODE_NOTES.md).
+7. PICO-8 is the only token counter (`py count_tokens.py dragonroom.p8`).
+8. 60fps (`_update60`). Every frame stays under 90% of the CPU (test_cpu,
+   test_boot).
+
+## Memory map
+
+| Where | Holds |
+|---|---|
+| Sprites, map, flags | nothing yet |
+| sfx 0-4 | the five breaths (fire, lightning, poison, frost, acid), noise, retriggered while breathing |
+| sfx 5-6 | a footstep, a wing beat |
+| `cartdata` | nothing |
+
+## The game
+
+- **The picker** comes first: the dragon turns slowly in the middle of the
+  plane, its feet stepping round under it. Left and right change its
+  colour; each change opens its wings and gives a short breath to show
+  what it breathes. O or X begins.
+- **Colours and breaths:** red breathes fire (rolls along the ground,
+  scorches it), blue lightning (fast jagged streaks that strike the
+  ground), green poison (a slow rising dithered cloud), white frost (a
+  cone that frosts the ground) and black acid (an arcing stream that
+  pools). Marks fade after ten seconds.
+- **Walking:** the arrows give a direction on the plane. The dragon turns
+  towards it at a heavy creature's rate, pivoting in place for a big turn
+  before it walks; the hips and tail swing round behind. It stays 1.5 m
+  inside the plane's edges.
+- **Legs:** four, each a thigh and shin found by two-bone IK from the hip
+  to a planted foot. Feet stay planted while the body moves over them; the
+  diagonal pairs step in turn (a trot) when a foot falls too far behind
+  its rest spot, landing ahead of it; once stopped, the feet settle back
+  under the body.
+- **Body:** neck, torso and tail are tapered tubes with back spikes; head,
+  snout and jaw are spheres, with horns and eyes. The standing head top is
+  5 m up; it rises to about 5.2 m at the top of a step.
+- **O** breathes: the jaw opens and the head lowers, and it walks and turns
+  more slowly. **X** opens the wings and beats them while held.
+- **Camera:** eases after the dragon and leads where it faces.
+- **Pause menu:** change colour (back to the picker), replay run, restart.
+  A replay plays the run since the last start; any fresh press ends it.
+- **HUD:** mode and frame, the breath, the dragon's position and the CPU
+  used; at the bottom the two buttons.
+
+## Tests
+
+    py run_tests.py --no-comments
+    py count_tokens.py dragonroom.p8
+
+- test_boot: the real cart: the picker through all five colours, then
+  begin, walk a route, breathe, open the wings, breathe each of the five
+  breaths, then replay the run, which must end on the live run's spot.
+  Fails on any frame over 90% CPU (ignoring the frames after a screen
+  dump, which read double). Dumps the picker for each colour and each
+  breath.
+- test_gait: walks, stops, turns back, goes diagonally, pivots and turns
+  round, and fails if a planted foot moves, both pairs of feet are up at
+  once, a leg is stretched past its bones, the dragon leaves the plane,
+  the feet are not back at rest after stopping, a straight walk takes too
+  few steps, or the standing height is not 5 m.
+- test_cpu: each breath for five seconds from a fresh start: the worst
+  update and frame CPU, the puffs and marks alive; fails over 90%.
+
+## Not built yet, or not checked
+
+- Nobody has played this build; the feel of the walk, turn and breath is
+  untested.
+- The sounds have not been heard by anyone.
+- No flying: the wings only open and beat.
+- The dragon is all shapes; no sprite parts yet. Its look has not been
+  compared with a reference picture.
+- The breath touches nothing: there is nothing in the scene to burn.
+- Replays live only in memory.

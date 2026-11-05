@@ -1,0 +1,157 @@
+function new_dragon(x,z,heading)
+ local dragon={x=x,z=z,heading=heading,speed=0,wings=0,flap=0,
+  wings_held=0,jaw=0,bob=0,age=0,spine={},legs={}}
+ local back_x,back_z=-cos(heading),-sin(heading)
+ for number=1,tail_nodes+1 do
+  local gap=hips_gap+(number-1)*tail_gap
+  add(dragon.spine,{x=x+back_x*gap,z=z+back_z*gap})
+ end
+ for number=1,4 do
+  local leg={side=number%2*2-1,front=number<3,
+   group=(number==1 or number==4) and 1 or 2,lift=0,step=0}
+  dragon.legs[number]=leg
+  leg.x,leg.z=rest_of(dragon,leg)
+ end
+ return dragon
+end
+
+function frame_of(dragon,leg)
+ if leg.front then return dragon.x,dragon.z,dragon.heading,chest_y end
+ local hips=dragon.spine[1]
+ return hips.x,hips.z,atan2(dragon.x-hips.x,dragon.z-hips.z),hips_y
+end
+
+function anchor_of(dragon,leg)
+ local x,z,heading,y=frame_of(dragon,leg)
+ return x-sin(heading)*leg.side*leg_spread,y-leg_drop+dragon.bob,
+  z+cos(heading)*leg.side*leg_spread,heading
+end
+
+function rest_of(dragon,leg)
+ local x,_,z,heading=anchor_of(dragon,leg)
+ return x-sin(heading)*leg.side*foot_spread,z+cos(heading)*leg.side*foot_spread
+end
+
+function update_dragon(dragon,input)
+ local move_x,move_z=0,0
+ if input&1>0 then move_x-=1 end
+ if input&2>0 then move_x+=1 end
+ if input&4>0 then move_z-=1 end
+ if input&8>0 then move_z+=1 end
+ dragon.age+=1
+ dragon.breathing=input&16>0
+ local turn,top=dragon.breathing and breath_turn or turn_rate,0
+ if move_x!=0 or move_z!=0 then
+  local off=(atan2(move_x,move_z)-dragon.heading+0.5)%1-0.5
+  dragon.heading+=mid(-turn,off,turn)
+  top=walk_max*max(0,cos(off))*(dragon.breathing and breath_walk or 1)
+ end
+ dragon.speed+=mid(-walk_decel,top-dragon.speed,walk_accel)
+ local edge=plane_size-plane_margin
+ dragon.x=mid(plane_margin,dragon.x+cos(dragon.heading)*dragon.speed,edge)
+ dragon.z=mid(plane_margin,dragon.z+sin(dragon.heading)*dragon.speed,edge)
+ follow_spine(dragon)
+ step_legs(dragon)
+ dragon.wings_held=max(dragon.wings_held-1,input&32>0 and 2 or 0)
+ local spread=dragon.wings_held>0 and 1 or 0
+ dragon.wings+=mid(-wing_speed,spread-dragon.wings,wing_speed)
+ local flap=dragon.flap+flap_speed*dragon.wings
+ if flap>=1 then sfx(flap_sound) end
+ dragon.flap=flap%1
+ dragon.jaw+=((dragon.breathing and 1 or 0)-dragon.jaw)/5
+end
+
+function follow_spine(dragon)
+ local leader_x,leader_z=dragon.x,dragon.z
+ for number,node in ipairs(dragon.spine) do
+  local gap=number==1 and hips_gap or tail_gap
+  if number==1 then
+   node.x+=(dragon.x-cos(dragon.heading)*gap-node.x)*hips_follow
+   node.z+=(dragon.z-sin(dragon.heading)*gap-node.z)*hips_follow
+  end
+  local dx,dz=node.x-leader_x,node.z-leader_z
+  local length=sqrt(dx*dx+dz*dz)
+  if length>0 then
+   node.x,node.z=leader_x+dx/length*gap,leader_z+dz/length*gap
+  end
+  leader_x,leader_z=node.x,node.z
+ end
+end
+
+function step_legs(dragon)
+ local lifted,moving={0,0},dragon.speed>0.01
+ for leg in all(dragon.legs) do
+  if leg.step>0 then lifted[leg.group]+=1 end
+ end
+ for group=1,2 do
+  if lifted[group]==0 and lifted[3-group]==0 then
+   local due
+   for leg in all(dragon.legs) do
+    if leg.group==group then
+     local rest_x,rest_z=rest_of(dragon,leg)
+     local off=dist(leg.x,leg.z,rest_x,rest_z)
+     if off>step_dist or off>settle_dist and not moving then due=true end
+    end
+   end
+   if due then
+    for leg in all(dragon.legs) do
+     if leg.group==group then
+      leg.step,leg.from_x,leg.from_z=step_frames,leg.x,leg.z
+     end
+    end
+    lifted[group]=2
+   end
+  end
+ end
+ local lift=0
+ for leg in all(dragon.legs) do
+  if leg.step>0 then
+   local rest_x,rest_z=rest_of(dragon,leg)
+   local lead=dragon.speed*step_frames*step_lead
+   local to_x=rest_x+cos(dragon.heading)*lead
+   local to_z=rest_z+sin(dragon.heading)*lead
+   leg.step-=1
+   if leg.step==0 and leg.side>0 then sfx(step_sound) end
+   local through=1-leg.step/step_frames
+   leg.x=leg.from_x+(to_x-leg.from_x)*through
+   leg.z=leg.from_z+(to_z-leg.from_z)*through
+   leg.lift=-sin(through/2)*step_lift*min(1,dist(leg.from_x,leg.from_z,to_x,to_z)/step_dist+0.3)
+  else
+   leg.lift=0
+  end
+  lift+=leg.lift
+ end
+ dragon.bob=lift*0.08+sin(dragon.age/180)*0.03
+end
+
+function dist(x0,z0,x1,z1)
+ local dx,dz=(x1-x0)/4,(z1-z0)/4
+ return sqrt(dx*dx+dz*dz)*4
+end
+
+function knee_of(dragon,leg)
+ local x,y,z,heading=anchor_of(dragon,leg)
+ local dx,dy,dz=leg.x-x,leg.lift-y,leg.z-z
+ local length=sqrt(dx*dx+dy*dy+dz*dz)
+ local reach=min(length/2,leg_bone)
+ local out=sqrt(leg_bone*leg_bone-reach*reach)
+ local bend=leg.front and -1 or 1
+ local bend_x=cos(heading)*bend-sin(heading)*leg.side*0.4
+ local bend_z=sin(heading)*bend+cos(heading)*leg.side*0.4
+ local along=(bend_x*dx+bend_z*dz)/length
+ local px,py,pz=bend_x-dx/length*along,-dy/length*along,bend_z-dz/length*along
+ local size=sqrt(px*px+py*py+pz*pz)
+ return x+dx/2+px/size*out,y+dy/2+py/size*out,z+dz/2+pz/size*out,length
+end
+
+function head_of(dragon)
+ local forward=head_forward+dragon.jaw*0.3
+ return dragon.x+cos(dragon.heading)*forward,
+  head_y+dragon.bob*1.5-dragon.jaw*0.4,
+  dragon.z+sin(dragon.heading)*forward
+end
+
+function mouth_of(dragon)
+ local x,y,z=head_of(dragon)
+ return x+cos(dragon.heading)*0.8,y-0.2,z+sin(dragon.heading)*0.8
+end
