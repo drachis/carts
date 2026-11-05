@@ -51,15 +51,20 @@ There is nothing to collect or finish yet.
   pools). Marks fade after ten seconds.
 - **Walking:** the arrows give a direction on the plane. The dragon turns
   towards it at a heavy creature's rate, pivoting in place for a big turn
-  before it walks; the hips and tail swing round behind. It stays 1.5 m
+  before it walks; the hips and tail swing round behind. The tail is stiff
+  where it leaves the hips and looser towards its tip. It stays 1.5 m
   inside the plane's edges.
 - **Legs:** four, each a thigh and shin found by two-bone IK from the hip
   to a planted foot. Feet stay planted while the body moves over them; the
   diagonal pairs step in turn (a trot) when a foot falls too far behind
   its rest spot, landing ahead of it; once stopped, the feet settle back
   under the body.
-- **Body:** one outline round its whole shape (no lines between sections). Neck, torso and tail are tapered tubes with back spikes; head,
-  snout and jaw are spheres, with horns and eyes. The standing head top is
+- **Body:** neck, torso and tail are tapered tubes with back spikes; head,
+  snout and jaw are spheres, with horns and eyes. Each of three pieces
+  (torso, tail, neck with head) has one outline round its shape and no
+  lines between its sections, and no line where tail and neck join the
+  torso; the pieces and the legs are drawn nearest last, so the tail goes
+  behind a leg or the torso rather than through it. The standing head top is
   5 m up; it rises to about 5.2 m at the top of a step.
 - **O** breathes: the jaw opens and the head lowers, and it walks and turns
   more slowly. **X** opens the wings and beats them while held.
@@ -87,6 +92,8 @@ There is nothing to collect or finish yet.
   few steps, or the standing height is not 5 m.
 - test_cpu: each breath for five seconds from a fresh start: the worst
   update and frame CPU, the puffs and marks alive; fails over 90%.
+- test_turn: a U-turn, filmed (turn_1..8), with each spine joint's worst
+  bend measured; fails if the tail's first joint bends as much as its tip.
 
 ## Not built yet, or not checked
 

@@ -15,6 +15,15 @@ end
 
 function no_outline() end
 
+function add_group(x,z)
+ local group=parts
+ add_item(x,chest_y,z,function()
+  for part in all(group) do part.outline() end
+  for part in all(group) do part.fill() end
+ end)
+ parts={}
+end
+
 function add_sphere(x,y,z,radius)
  local sx,sy=project(x,y,z)
  local size=radius*pixels_per_metre
@@ -26,9 +35,9 @@ function add_sphere(x,y,z,radius)
  end)
 end
 
-function limb_pass(x0,y0,x1,y1,from_radius,to_radius,pass)
+function limb_pass(x0,y0,x1,y1,from_radius,to_radius,pass,first)
  local steps=max(abs(x1-x0),abs(y1-y0))\2+1
- for step=0,steps do
+ for step=flr((first or 0)*steps),steps do
   local share=step/steps
   local radius=from_radius+(to_radius-from_radius)*share
   local x,y=x0+(x1-x0)*share,y0+(y1-y0)*share
@@ -40,14 +49,14 @@ function limb_pass(x0,y0,x1,y1,from_radius,to_radius,pass)
  end
 end
 
-function add_chain(points)
+function add_chain(points,joined)
  for at=1,#points-1 do
   local from,to=points[at],points[at+1]
   local x0,y0=project(unpack(from))
   local x1,y1=project(unpack(to))
   local radius,end_radius=from[4]*pixels_per_metre,to[4]*pixels_per_metre
   add_part((from[1]+to[1])/2,(from[2]+to[2])/2,(from[3]+to[3])/2,function()
-   limb_pass(x0,y0,x1,y1,radius,end_radius,0)
+   limb_pass(x0,y0,x1,y1,radius,end_radius,0,at==1 and joined)
    line(x0,y0-radius,x0+1,y0-radius-4,2)
   end,function()
    limb_pass(x0,y0,x1,y1,radius,end_radius,1)
@@ -145,14 +154,18 @@ function add_dragon(dragon)
  local hips=dragon.spine[1]
  local forward_x,forward_z=cos(dragon.heading),sin(dragon.heading)
  parts={}
- local body={{chest_x,top,chest_z,chest_r},
-  {(chest_x+hips.x)/2,(top+hips_y)/2,(chest_z+hips.z)/2,belly_r}}
- for number,node in ipairs(dragon.spine) do
-  local share=(number-1)/tail_nodes
-  add(body,{node.x,hips_y+dragon.bob+(0.45-hips_y)*share,node.z,
-   (number==1 and hips_r or tail_r)*tail_shrink^(number-1)})
+ local middle_x,middle_z=(chest_x+hips.x)/2,(chest_z+hips.z)/2
+ local hips_point={hips.x,hips_y+dragon.bob,hips.z,hips_r}
+ add_chain{{chest_x,top,chest_z,chest_r},{middle_x,(top+hips_y)/2,middle_z,belly_r},hips_point}
+ add_group(middle_x,middle_z)
+ local tail={hips_point}
+ for number=2,#dragon.spine do
+  local node,share=dragon.spine[number],(number-1)/tail_nodes
+  add(tail,{node.x,hips_y+dragon.bob+(0.45-hips_y)*share,node.z,tail_r*tail_shrink^(number-1)})
  end
- add_chain(body)
+ add_chain(tail,0.5)
+ local tail_middle=dragon.spine[4]
+ add_group(tail_middle.x,tail_middle.z)
  local head_x,head_y,head_z=head_of(dragon)
  local base_x,base_y,base_z=chest_x+forward_x*0.5,top+0.4,chest_z+forward_z*0.5
  local neck={{base_x,base_y,base_z,0.8}}
@@ -162,13 +175,9 @@ function add_dragon(dragon)
    base_y+(head_y-0.1-base_y)*sqrt(share),
    base_z+(head_z-forward_z*0.3-base_z)*share,0.8-0.42*share})
  end
- add_chain(neck)
+ add_chain(neck,0.5)
  add_head(dragon)
- local whole=parts
- add_item((chest_x+hips.x)/2,chest_y,(chest_z+hips.z)/2,function()
-  for part in all(whole) do part.outline() end
-  for part in all(whole) do part.fill() end
- end)
+ add_group(neck[3][1],neck[3][3])
  for leg in all(dragon.legs) do add_leg(dragon,leg) end
  add_wing(dragon,1)
  add_wing(dragon,-1)
