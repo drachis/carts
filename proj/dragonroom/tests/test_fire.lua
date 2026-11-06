@@ -54,7 +54,7 @@ local function burns()
  local _,debris=tally()
  local standing=0
  for block in all(blocks) do
-  if block.kind==materials.wood and not block.debris then standing+=1 end
+  if block.kind==materials.wood and not block.debris and dist(block.x,block.z,x,z)<5 then standing+=1 end
  end
  game_draw()
  dump_screen("blocks_burnt")

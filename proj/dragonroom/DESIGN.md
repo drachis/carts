@@ -76,8 +76,10 @@ finish yet.
   5 m up; it rises to about 5.2 m at the top of a step.
 - **Buildings** are stacked boxes of wood or stone, turned so two sides
   show: a wooden cottage (walls and a roof) at (33, 17), a stone tower of
-  twelve blocks and a cap at (15, 16), a low stone wall at (33, 34), round
-  the dragon's start in the middle. Walking
+  twelve blocks and a cap at (15, 16), a low stone wall at (33, 34), three
+  more cottages at (42, 25), (37, 41) and (11, 36), a two-storey stone keep
+  with corner crenels at (8, 9) and a long wooden hall at (25, 8), round
+  the dragon's start in the middle. Up to 110 blocks and debris. Walking
   into them is blocked and stops the dragon dead (it cannot run up speed
   against a wall), and breath stops at their walls. A dash
   knocks blocks flying with the dragon's momentum, spinning; the dragon
