@@ -2,11 +2,10 @@ function sfx() end
 music=sfx
 
 local walks={
- {"straight",2,120},{"stop",0,45},{"turn back",1,100},{"diagonal",6,100},
- {"pivot",4,20},{"stop",0,60},{"turn round",9,200},{"stop",0,60},
- {"dash",34,60},{"dash turn",40,40},{"stop",0,45},{"lunge",32,3},{"after lunge",0,40},
+ {"straight",4,60},{"cruise",0,40},{"slow",8,34},{"stop",0,60},{"pivot",1,100},
+ {"trot",4,10},{"turn round",1,120},{"slow",8,12},{"stop",0,60},
+ {"dash",32,60},{"dash turn",33,40},{"stop",0,45},{"lunge",32,3},{"after lunge",0,40},
 }
-
 local function check_walk(name,input,frames)
  local slips,stretch,both,steps=0,0,0,0
  if name=="dash" or name=="lunge" then start_play() end
@@ -24,7 +23,7 @@ local function check_walk(name,input,frames)
    local _,_,_,length=knee_of(dragon,leg)
    stretch=max(stretch,length/(2*leg_bone))
   end
-  if lifted[1]>0 and lifted[2]>0 and dragon.run<run_ramp*gallop_at then both+=1 end
+  if lifted[1]>0 and lifted[2]>0 and dragon.speed<run_max*gallop_at then both+=1 end
   if dragon.x<plane_margin or dragon.x>plane_size-plane_margin
    or dragon.z<plane_margin or dragon.z>plane_size-plane_margin then
    printh("error: "..name.." left the plane at "..dragon.x..","..dragon.z)
@@ -36,7 +35,7 @@ local function check_walk(name,input,frames)
  if both>0 then printh("error: "..name..": both pairs of feet off the ground for "..both.." frames") end
  if stretch>1 then printh("error: "..name..": a leg was stretched to "..stretch.." of its length") end
  if name=="straight" and steps<8 then printh("error: straight walk took only "..steps.." foot lifts") end
- if name=="straight" and dragon.speed<run_max*0.95 then printh("error: four seconds of walking reached only "..dragon.speed) end
+ if name=="straight" and dragon.speed<run_max*0.95 then printh("error: full throttle reached only "..dragon.speed) end
  if name=="after lunge" and travelled<2 then printh("error: the lunge carried the dragon only "..travelled.."m") end
  if name=="stop" then
   for leg in all(dragon.legs) do

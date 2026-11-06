@@ -6,7 +6,7 @@ local game_update,game_draw=_update,_draw
 function btn() return held end
 btnp=btn
 
-local plan={{2,40},{1,60},{8,30},{4,40},{0,30}}
+local plan={{4,25},{1,60},{2,30},{0,40},{8,30}}
 
 local function joint_bends()
  local points={{dragon.x+cos(dragon.heading),dragon.z+sin(dragon.heading)},{dragon.x,dragon.z}}

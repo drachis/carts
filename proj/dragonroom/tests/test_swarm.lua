@@ -78,7 +78,8 @@ local function shove()
  fresh()
  dragon=new_dragon(5,12.5,0)
  line_up(3,2.5,0.6)
- play(60,2)
+ dragon.throttle=0.5
+ play(60,0)
  if count(nil)>0 then printh("error: walking into the swarm threw it") end
 end
 

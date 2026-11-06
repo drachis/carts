@@ -57,14 +57,14 @@ finish yet.
   ground), green poison (a slow rising dithered cloud), white frost (a
   cone that frosts the ground) and black acid (an arcing stream that
   pools). Marks fade after ten seconds.
-- **Walking:** the arrows give a direction on the plane. The dragon turns
-  towards it at a heavy creature's rate, pivoting in place for a big turn
-  before it walks; held on the same heading, the walk accelerates into a
-  run over a second and a half, and at full run it gallops: the feet
-  land one at a time (hinds, then fores, then a moment airborne), the
-  legs swing far forward and back, the body rocks and dust kicks up. The hips and tail swing round behind. The tail is stiff
-  where it leaves the hips and looser towards its tip. It stays 1.5 m
-  inside the plane's edges.
+- **Controls, like a mech's:** up and down move a throttle that stays
+  where it is left, from a slow reverse to a full run; left and right turn
+  the legs to the dragon's own left and right, on the spot at no throttle.
+  At full throttle it gallops: the feet land one at a time (hinds, then
+  fores, then a moment airborne), the legs swing far forward and back,
+  the body rocks and dust kicks up. The hips and tail swing round behind;
+  the tail is stiff where it leaves the hips and looser towards its tip.
+  It stays 1.5 m inside the plane's edges.
 - **Legs:** four, each a thigh and shin found by two-bone IK from the hip
   to a planted foot. Feet stay planted while the body moves over them; the
   diagonal pairs step in turn (a trot) when a foot falls too far behind

@@ -68,7 +68,8 @@ local function crushed()
  fresh()
  line_up(1,9,0)
  local leg=dragon.legs[1]
- play(40,2,function()
+ dragon.throttle=0.5
+ play(40,0,function()
   if leg.step==1 and soldiers[1].state=="march" then soldiers[1].x,soldiers[1].z=leg.x,leg.z end
  end)
  if soldiers[1].state!="dead" or soldiers[1].corpse!=crush_corpse then printh("error: a foot came down on a soldier and did not crush him") end

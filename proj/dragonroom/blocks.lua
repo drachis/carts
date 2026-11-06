@@ -160,7 +160,7 @@ function update_blocks(dragon)
      elseif part==body[1] then
       dragon.x+=away_x*(reach-distance)
       dragon.z+=away_z*(reach-distance)
-      dragon.speed,dragon.run=0,0
+      dragon.speed=0
      end
     end
    end

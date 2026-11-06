@@ -57,7 +57,7 @@ local function dash_into(name,dump)
  local x,z=of(name)
  fresh(1,x-9,z,0)
  local start,slowest,flung=#blocks,1,0
- play(60,34,function(frame)
+ play(60,32,function(frame)
   if frame>15 then slowest=min(slowest,dragon.speed) end
   local moving=tally()
   flung=max(flung,moving)
@@ -74,7 +74,8 @@ local function blocked()
  local x,z=of("tower")
  fresh(1,x-4,z,0)
  local deepest=0
- play(120,2,function()
+ dragon.throttle=0.3
+ play(120,0,function()
   deepest=max(deepest,1.2-dist(dragon.x,dragon.z,x,z))
  end)
  local moving=tally()

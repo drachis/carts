@@ -1,5 +1,5 @@
 function new_dragon(x,z,heading)
- local dragon=parse_record("speed=0,wings=0,flap=0,wings_held=0,jaw=0,bob=0,age=0,charge=0,lunge=0,crouch=0,hurt=0,hop=0,vy=0,run=0,pitch=0,cycle=0",",",
+ local dragon=parse_record("speed=0,wings=0,flap=0,wings_held=0,jaw=0,bob=0,age=0,charge=0,lunge=0,crouch=0,hurt=0,hop=0,vy=0,throttle=0,pitch=0,cycle=0",",",
   {x=x,z=z,heading=heading,hp=dragon_hp,spine={},legs={}})
  local back_x,back_z=-cos(heading),-sin(heading)
  for number=1,tail_nodes+1 do
@@ -60,14 +60,9 @@ function update_dragon(dragon,input)
   end
  end
  dragon.dashing=dragon.charge>=dash_hold
- local turn,top,pace=flying and 0 or dragon.breathing and breath_turn or dragon.dashing and dash_turn or turn_rate,0,0
- if move_x!=0 or move_z!=0 then
-  local off=(atan2(move_x,move_z)-dragon.heading+0.5)%1-0.5
-  dragon.heading+=mid(-turn,off,turn)
-  pace=cos(off)>0.95 and not dragon.breathing and min(dragon.run+1,run_ramp) or 0
-  top=(walk_max+(run_max-walk_max)*pace/run_ramp)*max(0,cos(off))*(dragon.breathing and breath_walk or 1)
- end
- dragon.run=pace
+ dragon.heading-=move_x*(flying and 0 or dragon.breathing and breath_turn or dragon.dashing and dash_turn or turn_rate)
+ dragon.throttle=mid(-throttle_reverse,dragon.throttle-move_z*throttle_rate,1)
+ local top=dragon.throttle*run_max*(dragon.breathing and breath_walk or 1)
  if dragon.dashing then
   top=dash_max
   dragon.wings_held=2
@@ -123,12 +118,14 @@ function step_legs(dragon)
   dragon.bob,dragon.pitch=dragon.hop-dragon.crouch*crouch_drop,0
   return
  end
- if dragon.run>=run_ramp*gallop_at then
+ if dragon.speed>=run_max*gallop_at then
   dragon.cycle=(dragon.cycle+dragon.speed/gallop_length)%1
   local lift,pitch=0,0
   for number,leg in ipairs(dragon.legs) do
    local phase=(dragon.cycle+gallop_offsets[number])%1
-   if phase<gallop_duty then
+   local rest_x,rest_z=rest_of(dragon,leg)
+   local ahead=gallop_length*gallop_reach
+   if phase<gallop_duty and dist(leg.x,leg.z,rest_x,rest_z)<ahead*2 then
     if leg.step>0 then
      leg.step,leg.lift=0,0
      crush_swarm(leg)
@@ -137,8 +134,7 @@ function step_legs(dragon)
     end
    else
     if leg.step==0 then leg.from_x,leg.from_z=leg.x,leg.z end
-    local rest_x,rest_z=rest_of(dragon,leg)
-    local ahead,through=gallop_length*gallop_reach,(phase-gallop_duty)/(1-gallop_duty)
+    local through=phase<gallop_duty and 1 or (phase-gallop_duty)/(1-gallop_duty)
     leg.step,leg.frames=1,4
     leg.x=leg.from_x+(rest_x+cos(dragon.heading)*ahead-leg.from_x)*through
     leg.z=leg.from_z+(rest_z+sin(dragon.heading)*ahead-leg.from_z)*through
