@@ -49,6 +49,11 @@ local function gather()
  end
  game_draw()
  dump_screen("swarm_ring")
+ local striking
+ play(120,0,function()
+  for soldier in all(soldiers) do if soldier.swing>3 and not striking then striking=true game_draw() dump_screen("swarm_attack") end end
+ end)
+ if not striking then printh("error: no soldier struck in four seconds") end
  printh("measure gather: "..near.." of "..swarm_count.." round the dragon after 10 s, dragon "..dragon.hp.." of "..dragon_hp)
  if near<swarm_count/2 then printh("error: the swarm did not gather round the dragon") end
  if dragon.hp>=dragon_hp then printh("error: the swarm never wounded the dragon") end

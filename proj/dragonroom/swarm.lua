@@ -172,9 +172,13 @@ function draw_soldier(soldier)
  fillp()
  if not state then
   local _,top=project(soldier.x,soldier.y,soldier.z)
-  spr(68+flr(soldier.spin*16)%4*2,x-8,top-15,2,2)
+  spr(({68,72,74})[flr(soldier.spin*8)%3+1],x-8,top-15,2,2)
   return
  end
- local frame=state=="burning" and 67 or soldier.swing>0 and 66 or 64+flr(soldier.walk*2)%2
- spr(frame,x-4,y-15,1,2,cos(soldier.heading)<0)
+ local flip=cos(soldier.heading)<0
+ if soldier.swing>0 and state=="march" then
+  spr(76,flip and x-12 or x-4,y-15,2,2,flip)
+  return
+ end
+ spr(state=="burning" and 67 or 64+flr(soldier.walk*2)%2,x-4,y-15,1,2,flip)
 end
