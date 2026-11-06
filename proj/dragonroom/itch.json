@@ -1,0 +1,5 @@
+{
+  "target": "catnfever/dragon-room",
+  "version": "1.0",
+  "channels": {"html5": "release/dragonroom_web.zip"}
+}

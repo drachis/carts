@@ -28,9 +28,9 @@ import zipfile
 from run_tests import PICO8, stripped
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-GAME = "game.p8"
-LABEL_LOG = os.path.join("tests", "log_boot.p8l")
-LABEL_SCREEN = "boot_start"
+GAME = "dragonroom.p8"
+LABEL_LOG = os.path.join("tests", "label.p8l")
+LABEL_SCREEN = "film_61"
 INCLUDE = re.compile(r"^#include (\S+)$")
 
 
