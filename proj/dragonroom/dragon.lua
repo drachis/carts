@@ -1,5 +1,5 @@
 function new_dragon(x,z,heading)
- local dragon=parse_record("speed=0,wings=0,flap=0,wings_held=0,jaw=0,bob=0,age=0,charge=0,lunge=0,crouch=0,hurt=0,hop=0,vy=0,run=0",",",
+ local dragon=parse_record("speed=0,wings=0,flap=0,wings_held=0,jaw=0,bob=0,age=0,charge=0,lunge=0,crouch=0,hurt=0,hop=0,vy=0,run=0,pitch=0,cycle=0",",",
   {x=x,z=z,heading=heading,hp=dragon_hp,spine={},legs={}})
  local back_x,back_z=-cos(heading),-sin(heading)
  for number=1,tail_nodes+1 do
@@ -16,9 +16,9 @@ function new_dragon(x,z,heading)
 end
 
 function frame_of(dragon,leg)
- if leg.front then return dragon.x,dragon.z,dragon.heading,chest_y end
+ if leg.front then return dragon.x,dragon.z,dragon.heading,chest_y+dragon.pitch end
  local hips=dragon.spine[1]
- return hips.x,hips.z,atan2(dragon.x-hips.x,dragon.z-hips.z),hips_y
+ return hips.x,hips.z,atan2(dragon.x-hips.x,dragon.z-hips.z),hips_y-dragon.pitch
 end
 
 function anchor_of(dragon,leg)
@@ -120,9 +120,37 @@ function step_legs(dragon)
    leg.x,leg.z,leg.step=x+cos(dragon.heading)*reach,z+sin(dragon.heading)*reach,0
    leg.lift=leg.front and dragon.hop+0.4 or max(0,dragon.hop-(rising and 0.6 or 0.1))
   end
-  dragon.bob=dragon.hop-dragon.crouch*crouch_drop
+  dragon.bob,dragon.pitch=dragon.hop-dragon.crouch*crouch_drop,0
   return
  end
+ if dragon.run>=run_ramp*gallop_at then
+  dragon.cycle=(dragon.cycle+dragon.speed/gallop_length)%1
+  local lift,pitch=0,0
+  for number,leg in ipairs(dragon.legs) do
+   local phase=(dragon.cycle+gallop_offsets[number])%1
+   if phase<gallop_duty then
+    if leg.step>0 then
+     leg.step,leg.lift=0,0
+     crush_swarm(leg)
+     add_puff(breaths.dust,leg.x,0.2,leg.z,0,0.03,0)
+     if leg.side>0 then sfx(step_sound) end
+    end
+   else
+    if leg.step==0 then leg.from_x,leg.from_z=leg.x,leg.z end
+    local rest_x,rest_z=rest_of(dragon,leg)
+    local ahead,through=gallop_length*gallop_reach,(phase-gallop_duty)/(1-gallop_duty)
+    leg.step,leg.frames=1,4
+    leg.x=leg.from_x+(rest_x+cos(dragon.heading)*ahead-leg.from_x)*through
+    leg.z=leg.from_z+(rest_z+sin(dragon.heading)*ahead-leg.from_z)*through
+    leg.lift=-sin(through/2)*gallop_lift
+   end
+   lift+=leg.lift
+   pitch+=leg.front and leg.lift or -leg.lift
+  end
+  dragon.bob,dragon.pitch=lift*0.05-dragon.crouch*crouch_drop,pitch*gallop_rock
+  return
+ end
+ dragon.pitch=0
  local lifted,moving={0,0},dragon.speed>0.01
  local frames=max(3,flr(step_frames*walk_max/max(dragon.speed,walk_max)+0.5))
  for leg in all(dragon.legs) do
@@ -195,7 +223,7 @@ end
 function head_of(dragon)
  local forward=head_forward+dragon.jaw*0.3+dragon.crouch*0.5+dragon.hop*0.6
  return dragon.x+cos(dragon.heading)*forward,
-  head_y+dragon.bob*1.5-dragon.jaw*head_drop,
+  head_y+dragon.bob*1.5+dragon.pitch*1.5-dragon.jaw*head_drop,
   dragon.z+sin(dragon.heading)*forward
 end
 

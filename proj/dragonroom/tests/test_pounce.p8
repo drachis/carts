@@ -5,7 +5,7 @@ log_name="log_pounce"
 #include ../data.lua
 #include ../view.lua
 #include ../dragon.lua
-#include ../body.lua
+#include no_body.lua
 #include ../breath.lua
 #include ../blocks.lua
 #include ../swarm.lua

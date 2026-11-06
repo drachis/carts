@@ -10,7 +10,7 @@ log_name="log_cpu"
 #include ../blocks.lua
 #include ../swarm.lua
 #include ../main.lua
-#include dump.lua
+#include log.lua
 #include test_cpu.lua
 __gfx__
 00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000

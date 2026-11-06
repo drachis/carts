@@ -60,7 +60,9 @@ finish yet.
 - **Walking:** the arrows give a direction on the plane. The dragon turns
   towards it at a heavy creature's rate, pivoting in place for a big turn
   before it walks; held on the same heading, the walk accelerates into a
-  run over a second and a half. The hips and tail swing round behind. The tail is stiff
+  run over a second and a half, and at full run it gallops: the feet
+  land one at a time (hinds, then fores, then a moment airborne), the
+  legs swing far forward and back, the body rocks and dust kicks up. The hips and tail swing round behind. The tail is stiff
   where it leaves the hips and looser towards its tip. It stays 1.5 m
   inside the plane's edges.
 - **Legs:** four, each a thigh and shin found by two-bone IK from the hip
@@ -141,8 +143,10 @@ finish yet.
   once, a leg is stretched past its bones, the dragon leaves the plane,
   the feet are not back at rest after stopping, a straight walk takes too
   few steps, or the standing height is not 5 m.
-- test_cpu: each breath for five seconds from a fresh start: the worst
-  update and frame CPU, the puffs and marks alive; fails over 90%.
+- test_cpu: the whole game, dragon drawn, breathing fire for ten seconds;
+  fails on a frame over 90%. Uses tests/log.lua (the log and the crash
+  catcher without dump.lua's screen dumps), because the game leaves it 150
+  tokens.
 - test_blocks: the buildings must stand untouched for five seconds; a
   dash into the cottage must move blocks and break wood into debris; a
   dash into the tower must stop the dragon harder than wood; walking into
@@ -173,14 +177,19 @@ finish yet.
 - test_turn: a U-turn, with each spine joint's worst
   bend measured; fails if the tail's first joint bends as much as its tip.
 
-Test carts that only check state (gait, swarm, burn, blocks, fire, slam,
-turn, replay)
+Every other test cart (gait, swarm, burn, blocks, fire, slam, turn,
+replay, boot, tour, pounce)
 include tests/no_body.lua instead of body.lua: the dragon's drawing is
 1500 tokens they do not need, and without it they fit beside the game.
-The carts that look at the dragon (boot, tour, cpu, pounce, golden)
-include it.
+Only test_cpu and tests/golden.p8 include it. tests/film.p8 (not in the
+suite, run by hand) films the dragon alone with stand-ins for the
+buildings and the swarm (tests/film_world.lua): its script is
+frames:buttons:dump-every stretches.
 
 ## Not built yet, or not checked
+
+- The game is 8041 of 8192 tokens. tests/golden.p8 no longer fits beside
+  it, so refactors cannot be proven until the game shrinks.
 
 - Nobody has played this build; the feel of the walk, turn and breath is
   untested.

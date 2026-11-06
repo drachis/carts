@@ -79,7 +79,7 @@ function add_wing(dragon,side)
  local heading,open=dragon.heading,dragon.wings
  local forward_x,forward_z=cos(heading),sin(heading)
  local out_x,out_z=-forward_z*side,forward_x*side
- local root_x,root_y,root_z=dragon.x+out_x*0.45,chest_y+0.85+dragon.bob,dragon.z+out_z*0.45
+ local root_x,root_y,root_z=dragon.x+out_x*0.45,chest_y+0.85+dragon.bob+dragon.pitch,dragon.z+out_z*0.45
  local points,middle_x,middle_y,middle_z={},root_x,root_y,root_z
  for at=1,#wing_open,3 do
   local mix=function(n) return wing_folded[at+n]+(wing_open[at+n]-wing_folded[at+n])*open end
@@ -136,12 +136,12 @@ function add_head(dragon)
 end
 
 function add_dragon(dragon)
- local chest_x,chest_z,top=dragon.x,dragon.z,chest_y+dragon.bob
+ local chest_x,chest_z,top=dragon.x,dragon.z,chest_y+dragon.bob+dragon.pitch
  local hips=dragon.spine[1]
  local forward_x,forward_z=cos(dragon.heading),sin(dragon.heading)
  parts={}
  local middle_x,middle_z=(chest_x+hips.x)/2,(chest_z+hips.z)/2
- local hips_point={hips.x,hips_y+dragon.bob,hips.z,hips_r}
+ local hips_point={hips.x,hips_y+dragon.bob-dragon.pitch,hips.z,hips_r}
  add_chain{{chest_x,top,chest_z,chest_r},{middle_x,(top+hips_y)/2,middle_z,belly_r},hips_point}
  add_group(middle_x,middle_z)
  local tail={hips_point}

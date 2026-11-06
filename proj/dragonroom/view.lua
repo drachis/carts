@@ -1,18 +1,18 @@
 function new_view(dragon)
- return {x=dragon.x,z=dragon.z,look_x=0,look_z=0}
+ cam_x,cam_z,look_x,look_z=dragon.x,dragon.z,0,0
 end
 
-function update_view(view,dragon)
+function update_view(dragon)
  local lead=camera_lookahead*dragon.speed/walk_max
- view.look_x+=(cos(dragon.heading)*lead-view.look_x)*camera_lookahead_speed
- view.look_z+=(sin(dragon.heading)*lead-view.look_z)*camera_lookahead_speed
- view.x+=(dragon.x+view.look_x-view.x)*camera_speed_change
- view.z+=(dragon.z+view.look_z-view.z)*camera_speed_change
+ look_x+=(cos(dragon.heading)*lead-look_x)*camera_lookahead_speed
+ look_z+=(sin(dragon.heading)*lead-look_z)*camera_lookahead_speed
+ cam_x+=(dragon.x+look_x-cam_x)*camera_speed_change
+ cam_z+=(dragon.z+look_z-cam_z)*camera_speed_change
 end
 
 function project(x,y,z)
- return 64+(x-view.x)*pixels_per_metre+shake_x,
-  view_y+((z-view.z)*depth_squash-y*height_squash)*pixels_per_metre
+ return 64+(x-cam_x)*pixels_per_metre+shake_x,
+  view_y+((z-cam_z)*depth_squash-y*height_squash)*pixels_per_metre
 end
 
 function depth_of(x,y,z)

@@ -22,7 +22,9 @@ end
 function boot_frame()
  n+=1
  was,held=held,0
- if n==1 then start_play() end
+ if n==1 then start_pick() end
+ if n==8 then dump_screen("tour_pick") hold(4) end
+ if n==9 then start_play() end
  local tour=10
  if n>=tour and n<tour+150 then
   local t=n-tour

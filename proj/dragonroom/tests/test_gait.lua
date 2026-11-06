@@ -24,7 +24,7 @@ local function check_walk(name,input,frames)
    local _,_,_,length=knee_of(dragon,leg)
    stretch=max(stretch,length/(2*leg_bone))
   end
-  if lifted[1]>0 and lifted[2]>0 then both+=1 end
+  if lifted[1]>0 and lifted[2]>0 and dragon.run<run_ramp*gallop_at then both+=1 end
   if dragon.x<plane_margin or dragon.x>plane_size-plane_margin
    or dragon.z<plane_margin or dragon.z>plane_size-plane_margin then
    printh("error: "..name.." left the plane at "..dragon.x..","..dragon.z)

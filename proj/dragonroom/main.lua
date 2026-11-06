@@ -11,7 +11,7 @@ end
 
 function start_play(next_mode)
  dragon=new_dragon(plane_size/2,plane_size/2,0.875)
- view=new_view(dragon)
+ new_view(dragon)
  reset_breath()
  block_at={}
  reset_blocks()
@@ -93,7 +93,7 @@ function _update()
    start_play()
   end
  end
- update_view(view,dragon)
+ update_view(dragon)
 end
 
 function _draw()

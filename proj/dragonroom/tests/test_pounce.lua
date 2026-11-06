@@ -36,7 +36,6 @@ local function leap()
    local _,_,_,length=knee_of(dragon,leg)
    stretch=max(stretch,length/(2*leg_bone))
   end
-  if frame%3==0 and frame<40 then game_draw() dump_screen("pounce_"..frame) end
  end)
  local travelled=dragon.x-start_x
  printh("measure pounce: high, frames up, forward, reach "..highest.." "..airborne.." "..travelled.." "..stretch)
