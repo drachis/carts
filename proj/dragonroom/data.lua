@@ -39,7 +39,7 @@ throttle_reverse=0.3
 gallop_at=0.6
 gallop_hold=0.3
 gallop_length=6.5
-gallop_duty=0.35
+gallop_duty=0.3
 gallop_reach=0.18
 gallop_push=0.12
 gallop_rise=0.5
@@ -183,6 +183,6 @@ wall,stone,33,34,-0.03,-3:0:0:1.5:0.8:1.4/-1.5:0:0:1.5:0.8:1.4/0:0:0:1.5:0.8:1.4
 ]]
 
 
-gallop_offsets=split"0.55,0.45,0,0.9"
+gallop_offsets=split"0.5,0.3,0,0.8"
 wing_folded=split"-0.5,0.35,1.3,-2.6,0.45,0.9,-2.3,0.4,0.4,-1.9,0.35,0.1,-1.8,0.3,0"
 wing_open=split"-0.1,2.2,1.5,0.5,4.6,1.4,-1.2,4.3,0.1,-2.2,2.8,-0.4,-1.8,0.3,0"
