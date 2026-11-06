@@ -7,7 +7,7 @@ function start_play()
  srand(0)
  reset_swarm()
  shock=nil
- hitstop,shake,menu_held=0,0,btn()
+ hitstop,shake,menu_held,title=0,0,btn()
 end
 
 function next_input()
@@ -19,6 +19,7 @@ function _init()
  breath=breaths.fire
  menuitem(1,"restart",start_play)
  start_play()
+ title=true
 end
 
 function impact(amount)
@@ -30,6 +31,12 @@ function _update()
  shake*=shake_decay
  if hitstop>0 then
   hitstop-=1
+  return
+ end
+ if title then
+  dragon.heading+=0.002
+  update_dragon(dragon,0)
+  if btnp()&48>0 then start_play() end
   return
  end
  update_dragon(dragon,next_input())
@@ -64,10 +71,16 @@ function _draw()
  items={}
  add_dragon(dragon)
  add_blocks()
- add_soldiers()
+ if not title then add_soldiers() end
  draw_puffs(false)
  draw_items()
  draw_puffs(true)
+ if title then
+  print("\^w\^tdragonroom",25,21,2)
+  print("\^w\^tdragonroom",24,20,8)
+  if t()%1<0.6 then print("\#0press 🅾️ or ❎ to start",19,108,7) end
+  return
+ end
  rectfill(0,0,127,14,0)
  print("throttle "..flr(dragon.throttle*100).."%",1,1,7)
  rect(86,2,127,6,5)

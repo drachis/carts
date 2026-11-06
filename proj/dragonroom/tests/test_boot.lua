@@ -25,7 +25,8 @@ local walk={
 function boot_frame()
  n+=1
  was,held=held,0
- if n==1 then dump_screen("boot_start") end
+ if n==10 then dump_screen("boot_title") hold(4) end
+ if n==12 and title then printh("error: the press did not start the game") end
  if n>=220 and n<480 then
   local t=n-220
   for move in all(walk) do

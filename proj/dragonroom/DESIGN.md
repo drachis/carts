@@ -49,7 +49,9 @@ finish yet.
 
 - **One fire dragon,** red, as the user asked ("cut to just a fire
   dragon"): the colour picker and the other four breaths were cut. The
-  game starts straight in play. Fire rolls along the ground and scorches
+  game opens on a title over the idle scene with a blinking "press O or X
+  to start", so it can be left idle; the pause menu's restart goes
+  straight into play. Fire rolls along the ground and scorches
   it; scorch marks fade after ten seconds.
 - **Controls, like a mech's:** up and down move a throttle that stays
   where it is left, from a slow reverse to a full run; left and right turn
@@ -133,8 +135,9 @@ finish yet.
     py run_tests.py --no-comments
     py count_tokens.py dragonroom.p8
 
-- test_boot: the real cart from its first frame: walk a route, breathe,
-  dash. Dumps the start, the breath and the dash.
+- test_boot: the real cart from its first frame: the title, a press to
+  start, then walk a route, breathe, dash. Dumps the title, the breath and
+  the dash.
 - test_gait: walks, stops, turns back, goes diagonally, pivots, turns, dashes, dash-turns and pounces, and turns
   round, and fails if a planted foot moves, both pairs of feet are up at
   once, a leg is stretched past its bones, the dragon leaves the plane,
