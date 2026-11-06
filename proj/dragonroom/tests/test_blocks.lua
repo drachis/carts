@@ -72,7 +72,7 @@ end
 
 local function blocked()
  local x,z=of("tower")
- fresh(1,x-6,z,0)
+ fresh(1,x-4,z,0)
  local deepest=0
  play(120,2,function()
   deepest=max(deepest,1.2-dist(dragon.x,dragon.z,x,z))

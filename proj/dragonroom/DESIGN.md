@@ -5,7 +5,8 @@ a game around it. The user asked for a dragon in "2.5d / 3d sprites" that
 "use[s] IK for movement on the ground", has a breath weapon and wings, is
 5 m tall, and whose colour the player picks, which "set[s] the pixel art
 color and breath weapon type"; the scene is "3/4 view and a 25m x 25m
-plane to explore on". It pulls from dustroom (the tuning record, the
+plane to explore on"; the user later asked for four times the area, and
+it is 50 m by 50 m. It pulls from dustroom (the tuning record, the
 easing camera with lookahead, recorded-input replays) and witchcap (the
 hut's planted feet, two-bone knees and solid drawn limbs, turning in 2.5D).
 From the wyrm carts (wyrmfire, wyrmdeep) it takes buildings that burn on
@@ -76,9 +77,11 @@ finish yet.
   behind a leg or the torso rather than through it. The standing head top is
   5 m up; it rises to about 5.2 m at the top of a step.
 - **Buildings** are stacked boxes of wood or stone, turned so two sides
-  show: a wooden cottage (walls and a roof) at (17, 7), a stone tower of
-  twelve blocks and a cap at (7, 7), a low stone wall at (18, 18). Walking
-  into them is blocked, and breath stops at their walls. A dash
+  show: a wooden cottage (walls and a roof) at (33, 17), a stone tower of
+  twelve blocks and a cap at (15, 16), a low stone wall at (33, 34), round
+  the dragon's start in the middle. Walking
+  into them is blocked and stops the dragon dead (it cannot run up speed
+  against a wall), and breath stops at their walls. A dash
   knocks blocks flying with the dragon's momentum, spinning; the dragon
   loses speed by their mass, so stone stops it dead where wood only slows
   it, with an impact to match, and a wooden wall hit hard enough breaks
@@ -89,7 +92,7 @@ finish yet.
   of its strength, so it crumbles rather than darkening. Fire and lightning set wood alight; it spreads to touching
   wood, chars, and falls to charred struts. Acid eats stone; fire barely
   marks it; frost puts fires out. Flying blocks knock soldiers over.
-- **The swarm:** 36 soldiers march in from the plane's edges and mob the
+- **The swarm:** 36 soldiers march in from just off screen and mob the
   dragon, each keeping his own distance on a ring round it, and jab at it.
   A dash through them throws them flying, tumbling, and a thrown
   body knocks down whoever it lands among; each hit freezes the frame for
@@ -100,8 +103,8 @@ finish yet.
   first. A foot landing on one crushes him. Each leaves a body that shows
   what killed him: charred, a lightning skeleton, green and bloated,
   frozen standing in a block of ice, a puddle of acid with bones in it,
-  flattened, or thrown. The fallen are replaced from the edges eight
-  seconds later.
+  flattened, or thrown. The fallen are replaced eight seconds later,
+  16 m from the dragon.
 - **Health:** the dragon has 100; a blow makes it flash white. At 0 "the
   horde wins" and the scene restarts.
 - **O** breathes: the jaw opens and the head lowers, and it walks and turns

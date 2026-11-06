@@ -8,8 +8,8 @@ function reset_swarm()
 end
 
 function spawn_soldier(soldier)
- local edge,along=flr(rnd(4)),rnd(plane_size)
- soldier.x,soldier.z=({along,along,0.5,plane_size-0.5})[edge+1],({0.5,plane_size-0.5,along,along})[edge+1]
+ local angle=rnd()
+ soldier.x,soldier.z=mid(0.5,dragon.x+cos(angle)*swarm_spawn,plane_size-0.5),mid(0.5,dragon.z+sin(angle)*swarm_spawn,plane_size-0.5)
  parse_record("y=0,vy=0,state=march,chill=0,walk=0,swing=0,step_x=0,step_z=0",",",soldier).hp=swarm_hp
  soldier.clock=flr(rnd(swarm_strike_every))
 end

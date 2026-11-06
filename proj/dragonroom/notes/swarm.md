@@ -1,7 +1,7 @@
 # swarm.lua
 
 **swarm.lua:1** `function reset_swarm()`
-The swarm is `swarm_count` soldiers that are never removed: a dead one waits `corpse_frames` and is spawned again at a random point on the plane's edge. Its tuning is the `swarm_` globals in data.lua's record (one token cheaper a use than a `swarm` table's fields). The user asked for "dynasty warriors style with swarms of enemies that go flying as the dragon charges them or crowds that burn and scream"; this replaced the single knight.
+The swarm is `swarm_count` soldiers that are never removed: a dead one waits `corpse_frames` and is spawned again `swarm_spawn` metres from the dragon in a random direction (just off screen), kept on the plane. Its tuning is the `swarm_` globals in data.lua's record (one token cheaper a use than a `swarm` table's fields). The user asked for "dynasty warriors style with swarms of enemies that go flying as the dragon charges them or crowds that burn and scream"; this replaced the single knight.
 
 **swarm.lua:10** `function spawn_soldier(soldier)`
 States: "march" (to the dragon and fighting), "burning", "dead", and nil, which is flying. A soldier is spawned with every field the draw reads.
