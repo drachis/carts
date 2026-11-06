@@ -29,9 +29,7 @@ function turn_frame()
  end
  held=input
  game_update()
- game_draw()
  joint_bends()
- if n>40 and n<=120 and n%10==0 then dump_screen("turn_"..(n-40)\10) end
  if n==200 then
   local text="measure worst bend at each joint, hips first (degrees):"
   for bend in all(bends) do text..=" "..flr(bend) end

@@ -25,7 +25,7 @@ function add_block(kind,x,y,z,w,d,h,turn,debris)
  end
  local block=parse_record("vx=0,vy=0,vz=0,spin=0,fire=0,awake=0",",",
   {kind=kind,x=x,y=y,z=z,w=w,d=d,h=h,turn=turn,debris=debris,hp=kind.hp*w*d*h})
- block.radius=max(w,d)/2
+ block.radius,block.quarter,block.chip=max(w,d)/2,block.hp/4,block.hp*0.75
  return add(blocks,block)
 end
 
@@ -46,16 +46,18 @@ function shatter(block)
  del(blocks,block)
  wake_near(block)
  sfx(collapse_sound)
- local kind,charred=block.kind,block.fire>0 or block.charred
- for piece=1,kind.pieces do
-  local size=kind.piece_size
-  local long=kind.burns>0 and max(block.w,block.h)*0.7 or size
-  local bit=add_block(kind,block.x+rnd(block.w)-block.w/2,block.y+rnd(block.h),block.z+rnd(block.d)-block.d/2,
-   long,size,size,rnd(),true)
-  bit.charred=charred
-  knock_block(bit,block.vx+rnd(0.2)-0.1,block.vy+rnd(0.15),block.vz+rnd(0.2)-0.1)
- end
+ for piece=1,block.kind.pieces do chip(block) end
  add_puff(breaths.smoke,block.x,block.y+block.h,block.z,0,0.06,0)
+end
+
+function chip(block)
+ local kind=block.kind
+ local size=kind.piece_size
+ local long=kind.burns>0 and max(block.w,block.h)*0.7 or size
+ local bit=add_block(kind,block.x+rnd(block.w)-block.w/2,block.y+rnd(block.h),block.z+rnd(block.d)-block.d/2,
+  long,size,size,rnd(),true)
+ bit.charred=block.fire>0 or block.charred
+ knock_block(bit,block.vx+rnd(0.2)-0.1,block.vy+rnd(0.15),block.vz+rnd(0.2)-0.1)
 end
 
 function floor_under(block)
@@ -98,6 +100,10 @@ function update_blocks(dragon)
    block.hp-=hits*breath.harms*(kind.burns>0 and 1 or breath.melts)
    if breath.ignites>0 and kind.burns>0 then block.fire=1 end
    if breath.douses>0 then block.fire=0 end
+  end
+  if kind.burns==0 and not block.debris and block.hp<block.chip then
+   block.chip-=block.quarter
+   chip(block)
   end
   if block.fire>0 then
    block.hp-=kind.burn_rate
@@ -189,7 +195,7 @@ end
 function draw_block(block)
  local kind,turn=block.kind,block.turn
  local lit,shade,top=kind.lit,kind.shade,kind.top
- if block.charred or block.hp<kind.hp*block.w*block.d*block.h/3 then lit,shade,top=5,0,5 end
+ if kind.burns>0 and (block.charred or block.hp<block.quarter*4/3) then lit,shade,top=5,0,5 end
  if block.fire>0 and rnd()<0.5 then top=8+flr(rnd(3)) end
  local half_w,half_d,low,high=block.w/2,block.d/2,block.y,block.y+block.h
  local function corner(u,v,y)

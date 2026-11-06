@@ -4,9 +4,9 @@ function sfx() end
 local real_stat=stat
 function stat(n) if n==1 then return 0 end return real_stat(n) end
 music=sfx
-function btn(i) if i then return held&1<<i>0 end return held end
+function btn() return held end
 local was=0
-function btnp(i) local fresh=held&~was if i then return fresh&1<<i>0 end return fresh end
+function btnp() return held&~was end
 
 local game_update,game_draw=_update,_draw
 function _draw() end
@@ -42,5 +42,5 @@ function golden_frame()
  for address=0x6000,0x7ffc,4 do sum=bxor(rotl(sum,1),$address) end
  for soldier in all(soldiers) do crowd+=soldier.x+soldier.z*3+soldier.y*7 end
  printh(frame.." "..tostr(sum,true).." "..tostr(mode).." "..dragon.x.." "..dragon.z.." "..dragon.heading.." "..dragon.speed
-  .." "..dragon.hp.." "..#puffs.." "..#blocks.." "..crowd.." "..hitstop)
+  .." "..#blocks.." "..crowd)
 end

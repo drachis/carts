@@ -1,5 +1,5 @@
 function new_dragon(x,z,heading)
- local dragon=parse_record("speed=0,wings=0,flap=0,wings_held=0,jaw=0,bob=0,age=0,charge=0,lunge=0,crouch=0,hurt=0,hop=0,vy=0",",",
+ local dragon=parse_record("speed=0,wings=0,flap=0,wings_held=0,jaw=0,bob=0,age=0,charge=0,lunge=0,crouch=0,hurt=0,hop=0,vy=0,run=0",",",
   {x=x,z=z,heading=heading,hp=dragon_hp,spine={},legs={}})
  local back_x,back_z=-cos(heading),-sin(heading)
  for number=1,tail_nodes+1 do
@@ -60,12 +60,14 @@ function update_dragon(dragon,input)
   end
  end
  dragon.dashing=dragon.charge>=dash_hold
- local turn,top=flying and 0 or dragon.breathing and breath_turn or dragon.dashing and dash_turn or turn_rate,0
+ local turn,top,pace=flying and 0 or dragon.breathing and breath_turn or dragon.dashing and dash_turn or turn_rate,0,0
  if move_x!=0 or move_z!=0 then
   local off=(atan2(move_x,move_z)-dragon.heading+0.5)%1-0.5
   dragon.heading+=mid(-turn,off,turn)
-  top=walk_max*max(0,cos(off))*(dragon.breathing and breath_walk or 1)
+  pace=cos(off)>0.95 and not dragon.breathing and min(dragon.run+1,run_ramp) or 0
+  top=(walk_max+(run_max-walk_max)*pace/run_ramp)*max(0,cos(off))*(dragon.breathing and breath_walk or 1)
  end
+ dragon.run=pace
  if dragon.dashing then
   top=dash_max
   dragon.wings_held=2

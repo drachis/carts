@@ -42,6 +42,7 @@ end
 
 local function gather()
  fresh()
+ game_draw()
  play(300)
  local near=0
  for soldier in all(soldiers) do

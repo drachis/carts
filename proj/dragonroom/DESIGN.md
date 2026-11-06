@@ -58,7 +58,8 @@ finish yet.
   pools). Marks fade after ten seconds.
 - **Walking:** the arrows give a direction on the plane. The dragon turns
   towards it at a heavy creature's rate, pivoting in place for a big turn
-  before it walks; the hips and tail swing round behind. The tail is stiff
+  before it walks; held on the same heading, the walk accelerates into a
+  run over a second and a half. The hips and tail swing round behind. The tail is stiff
   where it leaves the hips and looser towards its tip. It stays 1.5 m
   inside the plane's edges.
 - **Legs:** four, each a thigh and shin found by two-bone IK from the hip
@@ -84,7 +85,8 @@ finish yet.
   straight into struts. A block left with nothing under it falls, so
   knocking out a tower's base brings it down. Blocks that land hard
   break: wood into long struts, stone into rubble cubes, which lie where
-  they fall. Fire and lightning set wood alight; it spreads to touching
+  they fall. Damaged stone chips off a cube each time it loses a quarter
+  of its strength, so it crumbles rather than darkening. Fire and lightning set wood alight; it spreads to touching
   wood, chars, and falls to charred struts. Acid eats stone; fire barely
   marks it; frost puts fires out. Flying blocks knock soldiers over.
 - **The swarm:** 36 soldiers march in from the plane's edges and mob the
@@ -125,8 +127,9 @@ finish yet.
     py count_tokens.py dragonroom.p8
 
 - test_boot: the real cart: the picker through all five colours, then
-  begin, walk a route, breathe, dash, then replay the run, which must end
-  on the live run's spot. Dumps the picker for each colour.
+  begin, walk a route, breathe, dash. Dumps the picker for each colour.
+- test_replay: the same route, then its replay, which must end on the
+  live run's spot (split from test_boot to fit).
 - test_tour: each of the five breaths in turn (dumps breath_<name>), a
   draw straight after a restart, and every frame under 90% CPU (ignoring
   the frames after a screen dump, which read double).
@@ -143,7 +146,7 @@ finish yet.
   the tower must not knock it or enter it. Dumps both dashes.
 - test_fire: fire must spread through the cottage and burn it down in
   twenty seconds; acid must eat stone more than three times as fast as
-  fire. Dumps the fire and the ruin. (Split from test_blocks to fit.)
+  fire and leave rubble cubes (dumps stone_rubble). Dumps the fire and the ruin. (Split from test_blocks to fit.)
 - test_pounce: the pounce must rise a metre, carry three, keep the legs
   within their bones and come down. Films the whole leap (pounce_<frame>).
 - test_slam: the slam must throw soldiers, freeze frames and crush the
@@ -164,13 +167,14 @@ finish yet.
   tests/golden.base` proves a refactor changed nothing (save the base
   first on the code before it). tests/probe_cpu.p8 times each update and
   draw part.
-- test_turn: a U-turn, filmed (turn_1..8), with each spine joint's worst
+- test_turn: a U-turn, with each spine joint's worst
   bend measured; fails if the tail's first joint bends as much as its tip.
 
-Test carts that only check state (gait, swarm, burn, blocks, fire, slam)
+Test carts that only check state (gait, swarm, burn, blocks, fire, slam,
+turn, replay)
 include tests/no_body.lua instead of body.lua: the dragon's drawing is
 1500 tokens they do not need, and without it they fit beside the game.
-The carts that look at the dragon (boot, tour, turn, cpu, pounce, golden)
+The carts that look at the dragon (boot, tour, cpu, pounce, golden)
 include it.
 
 ## Not built yet, or not checked

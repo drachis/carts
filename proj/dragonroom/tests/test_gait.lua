@@ -36,6 +36,7 @@ local function check_walk(name,input,frames)
  if both>0 then printh("error: "..name..": both pairs of feet off the ground for "..both.." frames") end
  if stretch>1 then printh("error: "..name..": a leg was stretched to "..stretch.." of its length") end
  if name=="straight" and steps<8 then printh("error: straight walk took only "..steps.." foot lifts") end
+ if name=="straight" and dragon.speed<run_max*0.95 then printh("error: four seconds of walking reached only "..dragon.speed) end
  if name=="after lunge" and travelled<2 then printh("error: the lunge carried the dragon only "..travelled.."m") end
  if name=="stop" then
   for leg in all(dragon.legs) do

@@ -81,6 +81,12 @@ function _update()
   burns()
   local fire,acid=stone_resists(1,"fire"),stone_resists(5,"acid")
   if acid<=fire*3 then printh("error: acid does not eat stone more than fire") end
+  local rubble=0
+  for block in all(blocks) do if block.debris and block.kind==materials.stone then rubble+=1 end end
+  game_draw()
+  dump_screen("stone_rubble")
+  printh("measure acid on the wall left "..rubble.." rubble cubes")
+  if rubble==0 then printh("error: acid on stone left no rubble") end
   printh("ok fire")
   extcmd("shutdown")
  end)

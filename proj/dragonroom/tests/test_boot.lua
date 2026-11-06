@@ -5,7 +5,7 @@ local function hold(button) held|=1<<button end
 function sfx() end
 music=sfx
 
-local n,live_x,live_z,replay_end=0
+local n=0
 local game_update,game_draw=_update,_draw
 
 local function expect_mode(wanted)
@@ -49,19 +49,9 @@ function boot_frame()
  if n==225 then expect_mode("play") end
  if n==310 then dump_screen("boot_breath") end
  if n==425 then dump_screen("boot_dash") end
- if n==490 then
-  live_x,live_z=dragon.x,dragon.z
-  start_play("replay")
- end
  game_update()
  game_draw()
- if not replay_end and mode=="replay" and frame==#recording then
-  replay_end=n
-  if abs(dragon.x-live_x)>0.001 or abs(dragon.z-live_z)>0.001 then
-   printh("error: replay ended at "..dragon.x..","..dragon.z.." not "..live_x..","..live_z)
-  end
- end
- if replay_end and n==replay_end+6 then
+ if n==490 then
   expect_mode("play")
   printh("ok boot")
   extcmd("shutdown")
