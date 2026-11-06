@@ -112,7 +112,7 @@ end
 
 function add_head(dragon)
  local x,y,z=head_of(dragon)
- local function at(ahead,out) return turn_point(x,z,dragon.heading,ahead,out) end
+ local function at(ahead,out) return turn_point(x,z,dragon.look,ahead,out) end
  add_sphere(x,y,z,head_r)
  local snout_x,snout_z=at(0.55,0)
  add_sphere(snout_x,y-0.1,snout_z,0.33)

@@ -109,8 +109,11 @@ finish yet.
   16 m from the dragon.
 - **Health:** the dragon has 100; a blow makes it flash white. At 0 "the
   horde wins" and the scene restarts.
-- **O** breathes: the jaw opens and the head lowers, and it walks and turns
-  more slowly. **X** tapped is a pounce, like a dog clearing a hurdle: a short
+- **O** breathes: the jaw opens and the head lowers, and it walks more
+  slowly. While breathing, left and right twist the neck up to 60 degrees
+  either side instead of turning the legs, so the breath can sweep across
+  a crowd while the legs keep their course; let go and the head eases back
+  to centre. **X** tapped is a pounce, like a dog clearing a hurdle: a short
   crouch, then a leap about 2.4 m high and 9.6 m (1.5 body lengths)
   forward that cannot be steered, front legs reaching ahead, hind legs
   pushing off behind then tucking, jaws opening as it falls; landing is a
@@ -174,6 +177,8 @@ finish yet.
   draw part.
 - test_turn: a U-turn, with each spine joint's worst
   bend measured; fails if the tail's first joint bends as much as its tip.
+  Then O with right held must twist the neck fully without moving the
+  heading, and the neck must come back to centre once let go.
 
 Every other test cart (gait, swarm, burn, blocks, fire, slam, turn,
 boot, tour, pounce)

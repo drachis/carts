@@ -21,7 +21,7 @@ function update_breath(dragon,breath)
   local x,y,z=mouth_of(dragon)
   if dragon.age%breath_sound_every==0 then sfx(breath.sound,3) end
   for number=1,breath.rate do
-   local angle=dragon.heading+(rnd(2)-1)*breath.spread
+   local angle=dragon.look+(rnd(2)-1)*breath.spread
    local speed=breath.speed*(0.8+rnd(0.4))
    add_puff(breath,x,y,z,
     cos(angle)*speed+cos(dragon.heading)*dragon.speed,

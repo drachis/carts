@@ -1,6 +1,6 @@
 function new_dragon(x,z,heading)
- local dragon=parse_record("speed=0,wings=0,flap=0,wings_held=0,jaw=0,bob=0,age=0,charge=0,lunge=0,crouch=0,hurt=0,hop=0,vy=0,throttle=0,pitch=0,cycle=0",",",
-  {x=x,z=z,heading=heading,hp=dragon_hp,spine={},legs={}})
+ local dragon=parse_record("speed=0,wings=0,flap=0,wings_held=0,jaw=0,bob=0,age=0,charge=0,lunge=0,crouch=0,hurt=0,hop=0,vy=0,throttle=0,pitch=0,cycle=0,aim=0",",",
+  {x=x,z=z,heading=heading,look=heading,hp=dragon_hp,spine={},legs={}})
  local back_x,back_z=-cos(heading),-sin(heading)
  for number=1,tail_nodes+1 do
   local gap=hips_gap+(number-1)*tail_gap
@@ -60,7 +60,13 @@ function update_dragon(dragon,input)
   end
  end
  dragon.dashing=dragon.charge>=dash_hold
- dragon.heading-=move_x*(flying and 0 or dragon.breathing and breath_turn or dragon.dashing and dash_turn or turn_rate)
+ if dragon.breathing then
+  dragon.aim=mid(-twist_max,dragon.aim-move_x*twist_rate,twist_max)
+ else
+  dragon.heading-=move_x*(flying and 0 or dragon.dashing and dash_turn or turn_rate)
+  dragon.aim*=twist_return
+ end
+ dragon.look=dragon.heading+dragon.aim
  dragon.throttle=mid(-throttle_reverse,dragon.throttle-move_z*throttle_rate,1)
  local top=dragon.throttle*run_max*(dragon.breathing and breath_walk or 1)
  if dragon.dashing then
@@ -218,9 +224,9 @@ end
 
 function head_of(dragon)
  local forward=head_forward+dragon.jaw*0.3+dragon.crouch*0.5+dragon.hop*0.6
- return dragon.x+cos(dragon.heading)*forward,
+ return dragon.x+cos(dragon.look)*forward,
   head_y+dragon.bob*1.5+dragon.pitch*1.5-dragon.jaw*head_drop,
-  dragon.z+sin(dragon.heading)*forward
+  dragon.z+sin(dragon.look)*forward
 end
 
 function body_of(dragon)
@@ -231,5 +237,5 @@ end
 
 function mouth_of(dragon)
  local x,y,z=head_of(dragon)
- return x+cos(dragon.heading)*0.8,y-0.2,z+sin(dragon.heading)*0.8
+ return x+cos(dragon.look)*0.8,y-0.2,z+sin(dragon.look)*0.8
 end

@@ -37,6 +37,12 @@ function turn_frame()
   if bends[2]>=bends[#bends] then
    printh("error: the tail's first joint bent as much as its tip")
   end
+  local heading=dragon.heading
+  for frame=1,40 do update_dragon(dragon,18) end
+  printh("measure twist: aim "..dragon.aim.." heading moved "..dragon.heading-heading)
+  if dragon.heading!=heading or dragon.aim>-twist_max+0.01 then printh("error: breathing with right held did not twist the neck alone") end
+  for frame=1,60 do update_dragon(dragon,0) end
+  if abs(dragon.aim)>0.01 then printh("error: the neck did not come back to centre: "..dragon.aim) end
   printh("ok turn")
   extcmd("shutdown")
  end
