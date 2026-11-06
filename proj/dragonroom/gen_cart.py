@@ -197,6 +197,7 @@ SOUNDS = [
     (2, [(50, 1, 4, 2), (52, 1, 5, 2), (48, 1, 4, 2), (40, 1, 3, 1), (30, 1, 2, 5)]),  # 8 a scream
     (2, [(40, 6, 5, 0), (34, 1, 4, 3), (0, 0, 0, 0)]),                  # 9 a sword strikes the dragon
     (2, [(28, NOISE, 6, 0), (20, 4, 5, 3), (0, 0, 0, 0)]),             # 10 the lunge's snap
+    (4, [(44, NOISE, 3, 4), (40, NOISE, 4, 0), (36, NOISE, 3, 0), (32, NOISE, 2, 5)]),   # 11 overheating: a hiss of steam
 ]
 # a pattern is "FF AABBCCDD": flags (1 loop start, 2 loop end), then the
 # sfx on each of four channels, 0x40 and over meaning silent

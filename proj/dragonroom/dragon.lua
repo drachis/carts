@@ -1,5 +1,5 @@
 function new_dragon(x,z,heading)
- local dragon=parse_record("speed=0,wings=0,flap=0,wings_held=0,jaw=0,bob=0,age=0,charge=0,lunge=0,crouch=0,hurt=0,hop=0,vy=0,throttle=0,pitch=0,cycle=0,aim=0",",",
+ local dragon=parse_record("speed=0,wings=0,flap=0,wings_held=0,jaw=0,bob=0,age=0,charge=0,lunge=0,crouch=0,hurt=0,hop=0,vy=0,throttle=0,pitch=0,cycle=0,aim=0,heat=0,overheat=0",",",
   {x=x,z=z,heading=heading,look=heading,hp=dragon_hp,spine={},legs={}})
  local back_x,back_z=-cos(heading),-sin(heading)
  for number=1,tail_nodes+1 do
@@ -36,6 +36,11 @@ function update_dragon(dragon,input)
  local move_x,move_z=(input>>1&1)-(input&1),(input>>3&1)-(input>>2&1)
  dragon.age+=1
  dragon.hurt=max(dragon.hurt-1,0)
+ if dragon.overheat>0 then
+  dragon.overheat-=1
+  input&=15
+  add_puff(breaths.smoke,dragon.x,chest_y+1,dragon.z,0,0.1,0)
+ end
  dragon.breathing=input&16>0
  if input&32>0 then
   dragon.charge+=1
@@ -68,7 +73,7 @@ function update_dragon(dragon,input)
  end
  dragon.look=dragon.heading+dragon.aim
  dragon.throttle=mid(-throttle_reverse,dragon.throttle-move_z*throttle_rate,1)
- local top=dragon.throttle*run_max*(dragon.breathing and breath_walk or 1)
+ local top=dragon.overheat>0 and 0 or dragon.throttle*run_max*(dragon.breathing and breath_walk or 1)
  if dragon.dashing then
   top=dash_max
   dragon.wings_held=2
@@ -85,6 +90,12 @@ function update_dragon(dragon,input)
  dragon.z=mid(plane_margin,dragon.z+sin(dragon.heading)*dragon.speed,edge)
  follow_spine(dragon)
  step_legs(dragon)
+ dragon.heat=max(0,dragon.heat+(dragon.breathing and breath.heat or 0)+(dragon.dashing and dash_heat or 0)-cool_rate-dragon.wings*wing_vent)
+ if dragon.heat>=1 then
+  dragon.heat,dragon.overheat=overheat_rest,overheat_frames
+  sfx(hiss_sound)
+ end
+ if dragon.heat>vent_at then dragon.wings_held=2 end
  dragon.wings_held=max(dragon.wings_held-1,0)
  local spread=dragon.wings_held>0 and (dragon.dashing and dash_wings or 1) or 0
  dragon.wings+=mid(-wing_speed,spread-dragon.wings,wing_speed)

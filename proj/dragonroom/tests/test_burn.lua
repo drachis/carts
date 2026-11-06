@@ -90,10 +90,30 @@ local function overrun()
  if not restarted then printh("error: the scene did not restart after the horde won") end
 end
 
+local function overheat()
+ fresh(1)
+ local vented,hot_at,locked
+ play(200,16,function(frame)
+  if dragon.wings>0.5 and not vented then vented=frame end
+  if dragon.overheat>0 and not hot_at then hot_at=frame end
+  if dragon.overheat>1 and dragon.overheat<overheat_frames and dragon.breathing then locked=true end
+ end)
+ printh("measure fire nonstop: wings open at "..tostr(vented)..", overheated at "..tostr(hot_at))
+ if not hot_at then printh("error: breathing fire nonstop never overheated") end
+ if not vented or not hot_at or vented>=hot_at then printh("error: the wings did not open to vent before overheating") end
+ if locked then printh("error: the dragon breathed while overheated") end
+ dragon.heat,dragon.overheat=0.999,0
+ play(1,16)
+ if dragon.overheat==0 then printh("error: full heat did not overheat") end
+ play(overheat_frames+1,16)
+ if not dragon.breathing then printh("error: the dragon could not breathe after cooling") end
+end
+
 function _update()
  run_frame(function()
   for colour=1,#dragon_colours do burn(colour) end
   crushed()
+  overheat()
   overrun()
   printh("ok burn")
   extcmd("shutdown")

@@ -43,7 +43,7 @@ finish yet.
 | Sprites 96-107 and 112-123 | corpses by cause, 16x16: charred, lightning skeleton, poisoned, frozen in ice, acid puddle, crushed |
 | Map, flags | nothing |
 | sfx 0-4 | the five breaths (fire, lightning, poison, frost, acid), noise, retriggered while breathing |
-| sfx 5-10 | a footstep, a wing beat, a block breaking, a scream, a blow on the dragon, the pounce's snap |
+| sfx 5-11 | a footstep, a wing beat, a block breaking, a scream, a blow on the dragon, the pounce's snap, overheating's hiss |
 | `cartdata` | nothing |
 
 ## The game
@@ -107,6 +107,13 @@ finish yet.
   frozen standing in a block of ice, a puddle of acid with bones in it,
   flattened, or thrown. The fallen are replaced eight seconds later,
   16 m from the dragon.
+- **Heat:** breathing builds heat (lightning hottest, then fire and acid,
+  poison and frost cool), and so do dashing and the slam. It vents
+  slowly, faster with the wings open, and past 60% the wings open by
+  themselves. At 100% the dragon overheats: for two seconds it cannot
+  breathe, dash or pounce, it coasts to a stop and steam rises off it,
+  with a hiss; then it comes back at half heat. Fire held nonstop
+  overheats in under four seconds.
 - **Health:** the dragon has 100; a blow makes it flash white. At 0 "the
   horde wins" and the scene restarts.
 - **O** breathes: the jaw opens and the head lowers, and it walks more
@@ -126,8 +133,9 @@ finish yet.
 - **Camera:** eases after the dragon and leads where it faces.
 - **Pause menu:** change colour (back to the picker), restart. (Dustroom's
   input replay was cut to pay for throttle, twist and heat.)
-- **HUD:** mode and frame, the breath, the dragon's position and the CPU
-  used; at the bottom the buttons.
+- **HUD:** the breath and the throttle; the heat gauge (orange, red past
+  the venting point, flashing white when overheated) over the health
+  bar (green); at the bottom the buttons.
 
 ## Tests
 
@@ -166,8 +174,10 @@ finish yet.
 - test_burn: each breath must fell some of six in front of it, and fire
   and lightning must set them burning, and each must leave its own corpse
   (dumps corpse_<breath>); a foot must crush flat; at 0 health the
-  scene must restart. (Split from test_swarm: the game and both together
-  pass 8192 tokens.)
+  scene must restart; fire held nonstop must open the wings to vent, then
+  overheat, must not breathe while overheated and must breathe again
+  after. (Split from test_swarm: the game and both together pass 8192
+  tokens.)
 - tests/golden.p8 (not in the suite): the whole game through the picker
   and a scripted run for each colour, 2565 frames, one line a frame of
   state and a screen checksum; `py golden_compare.py compare --run "py

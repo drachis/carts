@@ -114,11 +114,13 @@ function _draw()
   print("pick your dragon",33,2,7)
  else
   rectfill(0,0,127,14,0)
-  print(breath.name,1,1,7)
+  print(breath.name.."  "..flr(dragon.throttle*100).."%",1,1,7)
+  rect(86,2,127,6,5)
+  rectfill(87,3,87+39*dragon.heat,5,dragon.overheat>0 and dragon.age%4<2 and 7 or dragon.heat>vent_at and 8 or 9)
   rect(86,9,127,13,5)
-  rectfill(87,10,87+39*dragon.hp/dragon_hp,12,8)
+  rectfill(87,10,87+39*dragon.hp/dragon_hp,12,11)
   if dragon.hp<=0 then print("\#0the horde wins",36,60,8) end
   rectfill(0,120,127,127,0)
-  print("🅾️ breathe  ❎ lunge, hold: dash",0,121,6)
+  print("⬆️⬇️ throttle 🅾️ fire ❎ leap",6,121,6)
  end
 end

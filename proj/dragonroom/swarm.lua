@@ -42,6 +42,7 @@ end
 
 function slam(dragon)
  impact(slam_impact)
+ dragon.heat+=slam_heat
  sfx(collapse_sound)
  dragon.speed*=slam_stop
  for angle=0,1,1/16 do
