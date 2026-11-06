@@ -15,6 +15,7 @@ Read only the file for the module you are changing.
 | [notes/breath.md](notes/breath.md) | breath puffs, ground marks, their drawing |
 | [notes/blocks.md](notes/blocks.md) | block buildings: wood and stone, burning, knocking, falling, breaking, drawing |
 | [notes/swarm.md](notes/swarm.md) | the swarm: marching, mobbing, flying, burning, crushing, the dragon's health, drawing |
+| [notes/sheep.md](notes/sheep.md) | the sheep: grazing, bolting, being eaten to heal |
 | [notes/main.md](notes/main.md) | picker, play and replay, input, HUD |
 
 **Format.** Each note is headed

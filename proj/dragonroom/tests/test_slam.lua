@@ -59,10 +59,28 @@ local function slam_cottage()
   if moved==0 then printh("error: the slam beside the cottage moved nothing") end
 end
 
+local function sheep()
+ fresh(25,25,0)
+ dragon.hp=50
+ local lamb=flock[1]
+ play(10,16,function()
+  local x,_,z=mouth_of(dragon)
+  if dragon.hp==50 then lamb.x,lamb.z=x,z end
+ end)
+ printh("measure eating a sheep: health 50 to "..dragon.hp)
+ if dragon.hp<=50 then printh("error: eating a sheep did not heal") end
+ lamb.x,lamb.z=dragon.x,dragon.z+3
+ play(30)
+ local away=dist(lamb.x,lamb.z,dragon.x,dragon.z)
+ printh("measure a scared sheep ran to "..away.."m")
+ if away<=3 then printh("error: the sheep did not run from the dragon") end
+end
+
 function _update()
  run_frame(function()
   slam_crowd()
   slam_cottage()
+  sheep()
   printh("ok slam")
   extcmd("shutdown")
  end)

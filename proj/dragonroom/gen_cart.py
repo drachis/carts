@@ -155,6 +155,18 @@ SPRITES[74] = turned(lines(FLAIL_SPREAD), 2)
 ATTACK = [row.ljust(16, ".") for row in lines(SOLDIER_THRUST) + lines(LEGS_APART)]
 ATTACK[6] = "1cc7ccf44444447."
 SPRITES[76] = "\n".join(ATTACK)
+
+# a sheep, 8x8 facing right, and its other step
+SHEEP_BODY = """
+........
+..6776..
+.7777776
+777777f5
+7777777.
+.777777.
+"""
+SPRITES[78] = SHEEP_BODY.strip() + "\n.5.5.5..\n........"
+SPRITES[79] = SHEEP_BODY.strip() + "\n..5.5.5.\n........"
 # sprite number -> flag byte (1 is flag 0, 2 is flag 1, ...)
 FLAGS = {}
 

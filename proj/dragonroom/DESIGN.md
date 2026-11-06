@@ -105,6 +105,9 @@ finish yet.
   killed him: charred, flattened, or thrown. The fallen are replaced eight seconds later at
   the barracks (the long hall); once it is smashed or burnt down, they
   stay down.
+- **Sheep:** eight graze in a pasture south-west of the start and bolt
+  from the dragon; snapping one up with the jaws open (breathing, or
+  coming down from a pounce) heals 15. Another wanders back in.
 - **Heat:** breathing builds heat, and so do dashing and the slam. It vents
   slowly, faster with the wings open, and past 60% the wings open by
   themselves. At 100% the dragon overheats: for two seconds it cannot

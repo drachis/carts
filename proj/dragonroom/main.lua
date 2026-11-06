@@ -6,6 +6,7 @@ function start_play()
  reset_blocks()
  srand(0)
  reset_swarm()
+ reset_sheep()
  shock=nil
  hitstop,shake,menu_held,title=0,0,btn()
 end
@@ -43,6 +44,7 @@ function _update()
  update_breath(dragon,breath)
  update_blocks(dragon)
  update_swarm(dragon)
+ update_sheep(dragon)
  update_shock()
  if dragon.hp<=0 then
   fallen=(fallen or fall_banner)-1
@@ -72,6 +74,7 @@ function _draw()
  add_dragon(dragon)
  add_blocks()
  if not title then add_soldiers() end
+ add_sheep()
  draw_puffs(false)
  draw_items()
  draw_puffs(true)
