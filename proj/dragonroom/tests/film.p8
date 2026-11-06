@@ -2,7 +2,7 @@ pico-8 cartridge // http://www.pico-8.com
 version 42
 __lua__
 log_name="film"
-film_script="50:16:0|100:16:10"
+film_script="45:4:0|30:0:2"
 #include ../data.lua
 #include ../view.lua
 #include ../dragon.lua

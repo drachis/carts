@@ -2,7 +2,7 @@ function sfx() end
 music=sfx
 
 local walks={
- {"straight",4,60},{"cruise",0,40},{"slow",8,34},{"stop",0,60},{"pivot",1,100},
+ {"straight",4,60},{"cruise",0,40},{"slow",8,33},{"stop",0,60},{"pivot",1,100},
  {"trot",4,10},{"turn round",1,120},{"slow",8,12},{"stop",0,60},
  {"dash",32,60},{"dash turn",33,40},{"stop",0,45},{"lunge",32,3},{"after lunge",0,40},
 }
