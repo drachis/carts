@@ -42,7 +42,7 @@ finish yet.
 | Sprites 96-107 and 112-123 | corpses by cause, 16x16: charred, lightning skeleton, poisoned, frozen in ice, acid puddle, crushed |
 | Map, flags | nothing |
 | sfx 0-4 | the five breaths (fire, lightning, poison, frost, acid), noise, retriggered while breathing |
-| sfx 5-10 | a footstep, a wing beat, a block breaking, a scream, a blow on the dragon, the lunge's snap |
+| sfx 5-10 | a footstep, a wing beat, a block breaking, a scream, a blow on the dragon, the pounce's snap |
 | `cartdata` | nothing |
 
 ## The game
@@ -77,7 +77,7 @@ finish yet.
 - **Buildings** are stacked boxes of wood or stone, turned so two sides
   show: a wooden cottage (walls and a roof) at (17, 7), a stone tower of
   twelve blocks and a cap at (7, 7), a low stone wall at (18, 18). Walking
-  into them is blocked, and breath stops at their walls. A dash or lunge
+  into them is blocked, and breath stops at their walls. A dash
   knocks blocks flying with the dragon's momentum, spinning; the dragon
   loses speed by their mass, so stone stops it dead where wood only slows
   it, with an impact to match, and a wooden wall hit hard enough breaks
@@ -89,7 +89,7 @@ finish yet.
   marks it; frost puts fires out. Flying blocks knock soldiers over.
 - **The swarm:** 36 soldiers march in from the plane's edges and mob the
   dragon, each keeping his own distance on a ring round it, and jab at it.
-  A dash or lunge through them throws them flying, tumbling, and a thrown
+  A dash through them throws them flying, tumbling, and a thrown
   body knocks down whoever it lands among; each hit freezes the frame for
   a moment, shakes the view side to side and costs the dragon a little
   speed. Walking only shoves them aside. Fire and lightning set them
@@ -103,8 +103,12 @@ finish yet.
 - **Health:** the dragon has 100; a blow makes it flash white. At 0 "the
   horde wins" and the scene restarts.
 - **O** breathes: the jaw opens and the head lowers, and it walks and turns
-  more slowly. **X** tapped is a lunge: a crouched burst of about 4 m
-  with the head darting forward and the jaws snapping. **X** held is a
+  more slowly. **X** tapped is a pounce: a short crouch, then a leap about
+  1.4 m high and 6 m forward that cannot be steered, front legs reaching,
+  jaws opening as it falls, and a body slam on landing: the frame
+  freezes and shakes, a ring of dust bursts out, a soldier underneath is
+  crushed and the others nearby are thrown outward, and low blocks are
+  jolted (wood near it breaks, towers lose their footing). **X** held is a
   dash: low, at more than twice walking speed, steering stiffly, wings half
   open; let go, it brakes but slides a little. The wings have no button.
 - **Camera:** eases after the dragon and leads where it faces.
@@ -124,7 +128,7 @@ finish yet.
   Fails on any frame over 90% CPU (ignoring the frames after a screen
   dump, which read double). Dumps the picker for each colour and each
   breath.
-- test_gait: walks, stops, turns back, goes diagonally, pivots, turns, dashes, dash-turns and lunges, and turns
+- test_gait: walks, stops, turns back, goes diagonally, pivots, turns, dashes, dash-turns and pounces, and turns
   round, and fails if a planted foot moves, both pairs of feet are up at
   once, a leg is stretched past its bones, the dragon leaves the plane,
   the feet are not back at rest after stopping, a straight walk takes too
@@ -133,10 +137,15 @@ finish yet.
   update and frame CPU, the puffs and marks alive; fails over 90%.
 - test_blocks: the buildings must stand untouched for five seconds; a
   dash into the cottage must move blocks and break wood into debris; a
-  dash into the tower must stop the dragon harder than wood; fire must
-  spread through the cottage and burn it down in twenty seconds; acid must
-  eat stone more than three times as fast as fire; walking into the tower
-  must not knock it or enter it. Dumps both dashes, the fire and the ruin.
+  dash into the tower must stop the dragon harder than wood; walking into
+  the tower must not knock it or enter it. Dumps both dashes.
+- test_fire: fire must spread through the cottage and burn it down in
+  twenty seconds; acid must eat stone more than three times as fast as
+  fire. Dumps the fire and the ruin. (Split from test_blocks to fit.)
+- test_pounce: the pounce must rise a metre, carry three, keep the legs
+  within their bones and come down; the slam must throw soldiers, freeze
+  frames and crush the one underneath; a slam beside the cottage must
+  move blocks. Films the wind-up, the flight and the landing.
 - test_swarm: the swarm must gather round and wound the dragon; a dash
   through a column of ten must fling at least eight and freeze frames;
   walking into them must throw no one; a thrown body must knock another

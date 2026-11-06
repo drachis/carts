@@ -40,9 +40,34 @@ function hurt_dragon(dragon,amount)
  sfx(hit_sound)
 end
 
+function slam(dragon)
+ impact(slam_impact)
+ sfx(collapse_sound)
+ dragon.speed*=slam_stop
+ for angle=0,1,1/16 do
+  add_puff(breaths.dust,dragon.x+cos(angle)*2,0.3,dragon.z+sin(angle)*2,cos(angle)*slam_dust,0.03,sin(angle)*slam_dust)
+ end
+ for soldier in all(soldiers) do
+  local distance=dist(soldier.x,soldier.z,dragon.x,dragon.z)
+  if soldier.state and soldier.state!="dead" and distance<slam_radius then
+   if distance<chest_r then
+    fell_soldier(soldier,crush_corpse)
+   else
+    local push=(1-distance/slam_radius)*slam_throw/distance
+    throw_soldier(soldier,(soldier.x-dragon.x)*push,(soldier.z-dragon.z)*push)
+   end
+  end
+ end
+ for block in all(blocks) do
+  if block.y<1 and dist(block.x,block.z,dragon.x,dragon.z)<slam_radius+block.radius then
+   knock_block(block,0,slam_throw/block.kind.mass,0)
+  end
+ end
+end
+
 function update_swarm(dragon)
  local body=body_of(dragon)
- local charging=dragon.speed>swarm_knock_speed
+ local charging=dragon.speed>swarm_knock_speed and dragon.hop<=0
  for soldier in all(soldiers) do
   local state=soldier.state
   if state=="dead" then

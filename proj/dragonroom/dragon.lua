@@ -1,5 +1,5 @@
 function new_dragon(x,z,heading)
- local dragon=parse_record("speed=0,wings=0,flap=0,wings_held=0,jaw=0,bob=0,age=0,charge=0,lunge=0,crouch=0,hurt=0",",",
+ local dragon=parse_record("speed=0,wings=0,flap=0,wings_held=0,jaw=0,bob=0,age=0,charge=0,lunge=0,crouch=0,hurt=0,hop=0,vy=0",",",
   {x=x,z=z,heading=heading,hp=dragon_hp,spine={},legs={}})
  local back_x,back_z=-cos(heading),-sin(heading)
  for number=1,tail_nodes+1 do
@@ -40,15 +40,27 @@ function update_dragon(dragon,input)
  if input&32>0 then
   dragon.charge+=1
  elseif dragon.charge>0 then
-  if dragon.charge<dash_hold then
-   dragon.lunge,dragon.speed=lunge_frames,max(dragon.speed,lunge_speed)
-   sfx(lunge_sound)
-  end
+  if dragon.charge<dash_hold and dragon.hop<=0 then dragon.lunge=pounce_windup end
   dragon.charge=0
  end
- dragon.lunge=max(dragon.lunge-1,0)
+ if dragon.lunge>0 then
+  dragon.lunge-=1
+  if dragon.lunge==0 then
+   dragon.vy,dragon.speed=pounce_lift,pounce_speed
+   sfx(lunge_sound)
+  end
+ end
+ local flying=dragon.hop>0 or dragon.vy>0
+ if flying then
+  dragon.hop+=dragon.vy
+  dragon.vy-=pounce_gravity
+  if dragon.hop<=0 then
+   dragon.hop,dragon.vy=0,0
+   slam(dragon)
+  end
+ end
  dragon.dashing=dragon.charge>=dash_hold
- local turn,top=dragon.breathing and breath_turn or dragon.dashing and dash_turn or turn_rate,0
+ local turn,top=flying and 0 or dragon.breathing and breath_turn or dragon.dashing and dash_turn or turn_rate,0
  if move_x!=0 or move_z!=0 then
   local off=(atan2(move_x,move_z)-dragon.heading+0.5)%1-0.5
   dragon.heading+=mid(-turn,off,turn)
@@ -58,7 +70,7 @@ function update_dragon(dragon,input)
   top=dash_max
   dragon.wings_held=2
  end
- if dragon.lunge>0 then top=lunge_speed end
+ if flying then top=dragon.speed end
  if dragon.speed>top then
   dragon.speed+=(top-dragon.speed)*dash_brake
  else
@@ -76,8 +88,7 @@ function update_dragon(dragon,input)
  local flap=dragon.flap+flap_speed*dragon.wings
  if flap>=1 then sfx(flap_sound) end
  dragon.flap=flap%1
- local bite=dragon.lunge>lunge_frames/2
- dragon.jaw+=(((dragon.breathing or bite) and 1 or 0)-dragon.jaw)/2.5
+ dragon.jaw+=(((dragon.breathing or dragon.vy<0) and 1 or 0)-dragon.jaw)/2.5
 end
 
 function follow_spine(dragon)
@@ -99,6 +110,15 @@ function follow_spine(dragon)
 end
 
 function step_legs(dragon)
+ if dragon.hop>0 then
+  for leg in all(dragon.legs) do
+   local x,z=rest_of(dragon,leg)
+   local reach=leg.front and pounce_reach or -pounce_reach/2
+   leg.x,leg.z,leg.lift,leg.step=x+cos(dragon.heading)*reach,z+sin(dragon.heading)*reach,dragon.hop,0
+  end
+  dragon.bob=dragon.hop-dragon.crouch*crouch_drop
+  return
+ end
  local lifted,moving={0,0},dragon.speed>0.01
  local frames=max(3,flr(step_frames*walk_max/max(dragon.speed,walk_max)+0.5))
  for leg in all(dragon.legs) do
@@ -169,7 +189,7 @@ function knee_of(dragon,leg)
 end
 
 function head_of(dragon)
- local forward=head_forward+dragon.jaw*0.3+dragon.crouch*0.5-sin(dragon.lunge/lunge_frames/2)*lunge_reach
+ local forward=head_forward+dragon.jaw*0.3+dragon.crouch*0.5+dragon.hop*pounce_reach
  return dragon.x+cos(dragon.heading)*forward,
   head_y+dragon.bob*1.5-dragon.jaw*head_drop,
   dragon.z+sin(dragon.heading)*forward

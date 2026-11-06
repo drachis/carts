@@ -48,14 +48,11 @@ local function burn(colour)
  local burning,frames=0
  play(120,16,function(frame)
   burning=max(burning,count("burning"))
-  for cell,heat in pairs(heat_at) do hottest=max(hottest or 0,heat) end
-  for soldier in all(soldiers) do if soldier.state=="march" then lowest=min(lowest or 99,soldier.hp) end end
   if not frames and count("dead")>#soldiers-6 then frames=frame end
   if colour==1 and frame==25 then game_draw() dump_screen("swarm_burning") end
  end)
  printh("measure "..breath.name.." on six: first fell at "..tostr(frames)..", "..burning.." burning at once, "
-  ..(count("dead")-(#soldiers-6)).." fell, hottest cell "..tostr(hottest)..", lowest hp "..tostr(lowest))
- hottest,lowest=nil,nil
+  ..(count("dead")-(#soldiers-6)).." fell")
  if not frames then printh("error: "..breath.name.." felled no one") end
  if breath.ignites>0 and burning==0 then printh("error: "..breath.name.." set no one burning") end
  for at=1,6 do

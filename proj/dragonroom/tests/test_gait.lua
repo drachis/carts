@@ -8,7 +8,7 @@ local walks={
 }
 
 local function check_walk(name,input,frames)
- local slips,stretch,both,steps,lowest,highest=0,0,0,0,99,0
+ local slips,stretch,both,steps=0,0,0,0
  if name=="dash" or name=="lunge" then start_play() end
  local start_x,start_z=dragon.x,dragon.z
  for frame=1,frames do
@@ -18,24 +18,20 @@ local function check_walk(name,input,frames)
   local lifted={0,0}
   for number,leg in ipairs(dragon.legs) do
    local was=before[number]
-   if was[3]==0 and leg.step==0 and (leg.x!=was[1] or leg.z!=was[2]) then slips+=1 end
+   if was[3]==0 and leg.step==0 and dragon.hop<=0 and (leg.x!=was[1] or leg.z!=was[2]) then slips+=1 end
    if was[3]==0 and leg.step>0 then steps+=1 end
    if leg.step>0 then lifted[leg.group]+=1 end
    local _,_,_,length=knee_of(dragon,leg)
    stretch=max(stretch,length/(2*leg_bone))
-   lowest=min(lowest,length/(2*leg_bone))
   end
   if lifted[1]>0 and lifted[2]>0 then both+=1 end
-  local _,head_y=head_of(dragon)
-  highest=max(highest,head_y+head_r)
   if dragon.x<plane_margin or dragon.x>plane_size-plane_margin
    or dragon.z<plane_margin or dragon.z>plane_size-plane_margin then
    printh("error: "..name.." left the plane at "..dragon.x..","..dragon.z)
   end
  end
  local travelled=dist(start_x,start_z,dragon.x,dragon.z)
- printh("measure "..name..": travelled "..flr(travelled*10)/10 .."m, "..steps.." foot lifts, leg reach "
-  ..flr(lowest*100).."% to "..flr(stretch*100).."%, head top "..flr(highest*100)/100 .."m")
+ printh("measure "..name..": travelled "..flr(travelled*10)/10 .."m, "..steps.." foot lifts, legs to "..flr(stretch*100).."%")
  if slips>0 then printh("error: "..name..": planted feet slid "..slips.." times") end
  if both>0 then printh("error: "..name..": both pairs of feet off the ground for "..both.." frames") end
  if stretch>1 then printh("error: "..name..": a leg was stretched to "..stretch.." of its length") end

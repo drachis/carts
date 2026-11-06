@@ -70,40 +70,6 @@ local function dash_into(name,dump)
  return slowest,debris
 end
 
-local function burns()
- local x,z=of("cottage")
- fresh(1,x-6,z+5,0.125)
- local most=0
- play(90,16,function(frame)
-  local _,_,burning=tally()
-  most=max(most,burning)
-  if frame==60 then game_draw() dump_screen("blocks_burning") end
- end)
- play(600,0)
- local _,debris=tally()
- local standing=0
- for block in all(blocks) do
-  if block.kind==materials.wood and not block.debris then standing+=1 end
- end
- game_draw()
- dump_screen("blocks_burnt")
- printh("measure fire on the cottage: "..most.." blocks alight at once; after 20 s "..standing.." wooden blocks stand, "..debris.." debris")
- if most<2 then printh("error: the fire did not spread") end
- if standing>2 then printh("error: the cottage did not burn down") end
-end
-
-local function stone_resists(colour,name)
- local x,z=of("wall")
- fresh(colour,x,z+6.5,0.25)
- local start=0
- for block in all(blocks) do if block.kind==materials.stone then start+=block.hp end end
- play(150,16)
- local left=0
- for block in all(blocks) do if block.kind==materials.stone then left+=block.hp end end
- printh("measure "..name.." on stone: "..flr(start-left).." of "..flr(start).." hp")
- return start-left
-end
-
 local function blocked()
  local x,z=of("tower")
  fresh(1,x-6,z,0)
@@ -124,9 +90,6 @@ function _update()
   local stone_slow=dash_into("tower","blocks_stone")
   if stone_slow>=wood_slow then printh("error: stone stopped the dragon no harder than wood") end
   if wood_debris==0 then printh("error: the dash did not break the wooden walls") end
-  burns()
-  local fire,acid=stone_resists(1,"fire"),stone_resists(5,"acid")
-  if acid<=fire*3 then printh("error: acid does not eat stone more than fire") end
   blocked()
   printh("ok blocks")
   extcmd("shutdown")

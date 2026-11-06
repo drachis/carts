@@ -1,16 +1,7 @@
-local held,was={},{}
-function btn(i)
- if i then return held[i] or false end
- local mask=0
- for b=0,5 do if held[b] then mask|=1<<b end end
- return mask
-end
-function btnp(i)
- if i then return held[i] and not was[i] end
- local mask=0
- for b=0,5 do if held[b] and not was[b] then mask|=1<<b end end
- return mask
-end
+local held,was=0,0
+function btn() return held end
+function btnp() return held&~was end
+local function hold(button) held|=1<<button end
 function sfx() end
 music=sfx
 
@@ -29,7 +20,7 @@ local function expect_mode(wanted)
 end
 
 local function press(button,from,to)
- if n>=from and n<to then held[button]=true end
+ if n>=from and n<to then hold(button) end
 end
 
 function _draw() end
@@ -44,19 +35,18 @@ local walk={
 
 function boot_frame()
  n+=1
- for b=0,5 do was[b]=held[b] end
- held={}
+ was,held=held,0
  if n<=200 then
-  if n%40==20 then held[1]=true end
+  if n%40==20 then hold(1) end
   if n==15 then dump_screen("boot_pick") end
   if n%40==37 then dump_screen("pick_"..colours.name) end
  end
- if n==205 then expect_mode("pick") held[4]=true end
+ if n==205 then expect_mode("pick") hold(4) end
  press(4,205,220)
  if n>=220 and n<480 then
   local t=n-220
   for move in all(walk) do
-   if t>=move[2] and t<move[3] then held[move[1]]=true end
+   if t>=move[2] and t<move[3] then hold(move[1]) end
   end
   press(4,280,350)
   press(5,380,450)
@@ -77,7 +67,7 @@ function boot_frame()
    set_colour(t\30+1)
    reset_breath()
   end
-  if t%30<23 then held[4]=true held[0]=t%60<30 held[3]=true end
+  if t%30<23 then hold(4) hold(3) if t%60<30 then hold(0) end end
   if t%30==20 then dump_screen("breath_"..breath.name) end
  end
  game_update()

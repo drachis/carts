@@ -71,7 +71,7 @@ end
 
 function update_blocks(dragon)
  local body=body_of(dragon)
- local charging=dragon.speed>swarm_knock_speed
+ local charging=dragon.speed>swarm_knock_speed and dragon.hop<=0
  if relayout then
   block_at,relayout={}
   for block in all(blocks) do
