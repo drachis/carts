@@ -19,23 +19,12 @@ function start_play(next_mode)
  reset_swarm()
  shock=nil
  hitstop,shake=0,0
- mode,frame,menu_held=next_mode or "play",0,btn()
- if mode=="play" then recording={} end
+ mode,menu_held=next_mode or "play",btn()
 end
 
 function next_input()
- frame+=1
  menu_held&=btn()
- if mode=="replay" then
-  if frame>#recording or btn()&~menu_held>0 then
-   start_play()
-   return 0
-  end
-  return recording[frame]
- end
- local input=btn()&~menu_held
- if #recording<replay_max then add(recording,input) end
- return input
+ return btn()&~menu_held
 end
 
 function update_pick()
@@ -59,10 +48,8 @@ end
 
 function _init()
  set_colour(1)
- recording={}
  menuitem(1,"change colour",start_pick)
- menuitem(2,"replay run",function() if #recording>0 then start_play("replay") end end)
- menuitem(3,"restart",function() start_play() end)
+ menuitem(2,"restart",function() start_play() end)
  start_pick()
 end
 
@@ -127,8 +114,7 @@ function _draw()
   print("pick your dragon",33,2,7)
  else
   rectfill(0,0,127,14,0)
-  print(mode.." "..frame.."  "..breath.name,1,1,mode=="replay" and 8 or 7)
-  print("x "..flr(dragon.x*10)/10 .." z "..flr(dragon.z*10)/10 .." cpu "..flr(stat(1)*100).."%",1,8,6)
+  print(breath.name,1,1,7)
   rect(86,9,127,13,5)
   rectfill(87,10,87+39*dragon.hp/dragon_hp,12,8)
   if dragon.hp<=0 then print("\#0the horde wins",36,60,8) end

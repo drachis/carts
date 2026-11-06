@@ -79,7 +79,6 @@ wing_speed=0.12
 flap_speed=0.04
 flap_height=1.4
 wing_show=23
-replay_max=3600
 max_puffs=160
 max_marks=70
 mark_life=300

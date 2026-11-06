@@ -7,7 +7,7 @@ a game around it. The user asked for a dragon in "2.5d / 3d sprites" that
 color and breath weapon type"; the scene is "3/4 view and a 25m x 25m
 plane to explore on"; the user later asked for four times the area, and
 it is 50 m by 50 m. It pulls from dustroom (the tuning record, the
-easing camera with lookahead, recorded-input replays) and witchcap (the
+easing camera with lookahead) and witchcap (the
 hut's planted feet, two-bone knees and solid drawn limbs, turning in 2.5D).
 From the wyrm carts (wyrmfire, wyrmdeep) it takes buildings that burn on
 their own once lit and leave a ruin, made of wood and stone blocks. There is nothing to collect or
@@ -25,7 +25,7 @@ finish yet.
 4. Every tuning value is a named global in data.lua's record; colours and
    breaths are rows of a table. A new colour or breath is a line of data.
 5. The dragon takes one btn() bitmask a frame, and nothing reads the
-   clock; every run starts with `srand(0)`, so a replay is the same inputs
+   clock; every run starts with `srand(0)`, so a run is the same inputs
    and the same dice from the same start and ends on the same spot.
 6. No comments in the Lua; notes in notes/<module>.md (CODE_NOTES.md).
 7. PICO-8 is the only token counter (`py count_tokens.py dragonroom.p8`).
@@ -121,8 +121,8 @@ finish yet.
   dash: low, at more than twice walking speed, steering stiffly, wings half
   open; let go, it brakes but slides a little. The wings have no button.
 - **Camera:** eases after the dragon and leads where it faces.
-- **Pause menu:** change colour (back to the picker), replay run, restart.
-  A replay plays the run since the last start; any fresh press ends it.
+- **Pause menu:** change colour (back to the picker), restart. (Dustroom's
+  input replay was cut to pay for throttle, twist and heat.)
 - **HUD:** mode and frame, the breath, the dragon's position and the CPU
   used; at the bottom the buttons.
 
@@ -133,8 +133,6 @@ finish yet.
 
 - test_boot: the real cart: the picker through all five colours, then
   begin, walk a route, breathe, dash. Dumps the picker for each colour.
-- test_replay: the same route, then its replay, which must end on the
-  live run's spot (split from test_boot to fit).
 - test_tour: each of the five breaths in turn (dumps breath_<name>), a
   draw straight after a restart, and every frame under 90% CPU (ignoring
   the frames after a screen dump, which read double).
@@ -178,7 +176,7 @@ finish yet.
   bend measured; fails if the tail's first joint bends as much as its tip.
 
 Every other test cart (gait, swarm, burn, blocks, fire, slam, turn,
-replay, boot, tour, pounce)
+boot, tour, pounce)
 include tests/no_body.lua instead of body.lua: the dragon's drawing is
 1500 tokens they do not need, and without it they fit beside the game.
 Only test_cpu and tests/golden.p8 include it. tests/film.p8 (not in the
@@ -199,4 +197,3 @@ frames:buttons:dump-every stretches.
   compared with a reference picture.
 - Blocks only turn about the vertical: they spin and fall but never tip.
 - No captain or other kinds of soldier.
-- Replays live only in memory.
