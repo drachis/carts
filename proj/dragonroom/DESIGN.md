@@ -37,8 +37,8 @@ finish yet.
 
 | Where | Holds |
 |---|---|
-| Sprites 64-67 (and 80-83 below) | the soldier, 8x16: two walk frames, a spear thrust, burning |
-| Sprites 68-75 and 84-91 | the soldier tumbling, turned by quarters in 16x16 cells; 70 is the thrown corpse |
+| Sprites 64-67 (and 80-83 below) | the soldier, 8x16: two walk frames, an unused short thrust, burning |
+| Sprites 68-79 and 84-95 | 16x16: thrown spread-eagled (68), the corpse lying (70), thrown curled up (72), thrown upside down (74), the spear attack (76) |
 | Sprites 96-97, 106-107 and 112-113, 122-123 | corpses, 16x16: charred (fire), crushed flat |
 | Map, flags | nothing |
 | sfx 0 | fire's roar, retriggered while breathing (sfx 1-4 are the cut breaths' sounds, unused) |
