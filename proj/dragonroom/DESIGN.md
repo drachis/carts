@@ -92,7 +92,8 @@ finish yet.
   alight; it spreads to touching wood, chars, and falls to charred
   struts. Fire does not harm stone. Flying blocks knock soldiers over.
 - **The swarm:** 36 soldiers march in from just off screen and mob the
-  dragon, each keeping his own distance on a ring round it, and jab at it.
+  dragon, each keeping his own distance on a ring round it and his own
+  2 m of ground, so the mob stands in ranks, and jab at it.
   A dash through them throws them flying, tumbling, and a thrown
   body knocks down whoever it lands among; each hit freezes the frame for
   a moment, shakes the view side to side and costs the dragon a little

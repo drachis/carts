@@ -137,6 +137,7 @@ head_drop=2
 lunge_sound=10
 swarm_count=36
 swarm_spawn=16
+swarm_room=2
 swarm_hp=3
 swarm_speed=0.06
 swarm_ring=3.4

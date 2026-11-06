@@ -34,6 +34,10 @@ function crush_swarm(leg)
  end
 end
 
+function room_of(x,z)
+ return flr(x/swarm_room)+flr(z/swarm_room)*64
+end
+
 function hurt_dragon(dragon,amount)
  dragon.hp=max(dragon.hp-amount,0)
  dragon.hurt=4
@@ -78,6 +82,10 @@ end
 function update_swarm(dragon)
  local body=body_of(dragon)
  local charging=dragon.speed>swarm_knock_speed and dragon.hop<=0
+ local taken={}
+ for soldier in all(soldiers) do
+  if soldier.state and soldier.state!="dead" then taken[room_of(soldier.x,soldier.z)]=soldier end
+ end
  for soldier in all(soldiers) do
   local state=soldier.state
   if state=="dead" then
@@ -122,8 +130,12 @@ function update_swarm(dragon)
     soldier.step_x,soldier.step_z=dx*step,dz*step
     soldier.heading=atan2(dragon.x-soldier.x,dragon.z-soldier.z)
    end
-   soldier.x=mid(0.3,soldier.x+soldier.step_x,plane_size-0.3)
-   soldier.z=mid(0.3,soldier.z+soldier.step_z,plane_size-0.3)
+   local x,z=mid(0.3,soldier.x+soldier.step_x,plane_size-0.3),mid(0.3,soldier.z+soldier.step_z,plane_size-0.3)
+   local room=room_of(x,z)
+   if (taken[room] or soldier)==soldier then
+    taken[room_of(soldier.x,soldier.z)],taken[room]=nil,soldier
+    soldier.x,soldier.z=x,z
+   end
    soldier.walk+=abs(soldier.step_x)+abs(soldier.step_z)
    if dist(soldier.x,soldier.z,dragon.x,dragon.z)<6 then
    for part in all(body) do
