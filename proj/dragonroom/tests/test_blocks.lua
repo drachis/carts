@@ -90,6 +90,10 @@ function _update()
   local stone_slow=dash_into("tower","blocks_stone")
   if stone_slow>=wood_slow then printh("error: stone stopped the dragon no harder than wood") end
   if wood_debris==0 then printh("error: the dash did not break the wooden walls") end
+  local rubble=0
+  for block in all(blocks) do if block.debris and block.kind==materials.stone then rubble+=1 end end
+  printh("measure the tower left "..rubble.." rubble cubes")
+  if rubble==0 then printh("error: dashing into the tower chipped no rubble") end
   blocked()
   printh("ok blocks")
   extcmd("shutdown")

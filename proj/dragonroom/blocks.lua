@@ -31,6 +31,7 @@ end
 
 function knock_block(block,vx,vy,vz)
  block.moving,block.vx,block.vy,block.vz=true,vx,vy,vz
+ if not block.debris then block.hp-=(abs(vx)+abs(vy)+abs(vz))*knock_damage end
  block.spin=rnd(0.04)-0.02
  wake_near(block)
 end

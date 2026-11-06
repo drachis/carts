@@ -108,6 +108,7 @@ fall_banner=60
 max_blocks=70
 block_throw=1.5
 block_drag=0.15
+knock_damage=25
 block_wake=4
 block_awake=30
 dash_hold=6

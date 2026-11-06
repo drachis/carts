@@ -84,8 +84,9 @@ finish yet.
   straight into struts. A block left with nothing under it falls, so
   knocking out a tower's base brings it down. Blocks that land hard
   break: wood into long struts, stone into rubble cubes, which lie where
-  they fall. Damaged stone chips off a cube each time it loses a quarter
-  of its strength, so it crumbles rather than darkening. Fire sets wood
+  they fall. Every knock cracks a block by how hard it was hit; stone
+  chips off a cube each time it loses a quarter of its strength, so it
+  crumbles rather than darkening. Fire sets wood
   alight; it spreads to touching wood, chars, and falls to charred
   struts. Fire does not harm stone. Flying blocks knock soldiers over.
 - **The swarm:** 36 soldiers march in from just off screen and mob the
@@ -145,7 +146,8 @@ finish yet.
   tokens.
 - test_blocks: the buildings must stand untouched for five seconds; a
   dash into the cottage must move blocks and break wood into debris; a
-  dash into the tower must stop the dragon harder than wood; walking into
+  dash into the tower must stop the dragon harder than wood and chip off
+  rubble; walking into
   the tower must not knock it or enter it. Dumps both dashes.
 - test_fire: fire must spread through the cottage and burn it down in
   twenty seconds; fire must not harm stone. Dumps the fire and the ruin. (Split from test_blocks to fit.)
