@@ -10,7 +10,7 @@ end
 function spawn_soldier(soldier)
  local angle=rnd()
  soldier.x,soldier.z=mid(0.5,dragon.x+cos(angle)*swarm_spawn,plane_size-0.5),mid(0.5,dragon.z+sin(angle)*swarm_spawn,plane_size-0.5)
- parse_record("y=0,vy=0,state=march,chill=0,walk=0,swing=0,step_x=0,step_z=0",",",soldier).hp=swarm_hp
+ parse_record("y=0,vy=0,state=march,walk=0,swing=0,step_x=0,step_z=0",",",soldier).hp=swarm_hp
  soldier.clock=flr(rnd(swarm_strike_every))
 end
 
@@ -104,17 +104,13 @@ function update_swarm(dragon)
     local heat=heat_at[cell_of(soldier.x,0,soldier.z)]
     if heat then
      soldier.hp-=heat
-     soldier.chill=max(soldier.chill,breath.chill)
-     if breath.ignites>0 then
-      soldier.state,soldier.clock="burning",swarm_burn_frames
-      sfx(scream_sound)
-     end
+     soldier.state,soldier.clock="burning",swarm_burn_frames
+     sfx(scream_sound)
     end
     if soldier.hp<=0 then fell_soldier(soldier,breath.corpse) end
    end
-   soldier.chill=max(soldier.chill-1,0)
    if (soldier.slot*swarm_count+dragon.age)%swarm_think<1 then
-    local speed,angle,ring=swarm_speed*(soldier.chill>0 and 0.5 or 1),soldier.slot+dragon.age/900,swarm_ring*(0.8+soldier.slot*7%1*0.5)
+    local speed,angle,ring=swarm_speed,soldier.slot+dragon.age/900,swarm_ring*(0.8+soldier.slot*7%1*0.5)
     local to_x,to_z=dragon.x+cos(angle)*ring,dragon.z+sin(angle)*ring
     if soldier.state=="burning" then
      angle=soldier.slot+soldier.clock/40

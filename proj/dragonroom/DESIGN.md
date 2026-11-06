@@ -39,9 +39,9 @@ finish yet.
 |---|---|
 | Sprites 64-67 (and 80-83 below) | the soldier, 8x16: two walk frames, a spear thrust, burning |
 | Sprites 68-75 and 84-91 | the soldier tumbling, turned by quarters in 16x16 cells; 70 is the thrown corpse |
-| Sprites 96-107 and 112-123 | corpses by cause, 16x16: charred, lightning skeleton, poisoned, frozen in ice, acid puddle, crushed |
+| Sprites 96-97, 106-107 and 112-113, 122-123 | corpses, 16x16: charred (fire), crushed flat |
 | Map, flags | nothing |
-| sfx 0-4 | the five breaths (fire, lightning, poison, frost, acid), noise, retriggered while breathing |
+| sfx 0 | fire's roar, retriggered while breathing (sfx 1-4 are the cut breaths' sounds, unused) |
 | sfx 5-11 | a footstep, a wing beat, a block breaking, a scream, a blow on the dragon, the pounce's snap, overheating's hiss |
 | `cartdata` | nothing |
 
@@ -85,24 +85,20 @@ finish yet.
   knocking out a tower's base brings it down. Blocks that land hard
   break: wood into long struts, stone into rubble cubes, which lie where
   they fall. Damaged stone chips off a cube each time it loses a quarter
-  of its strength, so it crumbles rather than darkening. Fire and lightning set wood alight; it spreads to touching
-  wood, chars, and falls to charred struts. Acid eats stone; fire barely
-  marks it; frost puts fires out. Flying blocks knock soldiers over.
+  of its strength, so it crumbles rather than darkening. Fire sets wood
+  alight; it spreads to touching wood, chars, and falls to charred
+  struts. Fire does not harm stone. Flying blocks knock soldiers over.
 - **The swarm:** 36 soldiers march in from just off screen and mob the
   dragon, each keeping his own distance on a ring round it, and jab at it.
   A dash through them throws them flying, tumbling, and a thrown
   body knocks down whoever it lands among; each hit freezes the frame for
   a moment, shakes the view side to side and costs the dragon a little
-  speed. Walking only shoves them aside. Fire and lightning set them
-  running in circles, burning and screaming, before they drop charred;
-  poison, frost and acid kill them where they stand, frost slowing them
-  first. A foot landing on one crushes him. Each leaves a body that shows
-  what killed him: charred, a lightning skeleton, green and bloated,
-  frozen standing in a block of ice, a puddle of acid with bones in it,
-  flattened, or thrown. The fallen are replaced eight seconds later,
+  speed. Walking only shoves them aside. Fire sets them running in
+  circles, burning and screaming, before they drop charred. A foot
+  landing on one crushes him flat. Each leaves a body that shows what
+  killed him: charred, flattened, or thrown. The fallen are replaced eight seconds later,
   16 m from the dragon.
-- **Heat:** breathing builds heat (lightning hottest, then fire and acid,
-  poison and frost cool), and so do dashing and the slam. It vents
+- **Heat:** breathing builds heat, and so do dashing and the slam. It vents
   slowly, faster with the wings open, and past 60% the wings open by
   themselves. At 100% the dragon overheats: for two seconds it cannot
   breathe, dash or pounce, it coasts to a stop and steam rises off it,
@@ -152,8 +148,7 @@ finish yet.
   dash into the tower must stop the dragon harder than wood; walking into
   the tower must not knock it or enter it. Dumps both dashes.
 - test_fire: fire must spread through the cottage and burn it down in
-  twenty seconds; acid must eat stone more than three times as fast as
-  fire and leave rubble cubes (dumps stone_rubble). Dumps the fire and the ruin. (Split from test_blocks to fit.)
+  twenty seconds; fire must not harm stone. Dumps the fire and the ruin. (Split from test_blocks to fit.)
 - test_pounce: the pounce must rise a metre, carry three, keep the legs
   within their bones and come down. Films the whole leap (pounce_<frame>).
 - test_slam: the slam must throw soldiers, freeze frames and crush the
@@ -162,9 +157,8 @@ finish yet.
   through a column of ten must fling at least eight and freeze frames;
   walking into them must throw no one; a thrown body must knock another
   down. Dumps the mob and the charge.
-- test_burn: each breath must fell some of six in front of it, and fire
-  and lightning must set them burning, and each must leave its own corpse
-  (dumps corpse_<breath>); a foot must crush flat; at 0 health the
+- test_burn: fire must fell six in front of it, set them burning and
+  leave charred corpses (dumps corpse_fire); a foot must crush flat; at 0 health the
   scene must restart; fire held nonstop must open the wings to vent, then
   overheat, must not breathe while overheated and must breathe again
   after. (Split from test_swarm: the game and both together pass 8192

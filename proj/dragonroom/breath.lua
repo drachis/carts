@@ -37,23 +37,19 @@ function update_breath(dragon,breath)
   puff.size+=kind.grow
   if puff.y<0 then
    puff.y,puff.vy=0,0
-   if kind.mark>0 and not puff.landed and (kind.sticks>0 or rnd()<0.25) then
+   if kind.mark>0 and not puff.landed and rnd()<0.25 then
     add_mark(puff.x,puff.z,kind)
    end
    puff.landed=true
-   if kind.sticks>0 then puff.life=0 end
   end
   if not puff.hit and block_at[cell_of(puff.x,puff.y,puff.z)] then
    puff.hit=true
    puff.vx*=-0.2
    puff.vz*=-0.2
-   if kind.sticks>0 then puff.life=0 end
   end
   if kind.wounds>0 then
-   for back=0,kind.streak*0.5,0.5 do
-    local cell=cell_of(puff.x-puff.vx*back,puff.y,puff.z-puff.vz*back)
-    heat_at[cell]=(heat_at[cell] or 0)+kind.wounds
-   end
+   local cell=cell_of(puff.x,puff.y,puff.z)
+   heat_at[cell]=(heat_at[cell] or 0)+kind.wounds
   end
   if puff.life<=0 then del(puffs,puff) end
  end
@@ -78,16 +74,9 @@ function draw_puffs(near)
    local x,y=project(puff.x,puff.y,puff.z)
    local age=1-puff.life/kind.life
    local colour=kind["colour"..min(4,flr(age*4)+1)]
-   if kind.streak>0 then
-    local tail_x,tail_y=project(puff.x-puff.vx*0.75,puff.y-puff.vy*0.75,puff.z-puff.vz*0.75)
-    local mid_x,mid_y=(x+tail_x)/2+rnd(4)-2,(y+tail_y)/2+rnd(4)-2
-    line(tail_x,tail_y,mid_x,mid_y,colour)
-    line(x,y,colour)
-   else
-    if kind.cloud>0 then fillp(age<0.5 and 0x5a5a.8 or 0x7d7d.8) end
-    circfill(x,y,puff.size*pixels_per_metre,colour)
-    fillp()
-   end
+   if kind.cloud>0 then fillp(age<0.5 and 0x5a5a.8 or 0x7d7d.8) end
+   circfill(x,y,puff.size*pixels_per_metre,colour)
+   fillp()
   end
  end
 end

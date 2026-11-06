@@ -95,11 +95,9 @@ function update_blocks(dragon)
   end
   if block.awake>0 or block.moving or block.fire>0 then
   block.awake-=1
-  if heat then
-   local hits=heat/breath.wounds
-   block.hp-=hits*breath.harms*(kind.burns>0 and 1 or breath.melts)
-   if breath.ignites>0 and kind.burns>0 then block.fire=1 end
-   if breath.douses>0 then block.fire=0 end
+  if heat and kind.burns>0 then
+   block.hp-=heat/breath.wounds*breath.harms
+   block.fire=1
   end
   if kind.burns==0 and not block.debris and block.hp<block.chip then
    block.chip-=block.quarter
