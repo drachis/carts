@@ -11,7 +11,6 @@ local script=split(film_script,"|")
 function _update()
  run_frame(function()
   if n==0 then
-   set_colour(1)
    start_play()
    dragon=new_dragon(5,26,0)
    view=new_view(dragon)

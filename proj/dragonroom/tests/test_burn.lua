@@ -18,7 +18,6 @@ end
 
 local function fresh(colour)
  held=0
- set_colour(colour or 1)
  start_play()
 end
 
@@ -111,7 +110,7 @@ end
 
 function _update()
  run_frame(function()
-  for colour=1,#dragon_colours do burn(colour) end
+  burn(1)
   crushed()
   overheat()
   overrun()

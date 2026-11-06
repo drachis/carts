@@ -18,7 +18,6 @@ end
 
 local function fresh(colour,x,z,heading)
  held=0
- set_colour(colour or 1)
  start_play()
  for soldier in all(soldiers) do fell_soldier(soldier) soldier.clock=9999 end
  if x then

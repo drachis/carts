@@ -1,15 +1,4 @@
-function set_colour(number)
- colour_number=(number-1)%#dragon_colours+1
- colours=dragon_colours[colour_number]
- breath=breaths[colours.breath]
-end
-
-function start_pick()
- mode,showing,menu_held=nil,0,btn()
- start_play("pick")
-end
-
-function start_play(next_mode)
+function start_play()
  dragon=new_dragon(plane_size/2,plane_size/2,0.875)
  new_view(dragon)
  reset_breath()
@@ -18,8 +7,7 @@ function start_play(next_mode)
  srand(0)
  reset_swarm()
  shock=nil
- hitstop,shake=0,0
- mode,menu_held=next_mode or "play",btn()
+ hitstop,shake,menu_held=0,0,btn()
 end
 
 function next_input()
@@ -27,30 +15,10 @@ function next_input()
  return btn()&~menu_held
 end
 
-function update_pick()
- menu_held&=btn()
- local fresh=btnp()&~menu_held
- for side=0,1 do
-  if fresh&1<<side>0 then
-   set_colour(colour_number+side*2-1)
-   reset_breath()
-   showing,dragon.wings_held=wing_show,wing_show
-  end
- end
- if fresh&48>0 then
-  start_play()
-  return
- end
- dragon.heading+=0.003
- showing=max(showing-1,0)
- update_dragon(dragon,showing>0 and showing<wing_show-5 and 16 or 0)
-end
-
 function _init()
- set_colour(1)
- menuitem(1,"change colour",start_pick)
- menuitem(2,"restart",function() start_play() end)
- start_pick()
+ breath=breaths.fire
+ menuitem(1,"restart",start_play)
+ start_play()
 end
 
 function impact(amount)
@@ -64,14 +32,10 @@ function _update()
   hitstop-=1
   return
  end
- if mode=="pick" then
-  update_pick()
- else
-  update_dragon(dragon,next_input())
- end
+ update_dragon(dragon,next_input())
  update_breath(dragon,breath)
  update_blocks(dragon)
- if mode!="pick" then update_swarm(dragon) end
+ update_swarm(dragon)
  update_shock()
  if dragon.hp<=0 then
   fallen=(fallen or fall_banner)-1
@@ -100,27 +64,17 @@ function _draw()
  items={}
  add_dragon(dragon)
  add_blocks()
- if mode!="pick" then add_soldiers() end
+ add_soldiers()
  draw_puffs(false)
- draw_items(colours)
+ draw_items()
  draw_puffs(true)
- if mode=="pick" then
-  rectfill(0,103,127,127,0)
-  circfill(8,112,4,colours.main)
-  circ(8,112,4,colours.light)
-  print("⬅️ "..colours.name.." dragon ➡️",17,106,7)
-  print("breath: "..breath.name,17,114,6)
-  print("🅾️ begin",94,121,10)
-  print("pick your dragon",33,2,7)
- else
-  rectfill(0,0,127,14,0)
-  print(breath.name.."  "..flr(dragon.throttle*100).."%",1,1,7)
-  rect(86,2,127,6,5)
-  rectfill(87,3,87+39*dragon.heat,5,dragon.overheat>0 and dragon.age%4<2 and 7 or dragon.heat>vent_at and 8 or 9)
-  rect(86,9,127,13,5)
-  rectfill(87,10,87+39*dragon.hp/dragon_hp,12,11)
-  if dragon.hp<=0 then print("\#0the horde wins",36,60,8) end
-  rectfill(0,120,127,127,0)
-  print("⬆️⬇️ throttle 🅾️ fire ❎ leap",6,121,6)
- end
+ rectfill(0,0,127,14,0)
+ print("throttle "..flr(dragon.throttle*100).."%",1,1,7)
+ rect(86,2,127,6,5)
+ rectfill(87,3,87+39*dragon.heat,5,dragon.overheat>0 and dragon.age%4<2 and 7 or dragon.heat>vent_at and 8 or 9)
+ rect(86,9,127,13,5)
+ rectfill(87,10,87+39*dragon.hp/dragon_hp,12,11)
+ if dragon.hp<=0 then print("\#0the horde wins",36,60,8) end
+ rectfill(0,120,127,127,0)
+ print("⬆️⬇️ throttle 🅾️ fire ❎ leap",6,121,6)
 end

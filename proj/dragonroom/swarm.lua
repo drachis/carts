@@ -166,7 +166,7 @@ end
 function draw_soldier(soldier)
  local x,y=project(soldier.x,0,soldier.z)
  local state=soldier.state
- pal(12,state=="burning" and 8+soldier.clock%3 or colours.foe)
+ if state=="burning" then pal(12,8+soldier.clock%3) end
  if state=="dead" then
   spr(soldier.corpse,x-8,y-11,2,2)
   return

@@ -15,8 +15,7 @@ The 25 m plane: sand, a lip on its near edge, a line each metre, dotted except e
 **view.lua:47** `function insert_sorted(list,thing,x,y,z)`
 The scene's draw list. Things to draw go into `items` (the scene) or `parts` (the dragon's one-piece body, body.lua), each with a depth; insertion keeps them sorted, farthest first. Breath is not sorted in: it is drawn in two layers (`draw_puffs`) because sorting 160 puffs in cost more than the frame.
 
-**view.lua:58** `function draw_items(colours)`
-Each item resets the palette; the dragon's items (not `plain`) are drawn in red's ramp (2, 8, 14, 9), which the draw palette swaps for the chosen colour: the engine's own way to recolour pixel art, and it will recolour sprite parts drawn later too.
-**Keep:** 10 (eyes), 0, 4 and 15 are not swapped.
+**view.lua:58** `function draw_items()`
+Each item resets the palette. The dragon is drawn in red's own colours (2, 8, 14, 9); while it is hurt its items (not `plain`) are swapped to white.
 Kept out of body.lua so test carts that never look at the dragon can leave body.lua out (tests/no_body.lua stands in for `add_dragon`).
 **Keep:** nothing outside body.lua may call into it but `add_dragon`, or those carts break.

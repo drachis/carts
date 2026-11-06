@@ -18,7 +18,6 @@ end
 
 local function fresh(colour)
  held=0
- set_colour(colour or 1)
  start_play()
 end
 

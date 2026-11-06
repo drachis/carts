@@ -6,7 +6,7 @@ local game_draw=_draw
 function _draw() end
 function _update()
  run_frame(function()
-  if n==0 then set_colour(1) start_play() menu_held=0 end
+  if n==0 then start_play() menu_held=0 end
   n+=1
   local a=stat(1)
   dragon.breathing=true
@@ -26,7 +26,7 @@ function _update()
   local t2=stat(1)
   add_blocks() add_soldiers()
   local t3=stat(1)
-  draw_puffs(false) draw_items(colours) draw_puffs(true)
+  draw_puffs(false) draw_items() draw_puffs(true)
   local f=stat(1)
   if n%50==0 then printh('measure draw: plane '..flr((t1-t0)*100)..' dragon parts '..flr((t2-t1)*100)..' gather '..flr((t3-t2)*100)..' items+puffs '..flr((f-t3)*100)..' items '..#items..' puffs '..#puffs..' marks '..#marks) end
   worst=worst or {0,0,0,0,0}

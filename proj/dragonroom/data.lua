@@ -89,7 +89,6 @@ step_lead=0.5
 wing_speed=0.12
 flap_speed=0.04
 flap_height=1.4
-wing_show=23
 max_puffs=160
 max_marks=70
 mark_life=300
@@ -154,14 +153,6 @@ swarm_impact=1
 swarm_think=4
 ]],nil,_ENV)
 
-dragon_colours=parse_table[[
-name,dark,main,light,belly,breath,foe
-red,2,8,14,9,fire,12
-blue,1,12,7,13,lightning,8
-green,5,3,11,10,poison,8
-white,13,6,7,12,frost,8
-black,0,5,13,2,acid,12
-]]
 
 breaths=parse_table[[
 name,speed,spread,dip,life,gravity,drag,size,grow,rate,colour1,colour2,colour3,colour4,mark,mark_size,cloud,streak,sticks,sound,harms,ignites,douses,above,wounds,chill,melts,corpse,heat

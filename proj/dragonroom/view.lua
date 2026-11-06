@@ -55,13 +55,10 @@ function add_item(x,y,z,draw,plain)
  insert_sorted(items,{draw=draw,plain=plain},x,y,z)
 end
 
-function draw_items(colours)
+function draw_items()
  for item in all(items) do
   pal()
-  if not item.plain then
-   pal{[2]=colours.dark,[8]=colours.main,[14]=colours.light,[9]=colours.belly}
-   if dragon.hurt>0 then pal{[2]=7,[8]=7,[14]=7,[9]=7} end
-  end
+  if dragon.hurt>0 and not item.plain then pal{[2]=7,[8]=7,[14]=7,[9]=7} end
   item.draw()
  end
  pal()

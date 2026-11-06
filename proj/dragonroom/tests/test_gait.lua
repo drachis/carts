@@ -49,7 +49,6 @@ end
 
 function _update()
  run_frame(function()
-  set_colour(1)
   start_play()
   for walk in all(walks) do check_walk(unpack(walk)) end
   local _,head_y=head_of(dragon)

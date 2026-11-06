@@ -20,10 +20,9 @@ finish yet.
    dragon turns to any angle with no extra art.
 2. The dragon is built from parts placed in 3D each frame (tubes, spheres,
    solid limbs, membrane fans), sorted by nearness and drawn back to front.
-3. It is drawn in red's colours and recoloured by the draw palette, so a
-   colour is one line of data and sprite parts added later recolour too.
-4. Every tuning value is a named global in data.lua's record; colours and
-   breaths are rows of a table. A new colour or breath is a line of data.
+3. It is drawn in red's own colours; only a hurt flash swaps them.
+4. Every tuning value is a named global in data.lua's record; breath and
+   puff kinds, materials and buildings are rows of tables.
 5. The dragon takes one btn() bitmask a frame, and nothing reads the
    clock; every run starts with `srand(0)`, so a run is the same inputs
    and the same dice from the same start and ends on the same spot.
@@ -48,15 +47,10 @@ finish yet.
 
 ## The game
 
-- **The picker** comes first: the dragon turns slowly in the middle of the
-  plane, its feet stepping round under it. Left and right change its
-  colour; each change opens its wings and gives a short breath to show
-  what it breathes. O or X begins.
-- **Colours and breaths:** red breathes fire (rolls along the ground,
-  scorches it), blue lightning (fast jagged streaks that strike the
-  ground), green poison (a slow rising dithered cloud), white frost (a
-  cone that frosts the ground) and black acid (an arcing stream that
-  pools). Marks fade after ten seconds.
+- **One fire dragon,** red, as the user asked ("cut to just a fire
+  dragon"): the colour picker and the other four breaths were cut. The
+  game starts straight in play. Fire rolls along the ground and scorches
+  it; scorch marks fade after ten seconds.
 - **Controls, like a mech's:** up and down move a throttle that stays
   where it is left, from a slow reverse to a full run; left and right turn
   the legs to the dragon's own left and right, on the spot at no throttle.
@@ -131,7 +125,7 @@ finish yet.
   dash: low, at more than twice walking speed, steering stiffly, wings half
   open; let go, it brakes but slides a little. The wings have no button.
 - **Camera:** eases after the dragon and leads where it faces.
-- **Pause menu:** change colour (back to the picker), restart. (Dustroom's
+- **Pause menu:** restart. (Dustroom's
   input replay was cut to pay for throttle, twist and heat.)
 - **HUD:** the breath and the throttle; the heat gauge (orange, red past
   the venting point, flashing white when overheated) over the health
@@ -142,11 +136,8 @@ finish yet.
     py run_tests.py --no-comments
     py count_tokens.py dragonroom.p8
 
-- test_boot: the real cart: the picker through all five colours, then
-  begin, walk a route, breathe, dash. Dumps the picker for each colour.
-- test_tour: each of the five breaths in turn (dumps breath_<name>), a
-  draw straight after a restart, and every frame under 90% CPU (ignoring
-  the frames after a screen dump, which read double).
+- test_boot: the real cart from its first frame: walk a route, breathe,
+  dash. Dumps the start, the breath and the dash.
 - test_gait: walks, stops, turns back, goes diagonally, pivots, turns, dashes, dash-turns and pounces, and turns
   round, and fails if a planted foot moves, both pairs of feet are up at
   once, a leg is stretched past its bones, the dragon leaves the plane,
@@ -178,8 +169,8 @@ finish yet.
   overheat, must not breathe while overheated and must breathe again
   after. (Split from test_swarm: the game and both together pass 8192
   tokens.)
-- tests/golden.p8 (not in the suite): the whole game through the picker
-  and a scripted run for each colour, 2565 frames, one line a frame of
+- tests/golden.p8 (not in the suite): the whole game through three
+  restarts of a scripted run, 2565 frames, one line a frame of
   state and a screen checksum; `py golden_compare.py compare --run "py
   run_tests.py tests/golden.p8" --log tests/golden.p8l --base
   tests/golden.base` proves a refactor changed nothing (save the base
@@ -191,7 +182,7 @@ finish yet.
   heading, and the neck must come back to centre once let go.
 
 Every other test cart (gait, swarm, burn, blocks, fire, slam, turn,
-boot, tour, pounce)
+boot, pounce)
 include tests/no_body.lua instead of body.lua: the dragon's drawing is
 1500 tokens they do not need, and without it they fit beside the game.
 Only test_cpu and tests/golden.p8 include it. tests/film.p8 (not in the

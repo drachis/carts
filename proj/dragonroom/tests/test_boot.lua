@@ -8,12 +8,6 @@ music=sfx
 local n=0
 local game_update,game_draw=_update,_draw
 
-local function expect_mode(wanted)
- if mode!=wanted then
-  printh("error: frame "..n.." is in mode "..tostr(mode)..", wanted "..wanted)
- end
-end
-
 local function press(button,from,to)
  if n>=from and n<to then hold(button) end
 end
@@ -31,13 +25,7 @@ local walk={
 function boot_frame()
  n+=1
  was,held=held,0
- if n<=200 then
-  if n%40==20 then hold(1) end
-  if n==15 then dump_screen("boot_pick") end
-  if n%40==37 then dump_screen("pick_"..colours.name) end
- end
- if n==205 then expect_mode("pick") hold(4) end
- press(4,205,220)
+ if n==1 then dump_screen("boot_start") end
  if n>=220 and n<480 then
   local t=n-220
   for move in all(walk) do
@@ -46,13 +34,11 @@ function boot_frame()
   press(4,280,350)
   press(5,380,450)
  end
- if n==225 then expect_mode("play") end
  if n==310 then dump_screen("boot_breath") end
  if n==425 then dump_screen("boot_dash") end
  game_update()
  game_draw()
  if n==490 then
-  expect_mode("play")
   printh("ok boot")
   extcmd("shutdown")
  end

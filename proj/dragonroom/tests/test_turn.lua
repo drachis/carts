@@ -50,7 +50,6 @@ end
 
 function _update()
  if n==0 then
-  set_colour(1)
   start_play()
  end
  run_frame(turn_frame)
