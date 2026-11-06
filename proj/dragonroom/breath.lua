@@ -2,6 +2,15 @@ function reset_breath()
  puffs,marks={},{}
 end
 
+function fly(thing,drag,gravity)
+ thing.vx*=drag
+ thing.vz*=drag
+ thing.vy-=gravity
+ thing.x+=thing.vx
+ thing.y+=thing.vy
+ thing.z+=thing.vz
+end
+
 function add_puff(kind,x,y,z,vx,vy,vz)
  if #puffs>=max_puffs then deli(puffs,1) end
  add(puffs,{kind=kind,x=x,y=y,z=z,vx=vx,vy=vy,vz=vz,life=kind.life,size=kind.size})
@@ -24,12 +33,7 @@ function update_breath(dragon,breath)
  for puff in all(puffs) do
   local kind=puff.kind
   puff.life-=1
-  puff.vx*=kind.drag
-  puff.vz*=kind.drag
-  puff.vy-=kind.gravity
-  puff.x+=puff.vx
-  puff.y+=puff.vy
-  puff.z+=puff.vz
+  fly(puff,kind.drag,kind.gravity)
   puff.size+=kind.grow
   if puff.y<0 then
    puff.y,puff.vy=0,0

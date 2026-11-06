@@ -105,6 +105,26 @@ dash_wings=0.6
 crouch_drop=0.7
 head_drop=2
 lunge_sound=10
+swarm_count=36
+swarm_hp=3
+swarm_speed=0.06
+swarm_ring=3.4
+swarm_strike_every=45
+swarm_damage=0.5
+swarm_throw=1.4
+swarm_air_drag=0.95
+swarm_scatter=0.15
+swarm_lift=0.15
+swarm_gravity=0.02
+swarm_knock_speed=0.18
+swarm_reach=0.4
+swarm_bump=0.7
+swarm_burn_frames=45
+swarm_corpse_frames=240
+swarm_crush=0.8
+swarm_drag=0.03
+swarm_impact=1
+swarm_think=4
 ]],nil,_ENV)
 
 dragon_colours=parse_table[[
@@ -142,28 +162,6 @@ tower,stone,7,7,0.02,-0.6:-0.6:0:1.2:1.2:1.2/0.6:-0.6:0:1.2:1.2:1.2/-0.6:0.6:0:1
 wall,stone,18,18,-0.03,-3:0:0:1.5:0.8:1.4/-1.5:0:0:1.5:0.8:1.4/0:0:0:1.5:0.8:1.4/1.5:0:0:1.5:0.8:1.4/3:0:0:1.5:0.8:1.4/-2.25:0:1.4:1.5:0.8:1/0.75:0:1.4:1.5:0.8:1
 ]]
 
-swarm=parse_record[[
-count=36
-hp=3
-speed=0.06
-ring=3.4
-strike_every=45
-damage=0.5
-throw=1.4
-air_drag=0.95
-scatter=0.15
-lift=0.15
-gravity=0.02
-knock_speed=0.18
-reach=0.4
-bump=0.7
-burn_frames=45
-corpse_frames=240
-crush=0.8
-drag=0.03
-impact=1
-think=4
-]]
 
 wing_folded=split"-0.5,0.35,1.3,-2.6,0.45,0.9,-2.3,0.4,0.4,-1.9,0.35,0.1,-1.8,0.3,0"
 wing_open=split"-0.1,2.2,1.5,0.5,4.6,1.4,-1.2,4.3,0.1,-2.2,2.8,-0.4,-1.8,0.3,0"

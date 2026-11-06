@@ -71,7 +71,7 @@ end
 
 function update_blocks(dragon)
  local body=body_of(dragon)
- local charging=dragon.speed>swarm.knock_speed
+ local charging=dragon.speed>swarm_knock_speed
  if relayout then
   block_at,relayout={}
   for block in all(blocks) do
@@ -86,13 +86,13 @@ function update_blocks(dragon)
  end
  for number,block in ipairs(blocks) do
   local kind=block.kind
-  if block.awake<=0 and (number+dragon.age)%block_wake==0 and (heat_at[cell_of(block.x,block.y+block.h/2,block.z)]
+  local heat=heat_at[cell_of(block.x,block.y+block.h/2,block.z)]
+  if block.awake<=0 and (number+dragon.age)%block_wake==0 and (heat
    or dist(block.x,block.z,dragon.x,dragon.z)<block.radius+5) then
    block.awake=block_awake
   end
   if block.awake>0 or block.moving or block.fire>0 then
   block.awake-=1
-  local heat=heat_at[cell_of(block.x,block.y+block.h/2,block.z)]
   if heat then
    local hits=heat/breath.wounds
    block.hp-=hits*breath.harms*(kind.burns>0 and 1 or breath.melts)
@@ -112,10 +112,7 @@ function update_blocks(dragon)
   if block.hp<=0 then
    if block.debris then del(blocks,block) else shatter(block) end
   elseif block.moving then
-   block.vy-=swarm.gravity
-   block.x+=block.vx
-   block.y+=block.vy
-   block.z+=block.vz
+   fly(block,1,swarm_gravity)
    block.turn+=block.spin
    local floor=floor_under(block)
    if block.y<=floor then
@@ -146,7 +143,8 @@ function update_blocks(dragon)
     local distance=dist(block.x,block.z,px,pz)
     local reach=block.radius+radius
     if distance<reach then
-     local away_x,away_z=(px-block.x)/max(distance,0.01),(pz-block.z)/max(distance,0.01)
+     local away=max(distance,0.01)
+     local away_x,away_z=(px-block.x)/away,(pz-block.z)/away
      if charging then
       local push=dragon.speed*block_throw/kind.mass
       knock_block(block,cos(dragon.heading)*push-away_x*0.05,push*0.4,sin(dragon.heading)*push-away_z*0.05)

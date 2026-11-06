@@ -45,12 +45,12 @@ local function gather()
  play(300)
  local near=0
  for soldier in all(soldiers) do
-  if soldier.state=="march" and dist(soldier.x,soldier.z,dragon.x,dragon.z)<swarm.ring+1.5 then near+=1 end
+  if soldier.state=="march" and dist(soldier.x,soldier.z,dragon.x,dragon.z)<swarm_ring+1.5 then near+=1 end
  end
  game_draw()
  dump_screen("swarm_ring")
- printh("measure gather: "..near.." of "..swarm.count.." round the dragon after 10 s, dragon "..dragon.hp.." of "..dragon_hp)
- if near<swarm.count/2 then printh("error: the swarm did not gather round the dragon") end
+ printh("measure gather: "..near.." of "..swarm_count.." round the dragon after 10 s, dragon "..dragon.hp.." of "..dragon_hp)
+ if near<swarm_count/2 then printh("error: the swarm did not gather round the dragon") end
  if dragon.hp>=dragon_hp then printh("error: the swarm never wounded the dragon") end
 end
 
