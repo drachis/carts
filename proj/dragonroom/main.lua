@@ -17,6 +17,7 @@ function start_play(next_mode)
  reset_blocks()
  srand(0)
  reset_swarm()
+ shock=nil
  hitstop,shake=0,0
  mode,frame,menu_held=next_mode or "play",0,btn()
  if mode=="play" then recording={} end
@@ -84,6 +85,7 @@ function _update()
  update_breath(dragon,breath)
  update_blocks(dragon)
  if mode!="pick" then update_swarm(dragon) end
+ update_shock()
  if dragon.hp<=0 then
   fallen=(fallen or fall_banner)-1
   if fallen<=0 then
@@ -99,6 +101,15 @@ function _draw()
  shake_x=sin(t()*9)*shake
  draw_plane()
  draw_marks()
+ if shock then
+  local x,y=project(shock.x,0,shock.z)
+  local across=shock.r*pixels_per_metre
+  local down=across*depth_squash
+  if shock.r>slam_radius*0.6 then fillp(0x5a5a.8) end
+  oval(x-across,y-down,x+across,y+down,7)
+  oval(x-across+1,y-down+1,x+across-1,y+down-1,6)
+  fillp()
+ end
  items={}
  add_dragon(dragon)
  add_blocks()

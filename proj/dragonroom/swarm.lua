@@ -47,22 +47,31 @@ function slam(dragon)
  for angle=0,1,1/16 do
   add_puff(breaths.dust,dragon.x+cos(angle)*2,0.3,dragon.z+sin(angle)*2,cos(angle)*slam_dust,0.03,sin(angle)*slam_dust)
  end
+ shock={x=dragon.x,z=dragon.z,r=chest_r}
  for soldier in all(soldiers) do
-  local distance=dist(soldier.x,soldier.z,dragon.x,dragon.z)
-  if soldier.state and soldier.state!="dead" and distance<slam_radius then
-   if distance<chest_r then
-    fell_soldier(soldier,crush_corpse)
-   else
-    local push=(1-distance/slam_radius)*slam_throw/distance
-    throw_soldier(soldier,(soldier.x-dragon.x)*push,(soldier.z-dragon.z)*push)
-   end
+  if soldier.state and soldier.state!="dead" and dist(soldier.x,soldier.z,dragon.x,dragon.z)<chest_r then
+   fell_soldier(soldier,crush_corpse)
+  end
+ end
+end
+
+function update_shock()
+ if not shock then return end
+ local x,z,inner=shock.x,shock.z,shock.r
+ shock.r+=shock_speed
+ local outer=shock.r
+ for soldier in all(soldiers) do
+  local distance=dist(soldier.x,soldier.z,x,z)
+  if soldier.state and soldier.state!="dead" and distance>=inner and distance<outer then
+   local push=(1-distance/slam_radius)*slam_throw/distance
+   throw_soldier(soldier,(soldier.x-x)*push,(soldier.z-z)*push)
   end
  end
  for block in all(blocks) do
-  if block.y<1 and dist(block.x,block.z,dragon.x,dragon.z)<slam_radius+block.radius then
-   knock_block(block,0,slam_throw/block.kind.mass,0)
-  end
+  local distance=dist(block.x,block.z,x,z)
+  if block.y<1 and distance>=inner and distance<outer then knock_block(block,0,slam_throw/block.kind.mass,0) end
  end
+ if outer>slam_radius then shock=nil end
 end
 
 function update_swarm(dragon)

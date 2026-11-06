@@ -43,3 +43,26 @@ function draw_marks()
   fillp()
  end
 end
+
+function insert_sorted(list,thing,x,y,z)
+ thing.depth=depth_of(x,y,z)
+ local at=#list+1
+ while at>1 and list[at-1].depth>thing.depth do at-=1 end
+ add(list,thing,at)
+end
+
+function add_item(x,y,z,draw,plain)
+ insert_sorted(items,{draw=draw,plain=plain},x,y,z)
+end
+
+function draw_items(colours)
+ for item in all(items) do
+  pal()
+  if not item.plain then
+   pal{[2]=colours.dark,[8]=colours.main,[14]=colours.light,[9]=colours.belly}
+   if dragon.hurt>0 then pal{[2]=7,[8]=7,[14]=7,[9]=7} end
+  end
+  item.draw()
+ end
+ pal()
+end

@@ -103,12 +103,14 @@ finish yet.
 - **Health:** the dragon has 100; a blow makes it flash white. At 0 "the
   horde wins" and the scene restarts.
 - **O** breathes: the jaw opens and the head lowers, and it walks and turns
-  more slowly. **X** tapped is a pounce: a short crouch, then a leap about
-  1.4 m high and 6 m forward that cannot be steered, front legs reaching,
-  jaws opening as it falls, and a body slam on landing: the frame
-  freezes and shakes, a ring of dust bursts out, a soldier underneath is
-  crushed and the others nearby are thrown outward, and low blocks are
-  jolted (wood near it breaks, towers lose their footing). **X** held is a
+  more slowly. **X** tapped is a pounce, like a dog clearing a hurdle: a short
+  crouch, then a leap about 2.4 m high and 9.6 m (1.5 body lengths)
+  forward that cannot be steered, front legs reaching ahead, hind legs
+  pushing off behind then tucking, jaws opening as it falls; landing is a
+  body slam: the frame freezes and shakes, a ring of dust bursts out, a
+  soldier underneath is crushed, and a shockwave runs out across the
+  ground to 5 m, throwing soldiers and jolting low blocks as it reaches
+  them (wood near it breaks, towers lose their footing). **X** held is a
   dash: low, at more than twice walking speed, steering stiffly, wings half
   open; let go, it brakes but slides a little. The wings have no button.
 - **Camera:** eases after the dragon and leads where it faces.
@@ -123,11 +125,11 @@ finish yet.
     py count_tokens.py dragonroom.p8
 
 - test_boot: the real cart: the picker through all five colours, then
-  begin, walk a route, breathe, open the wings, breathe each of the five
-  breaths, then replay the run, which must end on the live run's spot.
-  Fails on any frame over 90% CPU (ignoring the frames after a screen
-  dump, which read double). Dumps the picker for each colour and each
-  breath.
+  begin, walk a route, breathe, dash, then replay the run, which must end
+  on the live run's spot. Dumps the picker for each colour.
+- test_tour: each of the five breaths in turn (dumps breath_<name>), a
+  draw straight after a restart, and every frame under 90% CPU (ignoring
+  the frames after a screen dump, which read double).
 - test_gait: walks, stops, turns back, goes diagonally, pivots, turns, dashes, dash-turns and pounces, and turns
   round, and fails if a planted foot moves, both pairs of feet are up at
   once, a leg is stretched past its bones, the dragon leaves the plane,
@@ -143,9 +145,9 @@ finish yet.
   twenty seconds; acid must eat stone more than three times as fast as
   fire. Dumps the fire and the ruin. (Split from test_blocks to fit.)
 - test_pounce: the pounce must rise a metre, carry three, keep the legs
-  within their bones and come down; the slam must throw soldiers, freeze
-  frames and crush the one underneath; a slam beside the cottage must
-  move blocks. Films the wind-up, the flight and the landing.
+  within their bones and come down. Films the whole leap (pounce_<frame>).
+- test_slam: the slam must throw soldiers, freeze frames and crush the
+  one underneath; a slam beside the cottage must move blocks.
 - test_swarm: the swarm must gather round and wound the dragon; a dash
   through a column of ten must fling at least eight and freeze frames;
   walking into them must throw no one; a thrown body must knock another
@@ -164,6 +166,12 @@ finish yet.
   draw part.
 - test_turn: a U-turn, filmed (turn_1..8), with each spine joint's worst
   bend measured; fails if the tail's first joint bends as much as its tip.
+
+Test carts that only check state (gait, swarm, burn, blocks, fire, slam)
+include tests/no_body.lua instead of body.lua: the dragon's drawing is
+1500 tokens they do not need, and without it they fit beside the game.
+The carts that look at the dragon (boot, tour, turn, cpu, pounce, golden)
+include it.
 
 ## Not built yet, or not checked
 

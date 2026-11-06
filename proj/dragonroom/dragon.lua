@@ -113,8 +113,10 @@ function step_legs(dragon)
  if dragon.hop>0 then
   for leg in all(dragon.legs) do
    local x,z=rest_of(dragon,leg)
-   local reach=leg.front and pounce_reach or -pounce_reach/2
-   leg.x,leg.z,leg.lift,leg.step=x+cos(dragon.heading)*reach,z+sin(dragon.heading)*reach,dragon.hop,0
+   local rising=dragon.vy>0
+   local reach=leg.front and pounce_reach or -pounce_reach*(rising and 0.8 or 0.3)
+   leg.x,leg.z,leg.step=x+cos(dragon.heading)*reach,z+sin(dragon.heading)*reach,0
+   leg.lift=leg.front and dragon.hop+0.4 or max(0,dragon.hop-(rising and 0.6 or 0.1))
   end
   dragon.bob=dragon.hop-dragon.crouch*crouch_drop
   return
@@ -189,7 +191,7 @@ function knee_of(dragon,leg)
 end
 
 function head_of(dragon)
- local forward=head_forward+dragon.jaw*0.3+dragon.crouch*0.5+dragon.hop*pounce_reach
+ local forward=head_forward+dragon.jaw*0.3+dragon.crouch*0.5+dragon.hop*0.6
  return dragon.x+cos(dragon.heading)*forward,
   head_y+dragon.bob*1.5-dragon.jaw*head_drop,
   dragon.z+sin(dragon.heading)*forward

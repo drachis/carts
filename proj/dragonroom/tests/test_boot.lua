@@ -5,13 +5,8 @@ local function hold(button) held|=1<<button end
 function sfx() end
 music=sfx
 
-local n,worst_cpu,since_dump,live_x,live_z,replay_end,worst_at,dumped=0,0,0
+local n,live_x,live_z,replay_end=0
 local game_update,game_draw=_update,_draw
-local real_dump=dump_screen
-function dump_screen(name)
- dumped=true
- real_dump(name)
-end
 
 local function expect_mode(wanted)
  if mode!=wanted then
@@ -54,43 +49,20 @@ function boot_frame()
  if n==225 then expect_mode("play") end
  if n==310 then dump_screen("boot_breath") end
  if n==425 then dump_screen("boot_dash") end
- if n==350 then dump_screen("boot_walk") end
  if n==490 then
   live_x,live_z=dragon.x,dragon.z
   start_play("replay")
-  set_colour(1)
- end
- local tour=replay_end and replay_end+10 or 9999
- if n>=tour and n<tour+150 then
-  local t=n-tour
-  if t%30==0 then
-   set_colour(t\30+1)
-   reset_breath()
-  end
-  if t%30<23 then hold(4) hold(3) if t%60<30 then hold(0) end end
-  if t%30==20 then dump_screen("breath_"..breath.name) end
  end
  game_update()
  game_draw()
- if dumped then since_dump=0 end
- since_dump+=1
- if since_dump>6 and stat(1)>worst_cpu then worst_cpu,worst_at=stat(1),n end
- dumped=false
  if not replay_end and mode=="replay" and frame==#recording then
   replay_end=n
   if abs(dragon.x-live_x)>0.001 or abs(dragon.z-live_z)>0.001 then
    printh("error: replay ended at "..dragon.x..","..dragon.z.." not "..live_x..","..live_z)
   end
  end
- if replay_end and n==replay_end+165 then
-  start_play()
-  game_draw()
-  dumped=true
- end
- if replay_end and n==replay_end+170 then
+ if replay_end and n==replay_end+6 then
   expect_mode("play")
-  printh("measure worst cpu "..worst_cpu.." at frame "..worst_at)
-  if worst_cpu>0.9 then printh("error: a frame took "..worst_cpu.." of the cpu") end
   printh("ok boot")
   extcmd("shutdown")
  end
