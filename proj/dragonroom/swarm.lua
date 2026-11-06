@@ -8,8 +8,14 @@ function reset_swarm()
 end
 
 function spawn_soldier(soldier)
- local angle=rnd()
- soldier.x,soldier.z=mid(0.5,dragon.x+cos(angle)*swarm_spawn,plane_size-0.5),mid(0.5,dragon.z+sin(angle)*swarm_spawn,plane_size-0.5)
+ local doors={}
+ for block in all(blocks) do if block.home then add(doors,block) end end
+ if #doors==0 then
+  soldier.clock=swarm_corpse_frames
+  return
+ end
+ local door,angle=rnd(doors),rnd()
+ soldier.x,soldier.z=mid(0.5,door.x+cos(angle)*3,plane_size-0.5),mid(0.5,door.z+sin(angle)*3,plane_size-0.5)
  parse_record("y=0,vy=0,state=march,walk=0,swing=0,step_x=0,step_z=0",",",soldier).hp=swarm_hp
  soldier.clock=flr(rnd(swarm_strike_every))
 end
@@ -131,10 +137,13 @@ function update_swarm(dragon)
     soldier.heading=atan2(dragon.x-soldier.x,dragon.z-soldier.z)
    end
    local x,z=mid(0.3,soldier.x+soldier.step_x,plane_size-0.3),mid(0.3,soldier.z+soldier.step_z,plane_size-0.3)
-   local room=room_of(x,z)
-   if (taken[room] or soldier)==soldier then
-    taken[room_of(soldier.x,soldier.z)],taken[room]=nil,soldier
-    soldier.x,soldier.z=x,z
+   for try in all{{x,z},{x,soldier.z},{soldier.x,z}} do
+    local room=room_of(unpack(try))
+    if (taken[room] or soldier)==soldier then
+     taken[room_of(soldier.x,soldier.z)],taken[room]=nil,soldier
+     soldier.x,soldier.z=unpack(try)
+     break
+    end
    end
    soldier.walk+=abs(soldier.step_x)+abs(soldier.step_z)
    if dist(soldier.x,soldier.z,dragon.x,dragon.z)<6 then

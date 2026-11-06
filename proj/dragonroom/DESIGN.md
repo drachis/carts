@@ -102,8 +102,9 @@ finish yet.
   speed. Walking only shoves them aside. Fire sets them running in
   circles, burning and screaming, before they drop charred. A foot
   landing on one crushes him flat. Each leaves a body that shows what
-  killed him: charred, flattened, or thrown. The fallen are replaced eight seconds later,
-  16 m from the dragon.
+  killed him: charred, flattened, or thrown. The fallen are replaced eight seconds later at
+  the barracks (the long hall); once it is smashed or burnt down, they
+  stay down.
 - **Heat:** breathing builds heat, and so do dashing and the slam. It vents
   slowly, faster with the wings open, and past 60% the wings open by
   themselves. At 100% the dragon overheats: for two seconds it cannot

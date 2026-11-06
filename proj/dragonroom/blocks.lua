@@ -12,7 +12,7 @@ function reset_blocks()
   for part in all(split(building.layout,"/")) do
    local u,v,y,w,d,h=unpack(split(part,":"))
    local x,z=turn_point(building.x,building.z,building.turn,u,v)
-   add_block(materials[building.material],x,y,z,w,d,h,building.turn)
+   add_block(materials[building.material],x,y,z,w,d,h,building.turn).home=building.spawns>0
   end
  end
 end
