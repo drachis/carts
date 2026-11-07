@@ -48,7 +48,7 @@ def fetch(url):
 def verify(page, build):
     """Compare each file of the local zip with what the page's embed serves."""
     html = fetch(page).decode("utf-8", "replace").replace("&quot;", '"').replace("\\/", "/")
-    found = re.search(r"https://html-classic\.itch\.zone/html/\d+/[^\"'? ]*", html)
+    found = re.search(r"https://html-classic\.itch\.zone/html/[\d-]+/[^\"'? ]*", html)
     if not found:
         print("FAIL: no embedded game on %s: is a file marked as played in the browser?" % page)
         return 1
@@ -59,6 +59,10 @@ def verify(page, build):
     with zipfile.ZipFile(build) as zipped:
         for name in zipped.namelist():
             local, live = zipped.read(name), fetch(folder + name)
+            if name.endswith(".html"):
+                live = re.sub(rb'\s*<script[^>]*static\.itch\.io/htmlgame\.js[^>]*></script>\s*$', b"", live)
+                local = local.rstrip()
+                live = live.rstrip()
             same = hashlib.sha256(local).digest() == hashlib.sha256(live).digest()
             bad += not same
             print("%-12s local %d bytes, live %d bytes: %s" % (name, len(local), len(live), "same" if same else "DIFFERENT"))
